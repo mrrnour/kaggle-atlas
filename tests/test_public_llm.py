@@ -167,3 +167,21 @@ def test_the_public_page_asks_the_visitor_s_llm_and_applies_its_reading(public_p
         body = asked["body"]
         assert body["format"] == describe.SCHEMA and body["think"] is False  # qwen3: no thinking
         assert body["options"]["num_ctx"] == describe.OLLAMA_CTX and body["stream"] is False
+
+
+def test_the_star_link_keeps_its_address_after_the_page_routes(public_page) -> None:
+    """User 2026-12-23: the router set every header tab's href from its view, and the star link
+    (no view) became "#undefined" on the live page."""
+    from playwright.sync_api import sync_playwright
+
+    page_file, _, _ = public_page
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.route("**/*", lambda r: r.abort() if r.request.url.startswith("http") else r.continue_())
+        page.goto(page_file.resolve().as_uri() + "#overview")
+        page.wait_for_function("document.querySelector('a.ab-tab').getAttribute('href') === '#about'")
+        page.goto(page_file.resolve().as_uri() + "#about")
+        href = page.locator("a.gh-star").get_attribute("href")
+        browser.close()
+    assert href == "https://github.com/mrrnour/kaggle-atlas"

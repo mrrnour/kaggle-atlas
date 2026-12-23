@@ -1,13 +1,15 @@
 """How clearly each solution states its feature engineering (user 2026-12-07), stored by the
 build so the insights page, the knowledge graph and anyone with SQL read the same rows.
 
-Each solution gets one class from its used steps (a write-up team's every ``final_used`` step,
-quote-checked or not; a gold solution's feature-engineering steps):
+Each solution gets one class from its steps (a write-up team's every used step, quote-checked or
+not, and every step the rules read from its write-up, never its code's; a gold solution's
+feature-engineering steps). The write-up teams classified are those the page shows:
 
 - **specific**: at least one named feature technique other than the generic one;
 - **generic only**: its only feature step is the generic "feature engineering";
-- **augmentation only**: no feature step, but data augmentation, for images, text or signals,
-  whose feature work it is (on tables it is not, so "not stated");
+- **augmentation only**: no feature step, but data augmentation (its stage, or the technique
+  "augmentation"), for images, text or signals, whose feature work it is (on tables it
+  is not, so "not stated");
 - **not stated**: no feature step at all.
 
 A write-up whose class is vague (generic only, not stated) also gets up to three of its own
@@ -30,6 +32,16 @@ Json = dict[str, Any]
 FE_CLASSES = ("specific", "generic only", "augmentation only", "not stated")
 VAGUE = ("generic only", "not stated")
 GENERIC_FE = {"feature-engineering"}
+# augmentation as a feature-engineering technique: the rules reading's name and the catalog's
+AUGMENTATION = {"augmentation", "data-augmentation"}
+# user 2026-12-23: a write-up team's steps the class reads: used (quote-checked or not, as
+# before) or read by the rules, never a code step (the page leaves those out since 2026-12-11).
+# Every step the rules read is 'mentioned': reading only 'final_used' ones (on the public build,
+# code steps alone) kept 107 of 6,229 solutions specific while the page's chart counted 1,044.
+CLASS_STEPS = ("w.extracted_by != 'kaggle_atlas.code_steps' AND (w.usage_status = 'final_used' "
+               "OR w.extracted_by = 'kaggle_atlas.rules_reading')")  # fmt: skip
+# the teams the page shows (insights._writeup_steps): those with a quote-checked such step
+SHOWN_STEPS = f"w.verified = 1 AND {CLASS_STEPS}"
 # ADR 0021: augmentation is the feature work of images and video, text and signals, by the main
 # kind of data (kaggle_atlas.task.main_kind)
 AUGMENTED_KINDS = {"Images and video", "Text", "Audio and signals"}
@@ -49,20 +61,22 @@ def feature_class(feature_steps: list[str], augmented: bool, main_kind: str) -> 
 
 
 def writeup_feature_steps(con: sqlite3.Connection) -> dict[int, tuple[list[str], bool]]:
-    """Per Meta Kaggle team, its used feature-engineering techniques and whether it augments."""
+    """Per Meta Kaggle team, its feature-engineering techniques (CLASS_STEPS) and whether it
+    augments."""
     found: dict[int, tuple[list[str], bool]] = {}
     if not has_table(con, "writeup_step"):
         return found
     for team, stage, name in con.execute(
-        "SELECT kaggle_team_id, stage, technique_name FROM writeup_step "
-        "WHERE usage_status = 'final_used' AND stage IN ('feature-engineering', 'augmentation') "
-        "ORDER BY kaggle_team_id, position"
+        "SELECT w.kaggle_team_id, w.stage, w.technique_name FROM writeup_step w "
+        f"WHERE {CLASS_STEPS} AND w.stage IN ('feature-engineering', 'augmentation') "
+        "ORDER BY w.kaggle_team_id, w.position"
     ):  # fmt: skip
         names, augmented = found.get(team, ([], False))
-        if stage == "augmentation":
+        name = name.removeprefix("new:")
+        if stage == "augmentation" or name in AUGMENTATION:
             found[team] = (names, True)
         else:
-            found[team] = ([*names, name.removeprefix("new:")], augmented)
+            found[team] = ([*names, name], augmented)
     return found
 
 
@@ -86,7 +100,7 @@ def _solutions(con: sqlite3.Connection) -> list[Solution]:
         "SELECT DISTINCT w.kaggle_team_id, k.slug FROM writeup_step w "
         "JOIN kaggle_team t ON t.id = w.kaggle_team_id "
         "JOIN kaggle_competition k ON k.id = t.competition_id "
-        "WHERE w.verified = 1 AND w.usage_status = 'final_used' ORDER BY w.kaggle_team_id"
+        f"WHERE {SHOWN_STEPS} ORDER BY w.kaggle_team_id"
     ):  # fmt: skip
         names, augmented = steps.get(team, ([], False))
         found.append((team_solution(team), slug, "writeup", names, augmented, team))

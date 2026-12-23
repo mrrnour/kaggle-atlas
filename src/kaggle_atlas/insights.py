@@ -56,8 +56,13 @@ from kaggle_atlas.data_card import data_facts
 from kaggle_atlas.describe import vocabulary as describe_vocabulary
 from kaggle_atlas.domains import _subject_paths
 from kaggle_atlas.ensemble_study import Part, Vocabulary, load_vocabulary, stored_parts
+from kaggle_atlas.feature_clarity import (
+    SHOWN_STEPS,
+    feature_class,
+    stored_clarity,
+    writeup_feature_steps,
+)
 from kaggle_atlas.feature_clarity import VAGUE as FE_VAGUE
-from kaggle_atlas.feature_clarity import feature_class, stored_clarity, writeup_feature_steps
 from kaggle_atlas.feature_study import INPUT_CATEGORIES
 from kaggle_atlas.inputs import page_inputs
 from kaggle_atlas.lessons import writeup_lessons
@@ -799,7 +804,7 @@ def competition_main_kinds(con: sqlite3.Connection) -> dict[str, str]:
             "SELECT DISTINCT k.slug FROM writeup_step w "
             "JOIN kaggle_team t ON t.id = w.kaggle_team_id "
             "JOIN kaggle_competition k ON k.id = t.competition_id "
-            "WHERE w.verified = 1 AND w.usage_status = 'final_used'"
+            f"WHERE {SHOWN_STEPS}"  # user 2026-12-23: the steps the page shows, as feature_clarity
         ):  # fmt: skip
             kinds.setdefault(slug, [MODALITY.get(m, m.capitalize())
                                     for m in tags.get(slug, {}).get("modality", [])])  # fmt: skip

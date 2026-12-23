@@ -176,6 +176,22 @@ def prompt(text: str, table: list[Json]) -> str:
                          methods=", ".join(methods))  # fmt: skip
 
 
+def browser(claude: dict[str, str] | None = None,
+            prices: dict[str, tuple[float, float]] | None = None) -> Json:
+    """User 2026-12-23: what the public page needs to ask the LLM from the browser itself (Claude
+    with the visitor's own key, or the visitor's own Ollama), as the app's /api/describe does: the
+    prompt, the answer's schema and what its check holds it to; the Claude models and their
+    prices; Settings' recommended model for this step."""
+    from kaggle_atlas.settings import CLAUDE, CLAUDE_PRICES, STEPS
+
+    claude, prices = claude or CLAUDE, prices or CLAUDE_PRICES
+    default = next(model for key, _, model, _ in STEPS if key == "describe")
+    return {"prompt": PROMPT, "schema": SCHEMA, "problem": list(PROBLEM), "readings": READINGS,
+            "max_text": MAX_TEXT, "ollama_ctx": OLLAMA_CTX, "claude_output": CLAUDE_OUTPUT,
+            "claude": dict(claude), "prices": {m: list(p) for m, p in prices.items()},
+            "default": default.removeprefix("claude:")}  # fmt: skip
+
+
 def checked_readings(answer: Json, table: list[Json], by: str) -> tuple[list[Json], int]:
     """The answer's readings, each tag held to the list (class and name together, problem
     classes in the filter, the others in methods); a tag off the list is dropped and counted, a

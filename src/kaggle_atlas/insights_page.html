@@ -5201,6 +5201,42 @@ async function goldSet(on) { return sourceSet(GOLD_KEY, "gold", "The gold study"
 setTimeout(() => {  // after the reload: say what changed
   try { const said = sessionStorage.getItem("insights-source-said"); sessionStorage.removeItem("insights-source-said"); if (said) toast(said); } catch (e) { /* no message */ }
 }, 0);
+/* user 2026-12-23: the public page's LLM for Describe the problem, kept in this browser (the local page's is the app's
+   Settings): the rules alone, Claude with your own API key, or Ollama on your computer */
+function stLlmRow() {
+  if (!DL || STUDY.settingsDraw) return "";
+  const p = dlPick(), value = p.engine === "claude" ? "claude:" + (p.model || DL.default) : p.engine;
+  const opt = ([v, l]) => `<option value="${esc(v)}"${v === value ? " selected" : ""}>${esc(l)}</option>`;
+  const opts = opt(["rules", "The rules alone"]) + `<optgroup label="Claude, your API key">${Object.entries(DL.claude).map(([m, l]) =>
+    opt(["claude:" + m, `Claude ${l}`])).join("")}</optgroup>` + opt(["ollama", "Ollama on this computer"]);
+  const [pin, pout] = DL.prices[p.model || DL.default] || [0, 0];
+  const claude = p.engine !== "claude" ? "" : `<div class="st-row"><label for="st-llm-key">Your Claude API key</label><input type="password" id="st-llm-key"
+    data-st-llm-key autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(p.key)}"><span class="hint">Kept in this browser only and sent only to
+    api.anthropic.com, which bills your account ($${pin} / $${pout} per million input / output tokens); the first search of a session says its cost first.
+    A key in a browser can be read by anything that runs in it: use a key you can revoke.</span></div>`;
+  const ollama = p.engine !== "ollama" ? "" : `<div class="st-row"><label for="st-llm-url">Ollama's address</label><input id="st-llm-url" data-st-llm-url
+    spellcheck="false" value="${esc(p.url)}"></div><div class="st-row"><label for="st-llm-model">Ollama model</label><select id="st-llm-model"
+    data-st-llm-model><option value="${esc(p.model)}">${esc(p.model || "looking…")}</option></select><span class="hint" id="st-llm-said">Free, on your
+    own computer: <a href="https://ollama.com/download" target="_blank" rel="noopener">install Ollama</a>, then <code>ollama pull qwen2.5:7b</code>.${dlAllow()}</span></div>`;
+  return `<h3>Describe the problem</h3><div class="st-row"><label for="st-llm">Who reads your words</label><select id="st-llm" data-st-llm>${opts}</select>
+    <span class="hint">After the rules, an LLM reads your words into a few readings of the problem, as in the atlas's app</span></div>${claude}${ollama}`;
+}
+async function stLlmModels() {  // the Ollama models the address has, in the menu
+  const box = document.getElementById("st-llm-model"), said = document.getElementById("st-llm-said");
+  if (!box) return;
+  const p = dlPick();
+  try {
+    const r = await fetch(p.url.replace(/\/+$/, "") + "/api/tags"), got = await dlJson(r);
+    const names = (got.models || []).map(m => m.name);
+    if (!names.length) { box.innerHTML = `<option value="">no model: ollama pull qwen2.5:7b</option>`; return; }
+    const model = names.includes(p.model) ? p.model : names[0];
+    if (model !== p.model) dlKeep({model});
+    box.innerHTML = names.map(n => `<option value="${esc(n)}"${n === model ? " selected" : ""}>${esc(n)}</option>`).join("");
+  } catch (e) {
+    box.innerHTML = `<option value="${esc(p.model)}">${esc(p.model || "not reached")}</option>`;
+    if (said) said.innerHTML = `Ollama not reached at ${esc(p.url)}: is it running?${dlAllow()}`;
+  }
+}
 function stTagsRow() {
   return `<div class="st-row"><label>Tags</label><button type="button" data-st-tags>Open Tags</button><span class="hint">every tag by class, and the normalization dictionary, to check them</span></div>`;
 }
@@ -5210,7 +5246,8 @@ async function settingsDraw(said) {
   if (STUDY.settingsDraw) return STUDY.settingsDraw(said);
   document.getElementById("settings").innerHTML = `<div class="st-head"><h2>Settings</h2><button type="button" class="cp-close" data-st-close>Close</button></div>
     ${said ? `<div class="st-said${said.bad ? " bad" : ""}" aria-live="polite">${esc(said.text)}</div>` : ""}
-    ${stSourcesRow()}<h3>This browser</h3>${stThemeRow()}<h3>Tags</h3>${stTagsRow()}`;
+    ${stSourcesRow()}${stLlmRow()}<h3>This browser</h3>${stThemeRow()}<h3>Tags</h3>${stTagsRow()}`;
+  stLlmModels();
 }
 function settingsOpen(open) {
   const box = document.getElementById("settings"), gear = document.getElementById("gear");
@@ -5227,6 +5264,14 @@ document.getElementById("settings").addEventListener("change", e => {
   const t = e.target, label = t.closest(".st-row")?.querySelector("label")?.textContent || "";
   if (t.matches("[data-st-gold]")) goldSet(t.checked);
   else if (t.matches("select[data-st-theme]")) setTheme(t.value);  // no redraw: the panel keeps its place and focus
+  else if (t.matches("select[data-st-llm]")) {  // the LLM picked: its own rows (key, or Ollama's address and model)
+    const [engine, model] = t.value.split(":");
+    dlKeep(engine === "claude" ? {engine, model} : engine === "ollama" ? {engine, model: ""} : {engine});
+    settingsDraw();
+  }
+  else if (t.matches("[data-st-llm-key]")) settingsDraw(dlKeep({key: t.value.trim()}) ? null : {text: "Not saved: this browser refuses to keep it", bad: true});
+  else if (t.matches("[data-st-llm-url]")) { dlKeep({url: t.value.trim() || DL_OLLAMA, model: ""}); settingsDraw(); }
+  else if (t.matches("select[data-st-llm-model]")) dlKeep({model: t.value});
 });
 /* user 2026-12-11: a short message, a few seconds, when Studied solution changes (a link to it) */
 function toast(text, href) {
@@ -7354,6 +7399,140 @@ function dsBestDraw() {
     box.querySelector(".ds-more")?.addEventListener("click", () => { DS.bestAll = !DS.bestAll; dsBestDraw(); });
   });
 }
+/* the LLM's turn, the same on both pages: the status while it reads, then its readings (the local page asks the app's
+   /api/describe, insights_study.html's dsRead; the public page asks the LLM from the browser, dlRead below) */
+function dsWait(name) {  // the status while the LLM reads: moving dots and the seconds so far
+  clearInterval(DS.timer);
+  const start = Date.now();
+  dsLlmSay(`<span class="ds-wait" role="status">${esc(name)} is reading your words<span aria-hidden="true"><i></i><i></i><i></i><span class="ds-secs"></span></span></span>`);
+  DS.timer = setInterval(() => document.querySelectorAll(".ds-secs").forEach(x => { x.textContent = Math.round((Date.now() - start) / 1000) + " s"; }), 1000);
+}
+async function dsLlmRun(text, read, asked) {  // read(text, seq) asks the LLM; asked: an LLM is picked at all
+  const seq = ++DS.seq;  // an answer to older words is dropped, also after a rules-only search
+  DS.busy = asked && !!text; DS.offTopic = false;
+  clearInterval(DS.timer); dsDraw();
+  if (!DS.busy) { dsLlmSay(""); return; }
+  dsWait("The LLM");
+  try { await read(text, seq); }
+  finally { if (seq === DS.seq) { DS.busy = false; clearInterval(DS.timer); dsDraw(); } }
+}
+function dsShow(got) {  // {model, readings, dropped, competitions, search_error}: the readings, the likeliest applied
+  DS.readings = got.readings.map(dsFit); DS.pick = -1;
+  DS.offTopic = !DS.readings.length && !got.dropped;
+  DS.best = got.competitions || []; DS.bestError = got.search_error || ""; dsBestDraw();
+  dsLlmSay(DS.readings.length ? `${esc(got.model)} reads your words ${DS.readings.length} way${DS.readings.length === 1 ? "" : "s"}, the likeliest first and applied. Click another to switch, or the same one to clear it.${got.dropped
+    ? ` ${got.dropped} tag${got.dropped === 1 ? "" : "s"} not on the tag list left out.` : ""}` : got.dropped ? `${esc(got.model)} found no reading on the tag list.${dsBelow()}`
+    : `${esc(got.model)} does not read this as a data problem. Say what you want to predict, detect or find.`);
+  if (DS.readings.length) dsApply(0); else dsReadingsDraw();
+}
+/* user 2026-12-23 ("both options for the user, for the public page the same as the original atlas"): without the app the
+   browser asks the LLM itself, Claude with the visitor's own API key or the visitor's own Ollama, picked in Settings. The
+   prompt, the answer's schema and its check are kaggle_atlas.describe's (D.describe_llm), the same as the app's */
+/* --- the LLM in the browser: start --- */
+const DL = D.describe_llm || null;
+function dlPrompt(text, table) {  // describe.prompt, the same text
+  const groups = {};
+  table.forEach(t => (groups[t.group] = groups[t.group] || []).push(t.name));
+  const names = Object.keys(groups).sort();
+  const fill = {tags: names.map(g => `- ${g}: ${groups[g].slice().sort().join("; ")}`).join("\n"),
+    text: Array.from(text.trim()).slice(0, DL.max_text).join(""),
+    problem: DL.problem.filter(g => g in groups).join(", "), methods: names.filter(g => !DL.problem.includes(g)).join(", ")};
+  return DL.prompt.replace(/\{(tags|text|problem|methods)\}/g, (m, k) => fill[k]);
+}
+function dlChecked(answer, table, by) {  // describe.checked_readings, the same tags kept and dropped
+  const known = new Set(table.map(t => t.group + "\u0000" + t.name)), readings = [];
+  let dropped = 0;
+  ((answer && answer.readings) || []).slice(0, DL.readings).forEach(item => {
+    const title = String(item.title ?? "").trim(), why = String(item.why ?? "").trim(), kept = {filter: [], methods: []};
+    ["filter", "methods"].forEach(part => (item[part] || []).forEach(tag => {
+      const group = String(tag.group ?? ""), name = String(tag.name ?? "");
+      if (!known.has(group + "\u0000" + name) || DL.problem.includes(group) !== (part === "filter")) dropped += 1;
+      else if (kept[part].every(k => k.group !== group || k.name !== name)) kept[part].push({group, name, why: `${title}: ${why}`, by});
+    }));
+    if (kept.filter.length) readings.push({title, why, ...kept}); else dropped += 1;
+  });
+  return {readings, dropped};
+}
+/* --- the LLM in the browser: end --- */
+const DL_KEY = "insights-llm", DL_CLAUDE = "https://api.anthropic.com/v1", DL_OLLAMA = "http://localhost:11434";
+function dlPick() {  // {engine: rules | claude | ollama, model, key, url}, kept in this browser only
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(DL_KEY) || "{}") || {}; } catch (e) { p = {}; }
+  return {engine: ["claude", "ollama"].includes(p.engine) ? p.engine : "rules", model: p.model || "", key: p.key || "", url: p.url || DL_OLLAMA};
+}
+function dlKeep(change) {
+  try { localStorage.setItem(DL_KEY, JSON.stringify({...dlPick(), ...change})); dlSay(); return true; } catch (e) { return false; }
+}
+function dlSay() {  // the public page's Describe box: who reads the words after the rules (the local page has its menu)
+  const box = document.getElementById("ds-cost"), p = dlPick();
+  if (!box || !DL || STUDY.dsLlm) return;
+  box.textContent = p.engine === "rules" ? "the rules alone; an LLM too: Settings → Describe the problem"
+    : `the rules, then ${dlName(p)} (Settings → Describe the problem)`;
+}
+setTimeout(dlSay, 0);  // after the study's script, when there is one (it has its own menu)
+const dlName = p => p.engine === "claude" ? `Claude ${DL.claude[p.model] || p.model}` : p.model || "Ollama";
+/* the Claude API from a browser: the visitor's own key, sent only to api.anthropic.com, with the header the API asks of a
+   browser (platform.claude.com/docs/en/manage-claude/authentication); the request is the app's (llm_dig.claude) */
+const dlClaudeHeaders = key => ({"content-type": "application/json", "x-api-key": key, "anthropic-version": "2026-10-21",
+  "anthropic-dangerous-direct-browser-access": "true"});
+async function dlJson(r) { try { return await r.json(); } catch (e) { return {}; } }
+const dlError = (got, r) => (got.error && (got.error.message || got.error)) || r.statusText || `HTTP ${r.status}`;
+async function dlCount(p, prompt) {  // Claude's input tokens for the prompt, before asking (the cost, once a session)
+  const r = await fetch(DL_CLAUDE + "/messages/count_tokens", {method: "POST", headers: dlClaudeHeaders(p.key),
+    body: JSON.stringify({model: p.model, messages: [{role: "user", content: prompt}]})});
+  const got = await dlJson(r);
+  if (!r.ok) throw new Error(dlError(got, r));
+  return got.input_tokens;
+}
+async function dlAsk(p, prompt) {  // the answer's JSON text: Claude, or Ollama (llm_dig.ollama's request)
+  if (p.engine === "claude") {
+    const r = await fetch(DL_CLAUDE + "/messages", {method: "POST", headers: dlClaudeHeaders(p.key), body: JSON.stringify({
+      model: p.model, max_tokens: 16000, output_config: {effort: "medium", format: {type: "json_schema", schema: DL.schema}},
+      messages: [{role: "user", content: prompt}]})});
+    const got = await dlJson(r);
+    if (!r.ok) throw new Error(dlError(got, r));
+    if (got.stop_reason === "refusal") throw new Error("Claude declined to answer");
+    return (got.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  }
+  const body = {model: p.model, messages: [{role: "user", content: prompt}], stream: false, format: DL.schema,
+    options: {temperature: 0, seed: 42, num_ctx: DL.ollama_ctx, num_predict: -1}};
+  if (p.model.startsWith("qwen3")) body.think = false;
+  const r = await fetch(p.url.replace(/\/+$/, "") + "/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const got = await dlJson(r);
+  if (!r.ok) throw new Error(dlError(got, r));
+  return String((got.message || {}).content || "");
+}
+/* Ollama answers pages on this computer (file://, localhost) by default; a page on the web (GitHub Pages) it must be told
+   to allow, and the browser may ask to let that page reach this computer */
+const dlWeb = () => /^https?:\/\//.test(location.origin) && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(location.origin);
+const dlAllow = () => dlWeb() ? ` Ollama must allow this page: start it with <code>OLLAMA_ORIGINS=${esc(location.origin)} ollama serve</code>; the browser may ask to let the page reach this computer.` : "";
+async function dlRead(text, seq) {
+  const p = dlPick(), name = dlName(p), prompt = dlPrompt(text, D.describe || []);
+  try {
+    if (p.engine === "claude" && !p.key) { dsLlmSay(`Claude needs your API key: Settings → Describe the problem.${dsBelow()}`); return; }
+    if (p.engine === "ollama" && !p.model) { dsLlmSay(`Pick an Ollama model: Settings → Describe the problem.${dsBelow()}`); return; }
+    if (p.engine === "claude" && sessionStorage.getItem("insights-ds-claude") !== "yes") {
+      const tokens = await dlCount(p, prompt), [pin, pout] = DL.prices[p.model] || [0, 0];
+      const dollars = tokens * pin / 1e6 + DL.claude_output * pout / 1e6;
+      if (seq !== DS.seq) return;
+      if (!confirm(`${name} reads your words into tags, billed to your API key: about $${dollars.toFixed(4)} a search (${fmt(tokens)} input tokens). Go ahead? You will not be asked again in this session.`)) { dsLlmSay(`${esc(name)} not asked.${dsBelow()}`); return; }
+      try { sessionStorage.setItem("insights-ds-claude", "yes"); } catch (e) { /* asked again next time */ }
+    }
+    if (seq !== DS.seq) return;
+    dsWait(name);
+    const raw = await dlAsk(p, prompt);
+    if (seq !== DS.seq) return;  // newer words were asked since
+    let answer;
+    try { answer = JSON.parse(raw); } catch (e) { throw new Error("the model did not answer in JSON"); }
+    const {readings, dropped} = dlChecked(answer, D.describe || [], `llm:${p.model}`);
+    dsShow({model: p.model, readings, dropped, competitions: [], search_error: ""});
+  } catch (e) {
+    if (seq !== DS.seq) return;
+    const reach = p.engine === "ollama" && e instanceof TypeError  // no answer at all: not running, or not allowing this page
+      ? ` Is Ollama running at ${esc(p.url)}?${dlAllow()}` : "";
+    dsLlmSay(`${esc(name)} did not answer: ${esc(e.message)}.${reach}${dsBelow()}`);
+  }
+}
 const dsLlmSay = html => document.querySelectorAll(".ds-llm").forEach(x => { x.innerHTML = html; });
 const dsBelow = () => DS.chips.length ? " The rules' tags are below." : "";  // only when there are some
 function dsRun(text) {
@@ -7364,7 +7543,9 @@ function dsRun(text) {
   DS.rules = DS.text ? dsRules(DS.text) : [];
   dsSet(DS.rules);
   dsDraw();
-  if (STUDY.dsLlm) STUDY.dsLlm(DS.text);  // the public page reads by the rules alone
+  // the LLM: the app's (the study's reader, local page), else the browser asks it (the public page, D.describe_llm)
+  const llm = STUDY.dsLlm || (DL ? text => dsLlmRun(text, dlRead, dlPick().engine !== "rules") : null);
+  if (llm) llm(DS.text);
 }
 document.getElementById("ds-go").addEventListener("click", () => dsRun(document.getElementById("ds-text").value));
 document.getElementById("ds-text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) document.getElementById("ds-go").click(); });

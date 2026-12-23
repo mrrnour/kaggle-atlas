@@ -36,6 +36,7 @@ from kaggle_atlas import (
     code_fetch,
     code_mentions,
     column_categories,
+    describe,
     feature_types,
     fill_classes,
     forum_search,
@@ -2284,6 +2285,8 @@ def write_report(db: Path, out: Path, data_dir: Path = DATA_DIR,
         name for name, held in (("gold", bool(atlas_adds._gold(comps)[0]) or bool(gold_switch)),
                                 ("kaggle_solutions", bool(ks)), ("taeyang4", not public))
         if held]  # fmt: skip
+    if public:  # user 2026-12-23: Describe the problem asks the LLM from the browser (no app)
+        data["describe_llm"] = describe.browser()
     out.parent.mkdir(parents=True, exist_ok=True)
     # ticket 141: the competitions and the switches' undo in files beside the page, written
     # before it (the app reads the page's time to know its data changed)

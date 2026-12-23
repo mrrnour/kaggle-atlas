@@ -15,6 +15,12 @@ CLAUDE = {  # the Claude models the panel lists, newest and most capable last
     "claude-haiku-5-5": "Haiku 5.5", "claude-sonnet-5-5": "Sonnet 5.5",
     "claude-opus-5-5": "Opus 5.5", "claude-fable-5-2": "Fable 5.2",
 }  # fmt: skip
+# $ per million input and output tokens, each model's own (the Claude API's pricing page,
+# platform.claude.com/docs/en/about-claude/pricing, read 2026-12-23; Haiku 5.5: prompts up to 100k)
+CLAUDE_PRICES = {
+    "claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00), "claude-fable-5-2": (8.00, 40.00),
+}  # fmt: skip
 # (key, label, recommended model, why): the LLM steps, in the order a solution meets them
 STEPS = [
     ("describe", "Describe the problem", "claude:claude-haiku-5-5",

@@ -6,7 +6,11 @@ A map of how Kaggle competitions were won: Meta Kaggle's competitions and the so
 cleaned, tagged in one vocabulary and searchable. Describe a problem, find the competitions most like it, and read
 how their winners solved them.
 
-**The page: <https://mrrnour.github.io/kaggle-atlas/>**
+![The atlas: describe a problem, find the competitions like it, and read how their winners solved them](assets/atlas.gif)
+
+- **Live demo, no install: <https://mrrnour.github.io/kaggle-atlas/>.** It reads your words into tags by rules.
+- **Full version: clone this repo, then `make setup` and `make page`.** The same page on your computer in seconds,
+  where an LLM can also read your words: Claude with your own API key, or Ollama on your computer with no setup.
 
 | | |
 |---|---|
@@ -34,6 +38,7 @@ Needs git, Python 3.12 with [uv](https://docs.astral.sh/uv/), a Kaggle API token
 git clone https://github.com/mrrnour/kaggle-atlas.git
 cd kaggle-atlas
 make setup            # .venv with the package
+make page             # the published page on http://127.0.0.1:8765, with the LLM options (no download)
 make db               # downloads Meta Kaggle, reads the write-ups, builds build/recommender.db
 make insights-public  # writes build/insights.public.html
 make test             # the tests, on made-up fixtures

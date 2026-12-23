@@ -197,6 +197,12 @@ def add_public(commands: argparse._SubParsersAction,  # type: ignore[type-arg]
                      help="default build/insights.html; with --public build/insights.public.html")
     ins.add_argument("--public", action="store_true", help="ticket 131: the page to share: no "
                      "study, none of your state, the atlas's own layers only")
+    page = commands.add_parser("page", help="the published page on this computer, in seconds: "
+                               "copied from the repo's gh-pages and served on 127.0.0.1, where the "
+                               "LLM options (Claude with your key, Ollama) work with no setup")  # fmt: skip
+    page.add_argument("--out", type=Path, default=Path("build/page"))
+    page.add_argument("--port", type=int, default=8765)
+    page.add_argument("--no-open", action="store_true", help="do not open the browser")
 
 
 def run_public(args: argparse.Namespace) -> bool:
@@ -238,6 +244,10 @@ def run_public(args: argparse.Namespace) -> bool:
                                  every=args.every).summary())
     elif args.command == "insights":
         run_insights(args)
+    elif args.command == "page":
+        from kaggle_atlas import local_page
+
+        local_page.run(Path.cwd(), args.out, args.port, not args.no_open)
     else:
         return False
     return True

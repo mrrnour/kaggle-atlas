@@ -4,11 +4,14 @@ RULES := build/rules
 GOLD := layers/gold.db
 BUILD := --meta-kaggle $(MK) --texts data --state-dir data --rules-dir $(RULES) --no-embeddings
 
-.PHONY: setup db insights-public test lint
+.PHONY: setup page db insights-public test lint
 
 setup:  ## .venv with the package and its test tools (needs uv)
 	uv venv --python 3.12 .venv
 	uv pip install --python $(PY) -e ".[dev]"
+
+page:  ## the published page on http://127.0.0.1:8765 in seconds (copied from gh-pages), with the LLM options
+	$(PY) -m kaggle_atlas page
 
 db:  ## download Meta Kaggle, save the write-ups' texts, read them by rules, build build/recommender.db
 	$(PY) -m kaggle_atlas download --meta-kaggle $(MK)

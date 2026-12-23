@@ -15,7 +15,7 @@ PUBLIC = (
     "kaggle_atlas.__main__",
     "kaggle_atlas.cli",
     "kaggle_atlas.public_modules",
-    "kaggle_atlas.page_parts",
+    "kaggle_atlas.page_parts", "kaggle_atlas.local_page",
     "kaggle_atlas.about",
     "kaggle_atlas.atlas_adds",
     "kaggle_atlas.attachments",

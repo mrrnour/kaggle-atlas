@@ -1112,7 +1112,9 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
   <button id="gear" type="button" aria-expanded="false" aria-controls="settings" title="Settings: the theme, the sources, the tags">⚙ Settings</button>
   <!-- user 2026-12-16: "put Theme in Settings, then move About in place of Theme": what the app does, What the atlas adds,
        Help and Copyright as its four sub-tabs -->
-  <a href="#about" data-view="about" class="ab-tab">About</a>
+  <!-- user 2026-12-23 ("GitHub first"): after About, the public page's way back to its repo; no star count, so no request
+       to another site (the local page's bar still ends with About) -->
+  <a href="#about" data-view="about" class="ab-tab">About</a><!--STUDY_GITHUB:--><a href="https://github.com/mrrnour/kaggle-atlas" class="ab-tab gh-star" target="_blank" rel="noopener">★ Star on GitHub</a><!--:STUDY_GITHUB-->
   <div id="filterbar" aria-live="polite"></div>
   <div id="ffpanel" hidden>
     <!-- one panel (user 2026-12-07: "no need to segregate Which competitions and Which solutions"); every list filter is the
@@ -1645,10 +1647,14 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <p>The code is at <a href="https://github.com/mrrnour/kaggle-atlas" target="_blank" rel="noopener">mrrnour/kaggle-atlas</a>
       (MIT). It needs git, Python 3.12 with <a href="https://docs.astral.sh/uv/" target="_blank" rel="noopener">uv</a>, a
       Kaggle API token and about 6 GB of free disk (Meta Kaggle is 5.3 GB).</p>
+    <!--STUDY_AB_WAYS:--><p>This page reads your words by rules. With the code, the same page can also read them with an LLM:
+      Claude with your own key, or Ollama on your computer. <code>make page</code> copies the published page and serves it on
+      127.0.0.1 in seconds, where Ollama needs no setup; building it yourself takes Meta Kaggle and the steps below.</p><!--:STUDY_AB_WAYS-->
 <pre><code>git clone https://github.com/mrrnour/kaggle-atlas.git
 cd kaggle-atlas
 make setup                <span class="ab-cm"># .venv with the package</span>
-make db                   <span class="ab-cm"># downloads Meta Kaggle, builds build/recommender.db</span>
+<!--STUDY_AB_PAGE:-->make page                 <span class="ab-cm"># the published page on 127.0.0.1, with the LLM options</span>
+<!--:STUDY_AB_PAGE-->make db                   <span class="ab-cm"># downloads Meta Kaggle, builds build/recommender.db</span>
 make insights-public      <span class="ab-cm"># writes build/insights.public.html</span></code></pre></div>
 <!--:STUDY_HELP-->
   </section>
@@ -7466,8 +7472,10 @@ function dlKeep(change) {
 function dlSay() {  // the public page's Describe box: who reads the words after the rules (the local page has its menu)
   const box = document.getElementById("ds-cost"), p = dlPick();
   if (!box || !DL || STUDY.dsLlm) return;
-  box.textContent = p.engine === "rules" ? "the rules alone; an LLM too: Settings → Describe the problem"
-    : `the rules, then ${dlName(p)} (Settings → Describe the problem)`;
+  /* user 2026-12-23 ("GitHub first"): the rules are the default, said where the words are typed, with the way to an LLM */
+  box.innerHTML = p.engine === "rules" ? `Tags read by rules. An LLM can read your words too: Claude with your key or your Ollama, in Settings;
+    easiest with <a href="https://github.com/mrrnour/kaggle-atlas" target="_blank" rel="noopener">the code from GitHub</a> (<code>make page</code>, where Ollama needs no setup).`
+    : `the rules, then ${esc(dlName(p))} (Settings → Describe the problem)`;
 }
 setTimeout(dlSay, 0);  // after the study's script, when there is one (it has its own menu)
 const dlName = p => p.engine === "claude" ? `Claude ${DL.claude[p.model] || p.model}` : p.model || "Ollama";
@@ -7502,10 +7510,12 @@ async function dlAsk(p, prompt) {  // the answer's JSON text: Claude, or Ollama 
   if (!r.ok) throw new Error(dlError(got, r));
   return String((got.message || {}).content || "");
 }
-/* Ollama answers pages on this computer (file://, localhost) by default; a page on the web (GitHub Pages) it must be told
-   to allow, and the browser may ask to let that page reach this computer */
-const dlWeb = () => /^https?:\/\//.test(location.origin) && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(location.origin);
-const dlAllow = () => dlWeb() ? ` Ollama must allow this page: start it with <code>OLLAMA_ORIGINS=${esc(location.origin)} ollama serve</code>; the browser may ask to let the page reach this computer.` : "";
+/* Ollama answers a page from 127.0.0.1 or localhost only: it refuses one opened from disk (a browser sends its Origin as
+   "null") and one on the web unless told to allow it (checked 2026-12-23, Ollama 0.15); make page serves it on 127.0.0.1 */
+const dlLocal = () => /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(location.origin);
+const dlAllow = () => dlLocal() ? "" : location.protocol === "file:"
+  ? ` Ollama refuses a page opened from disk: <code>make page</code> (the code from GitHub) serves it on 127.0.0.1, where it needs no setup.`
+  : ` Ollama must allow this page: start it with <code>OLLAMA_ORIGINS=${esc(location.origin)} ollama serve</code>, or use <code>make page</code> (the code from GitHub), where it needs no setup; the browser may ask to let the page reach this computer.`;
 async function dlRead(text, seq) {
   const p = dlPick(), name = dlName(p), prompt = dlPrompt(text, D.describe || []);
   try {

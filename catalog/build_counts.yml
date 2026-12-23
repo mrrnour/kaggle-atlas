@@ -1,0 +1,42 @@
+# Row counts of a reviewed `make db` build; the counts step fails when a table drops
+# more than 1% below these. Rewrite with `python -m kaggle_atlas make-db --baseline`.
+code_step: 92
+competition: 13030
+competition_domain: 4641
+competition_input: 46
+competition_tag: 34530
+crosscheck: 25
+crosscheck_component: 424
+dataset_profile: 170
+embedding: 39405
+ensemble_part: 3227
+feature_clarity: 4662
+feature_family: 11
+feature_sentence: 2331
+feature_step_tag: 983
+gold_tag: 3233
+kaggle_competition: 13030
+kaggle_team: 178435
+leaderboard_entry: 38549
+lesson: 35
+licence: 4
+model_setting: 374
+notebook_runtime: 38
+pipeline_step: 1743
+principle: 10
+reference: 150
+resolution_conflict: 71
+saved_text_chunk: 39377
+solution: 106
+solution_code_link: 5664
+solution_tag: 0
+solution_team: 106
+source: 17
+tag: 163  # ticket 130 (2026-12-17): model_family 13 → 6 groups, knowledge distillation ml_model → training
+tag_coverage: 11
+tag_document: 28
+tag_gap: 3984
+technique: 105
+technique_family: 1426
+writeup_step: 54716
+writeup_tag: 27641

@@ -1,0 +1,1006 @@
+# Written by references/research/2026-12-20-describe-key-fable.py: queries by Claude Fable from real
+# competitions; expected answers from their atlas tags, not hand-reviewed. Asked for by the user 2026-12-20.
+version: 1
+status: approved
+terms:
+  yes_no:
+  - task:Binary classification
+  - task:Classification, binary or multi-class not yet known
+  classes:
+  - task:Multi-class classification
+  - task:Multi-label classification
+  - task:Classification, binary or multi-class not yet known
+  number:
+  - task:Regression
+  forecast:
+  - task:Forecasting
+  - task:Regression
+  locate:
+  - task:Detection (objects, events)
+  - task:Segmentation
+  recommend:
+  - task:Ranking, retrieval and matching
+  rare:
+  - imbalance:imbalanced
+  - imbalance:minority 1-10%
+  - imbalance:minority under 1%
+  fraud:
+  - domain:Fraud
+  - domain:Spam and content abuse
+  images:
+  - input_data:Images
+  - modality:image
+  text:
+  - input_data:Text
+  - modality:text
+  - domain:Language and text
+  sound:
+  - input_data:Audio
+  - modality:audio
+  video:
+  - input_data:Video
+  - modality:video
+  tables:
+  - input_data:Tabular
+  - modality:tabular
+  signal:
+  - modality:signal
+  - time:time-ordered
+  medical:
+  - domain:Health and medicine
+  money:
+  - domain:Finance and insurance
+  - domain:Credit risk
+  shop:
+  - domain:Business and retail
+  energy:
+  - domain:Energy and industry
+  over_time:
+  - time:time-ordered
+cases:
+- id: f-tabular-playground-series-apr-2021
+  family: Binary classification
+  query: passenger list with age, ticket class and fare, want to guess who survived the ship sinking
+  must:
+  - name: Predict yes/no survival from passenger records
+    needs:
+    - task:Binary classification
+    - input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    tabular-playground-series-apr-2021: ''
+- id: f-stanford-rna-3d-folding
+  family: Regression
+  query: only have the rna letters sequence, need the 3d position of every piece when it folds
+  must:
+  - name: Predict numeric 3D coordinates from RNA sequence
+    needs:
+    - task:Regression|task:Forecasting
+    - domain:Biology and chemistry
+  fine: []
+  wrong:
+  - images
+  - sound
+  - video
+  competitions:
+    stanford-rna-3d-folding: ''
+- id: f-child-mind-institute-problematic-internet-use
+  family: Ordinal classification
+  query: kids fitness and activity measurements, want to rate how severe thier internet habit is, most are fine
+  must:
+  - name: Predict ordered severity level from child health records
+    needs:
+    - task:Ordinal classification|task:Regression|task:Multi-class classification
+    - domain:Health and medicine|imbalance:imbalanced|imbalance:minority 1-10%|imbalance:minority under 1%|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    child-mind-institute-problematic-internet-use: ''
+- id: f-text-normalization-challenge-russian-language
+  family: Generation
+  query: need turn written dates and numbers in russian sentences into how they spoken out loud
+  must:
+  - name: Rewrite written Russian tokens into spoken-form words
+    needs:
+    - task:Generation
+    - domain:Language and text|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    text-normalization-challenge-russian-language: ''
+- id: f-nfl-impact-detection
+  family: Detection (objects, events)
+  query: football game footage, want to spot the rare moments when players helmets hit each other
+  must:
+  - name: Find rare helmet collision events in game video
+    needs:
+    - task:Detection (objects, events)
+    - domain:Sports|input_data:Video|modality:video|imbalance:imbalanced|imbalance:minority 1-10%|imbalance:minority under 1%
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    nfl-impact-detection: ''
+- id: f-pii-detection-removal-from-educational-data
+  family: Span and token labelling
+  query: student essays have names, emails and phone numbers inside, need to find them all before sharing
+  must:
+  - name: Mark personal information words inside student essays
+    needs:
+    - task:Span and token labelling
+    - domain:Education|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    pii-detection-removal-from-educational-data: ''
+- id: f-trackml-particle-identification
+  family: Clustering
+  query: millions of 3d detector hits from collisions, which ones belong to the same particle path
+  must:
+  - name: Group detector hit points into particle tracks
+    needs:
+    - task:Clustering
+    - domain:Physics and astronomy|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    trackml-particle-identification: ''
+- id: f-sartorius-cell-instance-segmentation
+  family: Segmentation
+  query: need to outline each seperate neuron in microscope pictures, they overlap and have weird shapes
+  must:
+  - name: Outline individual cells in microscopy images
+    needs:
+    - task:Segmentation
+    - input_data:Images|modality:image|domain:Biology and chemistry
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    sartorius-cell-instance-segmentation: ''
+- id: f-maze-crawler
+  family: Optimisation and game agents
+  query: how do i make bot that survive longer than other bots in a maze strategy game
+  must:
+  - name: Build an agent that plays a competitive game
+    needs:
+    - task:Optimisation and game agents
+    - domain:Games
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    maze-crawler: ''
+- id: f-bengaliai-cv19
+  family: Multi-class classification
+  query: scanned handwritten bangla letters with accent marks, need to tell which character each one is
+  must:
+  - name: Recognise handwritten Bengali characters from images
+    needs:
+    - task:Multi-class classification
+    - input_data:Images|modality:image|domain:Language and text
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - video
+  competitions:
+    bengaliai-cv19: ''
+- id: f-covid19-global-forecasting-week-5
+  family: Forecasting
+  query: want to guess how many virus cases and deaths each region will have next few weeks
+  must:
+  - name: Predict future epidemic case and death counts
+    needs:
+    - task:Forecasting|task:Regression
+    - domain:Health and medicine|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    covid19-global-forecasting-week-5: ''
+- id: f-dfl-bundesliga-data-shootout
+  family: Detection (objects, events)
+  query: need to find the exact moments passes and tackles happen in full soccer match footage
+  must:
+  - name: Locate timed football events in long match recordings
+    needs:
+    - task:Detection (objects, events)
+    - domain:Sports|input_data:Video|modality:video
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    dfl-bundesliga-data-shootout: ''
+- id: f-chaii-hindi-and-tamil-question-answering
+  family: Span and token labelling
+  query: have hindi and tamil wiki articles, want pull out the exact answer to a question from them
+  must:
+  - name: Extract answer passage from Hindi/Tamil articles
+    needs:
+    - task:Span and token labelling
+    - domain:Language and text|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    chaii-hindi-and-tamil-question-answering: ''
+- id: f-commonlitreadabilityprize
+  family: Regression
+  query: how do i score how hard a reading passage is for school kids in grades 3 to 12
+  must:
+  - name: Predict a numeric reading-difficulty score for passages
+    needs:
+    - task:Regression|task:Forecasting
+    - domain:Education|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    commonlitreadabilityprize: ''
+- id: f-playground-series-s3e5
+  family: Ordinal classification
+  query: got a spreadsheet of wine lab measurments, want to guess the taster score from 3 to 8
+  must:
+  - name: Predict ordered quality grade from measured properties
+    needs:
+    - task:Ordinal classification|task:Regression|task:Multi-class classification
+    - input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    playground-series-s3e5: ''
+- id: f-grasp-and-lift-eeg-detection
+  family: Multi-label classification
+  query: scalp brain wave recordings, need to tell when person is grabbing or lifting object, several things can overlap
+  must:
+  - name: Flag overlapping hand-movement phases from EEG channels
+    needs:
+    - task:Multi-label classification
+    - domain:Health and medicine|modality:signal
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    grasp-and-lift-eeg-detection: ''
+- id: f-child-mind-institute-detect-sleep-states
+  family: Detection (objects, events)
+  query: kids wore a wrist motion tracker for weeks, need to find when they fell asleep and woke up
+  must:
+  - name: Find sleep onset and wake times in accelerometer data
+    needs:
+    - task:Detection (objects, events)
+    - domain:Health and medicine|modality:signal
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    child-mind-institute-detect-sleep-states: ''
+- id: f-tabular-playground-series-mar-2021
+  family: Binary classification
+  query: spreadsheet of computer generated rows with mixed number and category columns, need guess yes or no for each
+  must:
+  - name: Yes/no prediction on artificially generated spreadsheet rows
+    needs:
+    - task:Binary classification
+    - input_data:Tabular|modality:tabular|domain:Synthetic data
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    tabular-playground-series-mar-2021: ''
+- id: f-siim-acr-pneumothorax-segmentation
+  family: Segmentation
+  query: need to mark exact area of colapsed lung on chest xrays, if there is one
+  must:
+  - name: Outline collapsed lung regions in chest X-rays
+    needs:
+    - task:Segmentation
+    - domain:Health and medicine|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    siim-acr-pneumothorax-segmentation: ''
+- id: f-landmark-recognition-2021
+  family: Ranking, retrieval and matching
+  query: thousands of holiday photos, want to find which famous monument or temple each one shows, if any
+  must:
+  - name: Match photos to known landmarks among very many
+    needs:
+    - task:Ranking, retrieval and matching
+    - input_data:Images|modality:image|domain:Image and video recognition
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    landmark-recognition-2021: ''
+- id: f-santa-2024
+  family: Optimisation and game agents
+  query: words of my stories got all shuffled, how to find the order that read most natural
+  must:
+  - name: Search for word ordering that reads most fluently
+    needs:
+    - task:Optimisation and game agents
+    - input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    santa-2024: ''
+- id: f-vehicle
+  family: Multi-class classification
+  query: tell from a photo if its a car, van, bicycle or ambulance, some kinds have barely any examples
+  must:
+  - name: Sort photos into many vehicle types, uneven counts
+    needs:
+    - task:Multi-class classification
+    - domain:Transport and vehicles|input_data:Images|modality:image|imbalance:imbalanced|imbalance:minority 1-10%|imbalance:minority under 1%
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    vehicle: ''
+- id: f-generative-dog-images
+  family: Generation
+  query: want to make brand new fake puppy photos that look real, not copies
+  must:
+  - name: Create novel realistic dog pictures from scratch
+    needs:
+    - task:Generation
+    - domain:Animals and plants|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    generative-dog-images: ''
+- id: f-google-ai-open-images-object-detection-track
+  family: Detection (objects, events)
+  query: how do i draw boxes around every thing in everyday photos, theres hundreds of kinds of stuff
+  must:
+  - name: Locate and name many item types in photos
+    needs:
+    - task:Detection (objects, events)
+    - input_data:Images|modality:image|domain:Image and video recognition
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    google-ai-open-images-object-detection-track: ''
+- id: f-tensorflow2-question-answering
+  family: Span and token labelling
+  query: people ask a question, need to pull teh exact answer passage out of a long wiki page
+  must:
+  - name: Extract answer passage from long encyclopedia article
+    needs:
+    - task:Span and token labelling
+    - input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    tensorflow2-question-answering: ''
+- id: f-afsis-soil-properties
+  family: Regression
+  query: have infrared scan readings of dirt samples, need to estimate calcium and pH without slow lab tests
+  must:
+  - name: Predict numeric soil chemistry values from spectral measurements
+    needs:
+    - task:Regression|task:Forecasting
+    - domain:Biology and chemistry|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    afsis-soil-properties: ''
+- id: f-petfinder-adoption-prediction
+  family: Ordinal classification
+  query: shelter listings with photos and written descriptions, how fast each animal will find a home
+  must:
+  - name: Predict adoption speed bucket from pet profiles
+    needs:
+    - task:Ordinal classification|task:Regression|task:Multi-class classification
+    - domain:Animals and plants|input_data:Images|modality:image|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - sound
+  - video
+  competitions:
+    petfinder-adoption-prediction: ''
+- id: f-cafa-6-protein-function-prediction
+  family: Multi-label classification
+  query: got amino acid sequences and want know all the jobs each protein does in the cell
+  must:
+  - name: Assign several function labels to each protein sequence
+    needs:
+    - task:Multi-label classification
+    - input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    cafa-6-protein-function-prediction: ''
+- id: f-2019-3rd-ml-month-with-kakr
+  family: Multi-class classification
+  query: need to tell wich exact car model is in a photo, there are hundreds of models
+  must:
+  - name: Identify the car model from a photo
+    needs:
+    - task:Multi-class classification
+    - input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    2019-3rd-ml-month-with-kakr: ''
+- id: f-web-traffic-time-series-forecasting
+  family: Forecasting
+  query: how many daily visits will each of my site pages get over the next two months
+  must:
+  - name: Predict future page view counts from past traffic
+    needs:
+    - task:Forecasting|task:Regression
+    - domain:Internet and social media|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    web-traffic-time-series-forecasting: ''
+- id: f-dsm2017
+  family: Binary classification
+  query: from pharmacy purchase records guess which patients will start diabetes meds or not
+  must:
+  - name: Predict yes/no future diabetes medication from patient records
+    needs:
+    - task:Binary classification
+    - domain:Health and medicine
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    dsm2017: ''
+- id: f-hubmap-kidney-segmentation
+  family: Segmentation
+  query: have to draw outline around tiny filtering units in huge kidney tissue microscope scans
+  must:
+  - name: Outline tissue structures pixel by pixel in kidney scans
+    needs:
+    - task:Segmentation
+    - domain:Health and medicine|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    hubmap-kidney-segmentation: ''
+- id: f-youtube8m-2019
+  family: Ranking, retrieval and matching
+  query: want to search inside clips for exact moment somthing happens, like blowing out candles
+  must:
+  - name: Find and rank moments inside videos by concept
+    needs:
+    - task:Ranking, retrieval and matching
+    - domain:Image and video recognition|input_data:Video|modality:video
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    youtube8m-2019: ''
+- id: f-santa-2020
+  family: Optimisation and game agents
+  query: my bot has to choose which slot machine to pull against a rival, payout odds unknown
+  must:
+  - name: Build an agent for a competitive bandit game
+    needs:
+    - task:Optimisation and game agents
+    - domain:Games
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    santa-2020: ''
+- id: f-imaterialist-challenge-fashion-2018
+  family: Multi-label classification
+  query: want to auto tag clothes photos with all their attributes like color, sleeve lenght, pattern
+  must:
+  - name: Assign several attribute labels to each fashion photo
+    needs:
+    - task:Multi-label classification
+    - domain:Business and retail|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    imaterialist-challenge-fashion-2018: ''
+- id: f-nips-2017-non-targeted-adversarial-attack
+  family: Generation
+  query: testing how tiny invisible changes to a photo make a recognition model get it wrong
+  must:
+  - name: Create slightly altered images that fool a classifier
+    needs:
+    - task:Generation
+    - domain:Image and video recognition|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    nips-2017-non-targeted-adversarial-attack: ''
+- id: f-siim-covid19-detection
+  family: Detection (objects, events)
+  query: need to draw boxes where the lung infection shows up on chest xrays
+  must:
+  - name: Locate infected lung regions on chest radiographs
+    needs:
+    - task:Detection (objects, events)
+    - domain:Health and medicine|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    siim-covid19-detection: ''
+- id: f-feedback-prize-2021
+  family: Span and token labelling
+  query: find which parts of student essays is the claim, the evidence or the conclusion
+  must:
+  - name: Mark argumentative parts inside student essay text
+    needs:
+    - task:Span and token labelling
+    - domain:Education|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    feedback-prize-2021: ''
+- id: f-diabetic-retinopathy-detection
+  family: Ordinal classification
+  query: rate how bad the eye damage is from retina photos of diabetic patients, scale 0 to 4
+  must:
+  - name: Grade disease severity level from retina photographs
+    needs:
+    - task:Ordinal classification|task:Regression|task:Multi-class classification
+    - domain:Health and medicine|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    diabetic-retinopathy-detection: ''
+- id: f-halite
+  family: Optimisation and game agents
+  query: need a bot that steers ships round a grid board to grab more resources than opponents
+  must:
+  - name: Build an agent that plays a resource-collection game
+    needs:
+    - task:Optimisation and game agents
+    - domain:Games
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    halite: ''
+- id: f-playground-series-s6e7
+  family: Multi-class classification
+  query: sort students into fit, unhealthy or at risk from there lifestyle survey columns, few are unhealthy
+  must:
+  - name: Three-way health label from student records, uneven classes
+    needs:
+    - task:Multi-class classification
+    - domain:Health and medicine|modality:tabular|input_data:Tabular|imbalance:imbalanced|imbalance:minority 1-10%|imbalance:minority under 1%
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    playground-series-s6e7: ''
+- id: f-tabular-playground-series-jan-2022
+  family: Forecasting
+  query: guess next year's daily sales per shop and product from past years numbers
+  must:
+  - name: Predict future daily store sales from history
+    needs:
+    - task:Forecasting|task:Regression
+    - modality:tabular|input_data:Tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    tabular-playground-series-jan-2022: ''
+- id: f-playground-series-s3e12
+  family: Binary classification
+  query: tell if a patient has kidney stone or not from urine test numbrs
+  must:
+  - name: Yes/no medical diagnosis from lab measurements
+    needs:
+    - task:Binary classification
+    - domain:Health and medicine|modality:tabular|input_data:Tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    playground-series-s3e12: ''
+- id: f-google-research-identify-contrails-reduce-global-warming
+  family: Segmentation
+  query: mark exactly which pixels in satelite pictures are the thin cloud trails planes leave
+  must:
+  - name: Pixel-level outlining of aircraft trails in satellite imagery
+    needs:
+    - task:Segmentation
+    - modality:image|input_data:Images|domain:Earth, climate and environment
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    google-research-identify-contrails-reduce-global-warming: ''
+- id: f-playground-series-s5e6
+  family: Ranking, retrieval and matching
+  query: suggest the top three fertilizers in order for a field given soil, weather and crop
+  must:
+  - name: Rank best fertilizer options from field condition records
+    needs:
+    - task:Ranking, retrieval and matching
+    - domain:Earth, climate and environment|modality:tabular|input_data:Tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    playground-series-s5e6: ''
+- id: f-crowdflower-search-relevance
+  family: Ordinal classification
+  query: need to score how well products shown in our shop match what the customer typed, 1 to 4
+  must:
+  - name: Grade query-to-product match on an ordered scale
+    needs:
+    - task:Ordinal classification|task:Regression|task:Multi-class classification
+    - domain:Internet and social media
+  fine: []
+  wrong:
+  - images
+  - sound
+  - video
+  competitions:
+    crowdflower-search-relevance: ''
+- id: f-planet-understanding-the-amazon-from-space
+  family: Multi-label classification
+  query: satelite photos of rainforest, want to tag each one with everything visible like clouds, roads, clearings
+  must:
+  - name: Assign several land-cover tags per satellite photo
+    needs:
+    - task:Multi-label classification
+    - domain:Earth, climate and environment|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    planet-understanding-the-amazon-from-space: ''
+- id: f-conways-reverse-game-of-life-2020
+  family: Generation
+  query: have the end board of a cell life game, need a starting grid that evolves into it
+  must:
+  - name: Produce a starting grid that yields the final board
+    needs:
+    - task:Generation
+    - domain:Games
+  fine: []
+  wrong:
+  - sound
+  - text
+  - video
+  competitions:
+    conways-reverse-game-of-life-2020: ''
+- id: f-google-ai-open-images-visual-relationship-track
+  family: Detection (objects, events)
+  query: find things in photos and box them plus how they relate, like man holding cup
+  must:
+  - name: Locate object pairs and their relationship in photos
+    needs:
+    - task:Detection (objects, events)
+    - input_data:Images|modality:image|domain:Image and video recognition
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    google-ai-open-images-visual-relationship-track: ''
+- id: f-nbme-score-clinical-patient-notes
+  family: Span and token labelling
+  query: highlight where in med student patient writeups they mentions each symptom from the grading rubric
+  must:
+  - name: Mark exact phrases in clinical notes matching rubric items
+    needs:
+    - task:Span and token labelling
+    - domain:Health and medicine|input_data:Text|modality:text
+  fine: []
+  wrong:
+  - images
+  - sound
+  - tables
+  - video
+  competitions:
+    nbme-score-clinical-patient-notes: ''
+- id: f-iwildcam2022-fgvc9
+  family: Regression
+  query: trail camera shoots bursts of pics, how many deer actually walked past without double counting
+  must:
+  - name: Estimate animal count across burst photo sequences
+    needs:
+    - task:Regression|task:Forecasting
+    - domain:Animals and plants|input_data:Images|modality:image
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  competitions:
+    iwildcam2022-fgvc9: ''
+- id: f-hotel-id-2021-fgvc8
+  family: Ranking, retrieval and matching
+  query: got a blurry photo of a room, need to find wich hotel it was taken in
+  must:
+  - name: Match room photo to known hotel gallery
+    needs:
+    - task:Ranking, retrieval and matching
+    - input_data:Images|modality:image|domain:Business and retail
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    hotel-id-2021-fgvc8: ''
+- id: f-lux-ai-season-2
+  family: Optimisation and game agents
+  query: need a bot that collects resources and beats the opponent bot in 1v1 matches
+  must:
+  - name: Build competitive resource-gathering strategy bot
+    needs:
+    - task:Optimisation and game agents
+    - domain:Games
+  fine: []
+  wrong:
+  - sound
+  - text
+  - video
+  competitions:
+    lux-ai-season-2: ''
+- id: f-recursion-cellular-image-classification
+  family: Multi-class classification
+  query: microscope pics of cells, which of a thousand gene treatments did each get, batches differ lots
+  must:
+  - name: Identify genetic perturbation from cell microscopy despite batch noise
+    needs:
+    - task:Multi-class classification
+    - input_data:Images|modality:image|domain:Biology and chemistry
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    recursion-cellular-image-classification: ''
+- id: f-optiver-trading-at-the-close
+  family: Forecasting
+  query: guess where stock prices end up in last ten minutes before market close from order book numbers
+  must:
+  - name: Predict closing stock price moves from order book
+    needs:
+    - task:Forecasting|task:Regression
+    - domain:Finance and insurance|input_data:Tabular|modality:tabular
+  fine: []
+  wrong:
+  - images
+  - sound
+  - text
+  - video
+  competitions:
+    optiver-trading-at-the-close: ''
+- id: f-dog-vs-cat-classification
+  family: Binary classification
+  query: have a pile of pet photos, need to tell if each one is dog or cat
+  must:
+  - name: Tell dogs from cats in photos
+    needs:
+    - task:Binary classification
+    - input_data:Images|modality:image|domain:Animals and plants
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    dog-vs-cat-classification: ''
+- id: f-hpa-single-cell-image-classification
+  family: Segmentation
+  query: need to outline every single cell in microscope shots and say where protein sits, some spots are rare
+  must:
+  - name: Outline individual cells and label protein locations
+    needs:
+    - task:Segmentation
+    - input_data:Images|modality:image|domain:Biology and chemistry|imbalance:imbalanced|imbalance:minority 1-10%|imbalance:minority under 1%
+  fine: []
+  wrong:
+  - sound
+  - tables
+  - text
+  - video
+  competitions:
+    hpa-single-cell-image-classification: ''
+- id: f-off-1
+  family: off-topic
+  query: waterproof hiking boots mens size 11 wide
+  must: []
+  competitions: {}
+- id: f-off-2
+  family: off-topic
+  query: lol ok see you at 7 then
+  must: []
+  competitions: {}
+- id: f-off-3
+  family: off-topic
+  query: git push origin main --force
+  must: []
+  competitions: {}
+- id: f-off-4
+  family: off-topic
+  query: asdfjkl;asdf
+  must: []
+  competitions: {}
+- id: f-off-5
+  family: off-topic
+  query: what caused the fall of the roman empire
+  must: []
+  competitions: {}
+- id: f-off-6
+  family: off-topic
+  query: I was charged twice this month and nobody answers my emails
+  must: []
+  competitions: {}
+- id: f-off-7
+  family: off-topic
+  query: facebook login
+  must: []
+  competitions: {}
+- id: f-off-8
+  family: off-topic
+  query: easy chicken thigh recipe no oven
+  must: []
+  competitions: {}
+- id: f-off-9
+  family: off-topic
+  query: weather tomorrow
+  must: []
+  competitions: {}
+- id: f-off-10
+  family: off-topic
+  query: how do i tell my roommate to move out
+  must: []
+  competitions: {}

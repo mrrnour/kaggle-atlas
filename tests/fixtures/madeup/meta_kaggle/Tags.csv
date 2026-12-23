@@ -1,0 +1,8 @@
+"Id","ParentTagId","Name","Slug","FullPath","Description","DatasetCount","CompetitionCount","KernelCount"
+"90100","","data type","data-type","data type","","","",""
+"90101","90100","tabular","tabular-data","data type > tabular","","","",""
+"90102","90100","image","image-data","data type > image","","","",""
+"90200","","task","task","task","","","",""
+"90201","90200","binary classification","binary-classification","task > binary-classification","","","",""
+"90202","90200","regression","regression","task > regression","","","",""
+"90203","90200","multiclass classification","multiclass-classification","task > multiclass-classification","","","",""

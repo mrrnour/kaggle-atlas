@@ -1,0 +1,1297 @@
+# Every tag rule, in one file (ADR-0014, user 2026-12-06). Tags come only from the original data:
+# Meta Kaggle (competitions, their Kaggle tags, metric and data types; teams and their write-ups) and
+# the saved competition and write-up texts. The gold study writes no tag: it is kept aside to check
+# what these rules extract (docs/adr/0014-tags-come-from-meta-kaggle-only.md).
+#
+#   competition:  <group>: the tags of a competition and the rules that tie stated text to them
+#                 from         {field: {stated value: tag}} matched whole (task, metric, data_types)
+#                 text         {tag: [patterns]} searched in the saved overview and data texts
+#                 unless       {tag: [tags]} not written when one of these matched too
+#                 metric_name  {tag: [patterns]} matched against Meta Kaggle's EvaluationAlgorithmName
+#                 counts/tiers (rows) a number and unit in the text, then its tier
+#                 describe     {tag: {description, aliases}} for free-text suggestions
+#                 domain       Kaggle subject paths, then title words
+#   solution:     the tags of a solution (a Meta Kaggle write-up team)
+#                 techniques   {technique: {kind, ids, text}}: a write-up step's technique id (ids) and a
+#                              sentence of the write-up (text) must both match; kind is its group
+#                              (ML model, Validation, Sampling and imbalance, ...)
+#   write_up_sources: the secondary step datasets, their licences and stage names
+#   reviews:      a reviewer's tie of a verbatim quote to a tag, where no rule does
+#
+# Step 1 of ADR-0014 merges catalog/taxonomy.yml, domains.yml, technique_rules.yml,
+# secondary_sources.yml, tag_text.yml, shape_reviews.yml and method_kinds.yml here, as they were, minus
+# every gold-study rule (taxonomy 'study_tag'). Step 2 switches the code to this file and deletes them.
+
+competition:
+  task:
+    tags:
+    - binary-classification
+    - multiclass-classification
+    - regression
+    - segmentation
+    from:
+      task:
+        Binary classification: binary-classification
+        Multi-class classification: multiclass-classification
+        Regression: regression
+        Segmentation: segmentation
+    text:
+      binary-classification:
+      - binary classification
+      - predict(?:ing)? (?:the )?probability (?:that|of)
+      - predict(?:ing)? whether
+      multiclass-classification:
+      - multi-?class
+      - one of (?:the )?\d+ (?:classes|categories)
+      regression:
+      - regression (?:problem|task|competition|challenge)
+      - predict(?:ing)? (?:the )?(?:price|sales|number of|amount)s?\b
+      segmentation:
+      - \bsegmentation\b
+      - run-length encod
+    metric_name:
+      binary-classification:
+      - Area Under Receiver Operating Characteristic Curve
+      - Roc Auc Score
+      - Normalized Gini Index
+      multiclass-classification:
+      - Multiclass Loss
+      - Weighted Multiclass Loss
+      # not "Categorization Accuracy": it is plain accuracy, which says neither binary nor
+      # multi-class (ADR 0021); the overview's words above decide, else the Task's text rule
+      regression:
+      - '(?:Mean Columnwise |Weighted )?Root Mean Squared(?: Logarithmic)? Error'
+      - (?:Mean Columnwise |Weighted )?Mean Absolute Error
+      - 'Mean Squared(?: Log)? Error'
+      - R2 Score
+      - SMAPE
+      segmentation:
+      - Dice
+      - IntersectionOverUnionObjectSegmentation
+    describe:
+      binary-classification:
+        description: Predict one of two outcomes, yes or no, such as fraud or not fraud, churn or stay, default
+          or repay.
+        aliases:
+        - binary classification
+        - binary
+        - yes or no
+        - two classes
+        - fraud or not
+        - is fraud
+        - will churn
+        - will default
+        - probability that
+      multiclass-classification:
+        description: Predict one label out of several classes or categories.
+        aliases:
+        - multiclass
+        - multi-class
+        - several classes
+        - many categories
+        - which category
+        - which class
+      regression:
+        description: Predict a continuous number such as a price, an amount, a count or a duration.
+        aliases:
+        - regression
+        - predict the price
+        - predict the amount
+        - forecast sales
+        - continuous target
+        - how much
+        - how many
+      segmentation:
+        description: Label each pixel of an image, outlining objects or regions.
+        aliases:
+        - segmentation
+        - segment
+        - pixel mask
+        - masks
+        - outline
+  modality:
+    tags:
+    - tabular
+    - image
+    - video
+    - text
+    - binary-file
+    - audio
+    - signal
+    from:
+      data_types:
+        Tabular: tabular
+        Images: image
+        Video: video
+        Text: text
+        Binary files: binary-file
+    text:
+      image:
+      - \.(?:jpe?g|png|tiff?|dcm)\b
+      - \bdicom\b
+      - \bimages? (?:of|from|are|is|data|files)\b
+      - \bx-?rays?\b
+      video:
+      - \.(?:mp4|avi|mov)\b
+      - \bvideo (?:clips?|files?|frames?|footage)\b
+      text:
+      - natural language
+      - \bNLP\b
+      - \b(?:tweets|essays|news articles|reviews text|sentences)\b
+      binary-file:
+      - \.(?:bytes|asm|exe)\b
+      audio:
+      - \.(?:wav|ogg|mp3|flac)\b
+      - \baudio (?:clips?|files?|recordings?)\b
+      tabular:
+      - \.(?:csv|parquet)\b
+      - \btabular\b
+    unless:
+      tabular:
+      - image
+      - video
+      - text
+      - binary-file
+      - audio
+      - signal
+    describe:
+      tabular:
+        description: Rows and columns of structured records, such as transactions, accounts, logs or a spreadsheet.
+        aliases:
+        - tabular
+        - table
+        - tables
+        - rows and columns
+        - csv
+        - spreadsheet
+        - transactions
+        - records
+        - structured data
+        - features table
+      image:
+        description: Pictures or photographs, including scans and satellite or medical images.
+        aliases:
+        - image
+        - images
+        - photo
+        - photos
+        - pictures
+        - scans
+        - x-ray
+        - satellite
+      video:
+        description: Moving pictures, clips or frames over time.
+        aliases:
+        - video
+        - videos
+        - clips
+        - frames
+        - footage
+      text:
+        description: Written language such as documents, messages, reviews, emails or descriptions.
+        aliases:
+        - text
+        - texts
+        - documents
+        - messages
+        - emails
+        - reviews
+        - sentences
+        - natural language
+        - nlp
+      binary-file:
+        description: Raw files or executables read as bytes, such as malware samples.
+        aliases:
+        - binary files
+        - executables
+        - bytes
+        - malware samples
+        - raw files
+      audio:
+        description: Sound recordings such as speech, calls, music or sensor audio.
+        aliases:
+        - audio
+        - sound
+        - recordings
+        - speech
+        - voice
+        - calls
+      signal:
+        description: Measured waveforms that are not sound, such as EEG, ECG, seismic, gravitational-wave or other
+          sensor signals.
+        aliases:
+        - signal
+        - signals
+        - waveform
+        - waveforms
+        - eeg
+        - ecg
+        - sensor signals
+        - seismic
+        - gravitational waves
+  time:
+    tags:
+    - time-ordered
+    - not-time-ordered
+    from:
+      data_types:
+        Time series: time-ordered
+    text:
+      time-ordered:
+      - time[- ]series
+      - \bforecast
+      - \bchronological
+      - (?:split|ordered|sorted) by (?:time|date)
+      - future (?:dates|days|weeks|months|periods)
+    describe:
+      time-ordered:
+        description: Records happen in time order and the test period comes after the training period.
+        aliases:
+        - time series
+        - time-ordered
+        - ordered in time
+        - over time
+        - temporal
+        - chronological
+        - future period
+        - forecast
+        - by date
+      not-time-ordered:
+        description: Records are independent of time; any row can be in the training or test set.
+        aliases:
+        - not time-ordered
+        - no time order
+        - random split
+        - independent rows
+  imbalance:
+    tags:
+    - imbalanced
+    - balanced
+    imbalanced_below: 0.1
+    # The minority share stated in a competition page or a write-up (user 2026-12-06: a tag for the
+    # imbalance ratio): the first group of a `share` pattern is a percentage; the tier is the first
+    # whose bound is above it. Measured data files win, then the competition's pages, then write-ups.
+    share:  # a percentage that describes the classes of the data, not a result
+    - (?:only|about|around|roughly|approximately|~|just)?\s*(\d+(?:\.\d+)?)\s*%\s+of\s+(?:the\s+)?(?:train(?:ing)?\s+)?(?:data|dataset|samples|rows|transactions|records|observations|examples|images|labels|targets|applicants|clients|customers|users|accounts)\s+(?:are|is|were|was|have|has|belong)\s+(?:labell?ed\s+(?:as\s+)?)?(?:positive|fraud\w*|minority|default\w*|bots?|malicious|churn\w*|anomal\w+|class\s*1|1)\b
+    - (?:positive|fraud|minority|default|churn|target)\s+(?:class\s+)?(?:rate|ratio|share|proportion|percentage)\s+(?:is|of|was|=|:|around|about|only)\s*(?:only\s+|about\s+|around\s+|~)?(\d+(?:\.\d+)?)\s*%
+    - (?:only|about|around|roughly|~)\s*(\d+(?:\.\d+)?)\s*%\s+(?:positives?|positive\s+(?:samples|labels|targets|cases|rate)|fraud(?:ulent)?\s+(?:transactions|cases|samples)|defaults|minority\s+class)\b(?!\s+(?:have|are|were|of|in|with))
+    share_not: false positives?|true positives?|precision|recall|accuracy|top\s*\d|improv|increase|decrease|drop|boost|validation score|score
+    share_tiers:
+      minority under 1%: 1
+      minority 1-10%: 10
+      minority 10-30%: 30
+      minority 30%+ (near balanced): 100.01
+    text:
+      imbalanced:
+      - (?:highly|heavily|extremely|very) imbalanced
+      - class imbalance
+      - imbalanced (?:data|dataset|classes|target)
+    describe:
+      imbalanced:
+        description: One class is rare, such as fraud, defaults or failures among mostly normal cases.
+        aliases:
+        - imbalanced
+        - unbalanced
+        - rare
+        - rare events
+        - few positives
+        - minority class
+        - class imbalance
+        - needle in a haystack
+      balanced:
+        description: The classes appear in similar numbers.
+        aliases:
+        - balanced
+        - evenly split
+        - similar numbers of each class
+  rows:
+    tags:
+    - rows-under-100k
+    - rows-100k-to-1m
+    - rows-1m-plus
+    tiers:
+      rows-under-100k: 100000
+      rows-100k-to-1m: 1000000
+      rows-1m-plus: .inf
+    # stated rows also need a sentence about the training data, and at least min_rows rows
+    stated_context: \btrain(?:ing)?\b|\bdataset\b|\bdata set\b|\bthe data\b
+    min_rows: 1000
+    counts:
+    - (\d[\d,]*(?:\.\d+)?)\s*(k|thousand|m|million|billion)?\s+(?:rows|records|transactions|observations|training
+      (?:samples|examples))\b
+    describe:
+      rows-under-100k:
+        description: A small dataset of fewer than one hundred thousand rows.
+        aliases:
+        - small dataset
+        - a few thousand rows
+        - thousands of rows
+      rows-100k-to-1m:
+        description: A medium dataset of a hundred thousand to a million rows.
+        aliases:
+        - hundreds of thousands of rows
+      rows-1m-plus:
+        description: A large dataset of more than a million rows.
+        aliases:
+        - millions of rows
+        - million rows
+        - large dataset
+        - big data
+  metric:
+    tags:
+    - auc
+    - logloss
+    - accuracy
+    - f1
+    - mae
+    - rmse
+    - map
+    - kappa
+    - overlap
+    - custom
+    from:
+      metric:
+        Area Under Receiver Operating Characteristic Curve: auc
+        Weighted Area Under Receiver Operating Characteristic Curve: auc
+        Home Credit 2023 - Gini Stability: auc
+        ISIC pAUC-aboveTPR: auc  # its page: partial area under the ROC curve above a given TPR
+        Amex Custom Gini And X% Percentage Capture: auc
+        Log Loss: logloss
+        Multiclass Loss (Deprecated): logloss
+        Balanced Accuracy Score: accuracy
+        RecodAI F1: f1
+        Mean Absolute Error: mae
+        FathomNet 2023: custom
+    metric_name:
+      auc:
+      - (?:Mean Columnwise |Weighted )?Area Under Receiver Operating Characteristic Curve
+      - Roc Auc Score
+      - Birdclef ROC AUC
+      - ISIC pAUC-aboveTPR
+      - Normalized Gini Index
+      logloss:
+      - (?:Weighted )?(?:Mean Columnwise )?Log Loss
+      - Weighted Mean Columnwise Log Loss
+      - '(?:Weighted )?Multiclass Loss(?: \(Deprecated\))?'
+      accuracy:
+      - (?:Weighted )?Categorization Accuracy
+      - (?:Balanced )?Accuracy Score
+      f1:
+      - 'F-Score(?: Beta)? \((?:Micro|Macro)\)'
+      mae:
+      - (?:Mean Columnwise |Weighted )?Mean Absolute Error
+      rmse:
+      - '(?:Mean (?:Weighted )?Columnwise |Weighted )?Root Mean Squared(?: Logarithmic)? Error'
+      - 'Mean Squared(?: Log)? Error'
+      map:
+      - MAP@\{K\}
+      - Mean Average Precision at K
+      - NDCG@\{K\}
+      kappa:
+      - QuadraticWeightedKappa
+      - Cohen Kappa Score
+      overlap:
+      - Dice
+      - Jaccard
+      - IntersectionOverUnionObjectSegmentation
+    describe:
+      auc:
+        description: Area under the ROC curve, which scores how well positives are ranked above negatives.
+        aliases:
+        - auc
+        - roc auc
+        - roc-auc
+        - area under the roc curve
+        - area under the curve
+        - roc curve
+      logloss:
+        description: Logarithmic loss of predicted probabilities, also called cross-entropy.
+        aliases:
+        - log loss
+        - logloss
+        - cross-entropy
+        - cross entropy
+      accuracy:
+        description: The share of predictions that are exactly right.
+        aliases:
+        - accuracy
+        - percent correct
+      f1:
+        description: F1 score, the harmonic mean of precision and recall.
+        aliases:
+        - f1
+        - f1 score
+        - f-score
+        - precision and recall
+      mae:
+        description: Mean absolute error between predicted and true numbers.
+        aliases:
+        - mae
+        - mean absolute error
+      rmse:
+        description: Root mean squared error between predicted and true numbers.
+        aliases:
+        - rmse
+        - root mean squared error
+        - rmsle
+        - mean squared error
+      map:
+        description: Mean average precision over ranked predictions.
+        aliases:
+        - map
+        - mean average precision
+        - map@k
+      kappa:
+        description: Quadratic weighted kappa, agreement between predicted and true ordered grades.
+        aliases:
+        - kappa
+        - quadratic weighted kappa
+        - qwk
+      overlap:
+        description: Overlap between predicted and true regions, such as Dice or intersection over union.
+        aliases:
+        - dice
+        - iou
+        - intersection over union
+        - jaccard
+      custom:
+        description: A scoring rule made for this problem, not a standard metric.
+        aliases:
+        - custom metric
+        - business metric
+        - cost-based metric
+  entity:
+    tags:
+    - entity-key
+    - no-entity-key
+    text:
+      entity-key:
+      - \b(?:customer|user|card|client|machine|device|account|player|patient)[_ ]?id\b
+  data_structure:
+    tags:
+    - single-table
+    - multiple-tables
+    text:
+      multiple-tables:
+      - (?:can|should|may|must) be joined
+      - \bjoined (?:on|by|with)\b
+      - \b(?:merge|join) (?:the |these )?(?:tables|files)\b
+      - \brelational (?:data|tables|database)\b
+  constraints:
+    tags:
+    - code-competition
+    - external-data-forbidden
+    - inference-time-limit
+    from:
+      code_competition:
+        'True': code-competition
+    text:
+      code-competition:
+      - \bcode competition\b
+      - submissions? (?:must|will) be made through (?:Kaggle )?Notebooks
+      external-data-forbidden:
+      - external data (?:is not|isn't) (?:allowed|permitted)
+      - \bno external data\b
+      inference-time-limit:
+      - notebooks? (?:must|will|should) run (?:in|within) (?:less than )?\d+ hours?
+      - \b(?:CPU|GPU) Notebook <= \d+ hours run-?time
+  domain:
+    kaggle_subjects:
+      subject > health and fitness > health: Health and medicine
+      subject > health and fitness > food: Health and medicine
+      subject > people and society > social science > psychology: Health and medicine
+      subject > earth and nature > biology: Biology and chemistry
+      subject > science and technology > biotechnology: Biology and chemistry
+      subject > earth and nature > physical science > chemistry: Biology and chemistry
+      subject > earth and nature > physical science > physics: Physics and astronomy
+      subject > earth and nature > physical science > astronomy: Physics and astronomy
+      subject > earth and nature > earth science: Earth, climate and environment
+      subject > earth and nature > environment: Earth, climate and environment
+      subject > earth and nature: Earth, climate and environment
+      subject > earth and nature > animals: Animals and plants
+      subject > earth and nature > plants: Animals and plants
+      subject > people and society > business > finance: Finance and insurance
+      subject > people and society > business: Business and retail
+      subject > people and society > people > retail and shopping: Business and retail
+      subject > people and society > people > clothing and accessories: Business and retail
+      subject > people and society > people > holidays and cultural events: Business and retail
+      subject > health and fitness > exercise > sports: Sports
+      subject > science and technology > transportation > cycling: Sports
+      subject > culture and humanities > games: Games
+      subject > people and society > education: Education
+      subject > culture and humanities > languages: Language and text
+      subject > people and society > social science > linguistics: Language and text
+      subject > arts and entertainment > literature: Language and text
+      subject > people and society > news: Language and text
+      subject > people and society > social science > history: Language and text
+      subject > science and technology > internet: Internet and social media
+      subject > science and technology > transportation: Transport and vehicles
+      subject > science and technology > energy: Energy and industry
+      subject > science and technology > engineering: Energy and industry
+      subject > arts and entertainment: Music, film and art
+      subject > mathematics: Mathematics and computing
+    title_rules:
+    - domain: Synthetic data
+      words:
+      - tabular playground series
+      - categorical feature encoding
+      - don't overfit
+      - instant gratification
+      - black box learning
+      - semi-supervised feature learning
+      - data-centric way
+    - domain: Malware
+      before_tags: true
+      words:
+      - malware
+    # user 2026-12-13: "Fraud and abuse" claimed 178 competitions by title words, 124 of them not
+    # fraud (toxic molecules, adversarial attacks, spam). Fraud is fraud; spam, insults and
+    # deepfakes are content abuse; toxic, adversarial, intrusion and steganalysis fall back to
+    # Kaggle's subject tags.
+    - domain: Fraud
+      before_tags: true
+      words:
+      - fraud
+      - fraudulent
+    - domain: Spam and content abuse
+      before_tags: true
+      words:
+      - spam
+      - insult
+      - insults
+      - insincere
+      - deepfake
+    - domain: Credit risk
+      before_tags: true
+      words:
+      - loan
+      - credit
+      - default risk
+      - home credit
+      - loan payback
+    - domain: Health and medicine
+      words:
+      - cancer
+      - cancers
+      - disease
+      - medical
+      - patient
+      - patients
+      - x-ray
+      - x-rays
+      - radiograph
+      - radiographs
+      - mammography
+      - mammograms
+      - melanoma
+      - retinopathy
+      - seizure
+      - seizures
+      - eeg
+      - mri
+      - rsna
+      - siim
+      - spine
+      - hemorrhage
+      - trauma
+      - diabetes
+      - diabetic
+      - kidney
+      - cirrhosis
+      - obesity
+      - heart
+      - pneumothorax
+      - covid-19
+      - schizophrenia
+      - epilepsy
+      - mental health
+      - calorie
+      - health
+      - catheter
+      - virus
+      - clinic
+      - addiction
+      - introverts
+      - extroverts
+    - domain: Biology and chemistry
+      words:
+      - protein
+      - molecules
+      - molecule
+      - enzyme
+      - biological
+      - neurons
+      - connectomics
+      - cell
+      - cells
+      - genome
+      - dna
+      - rna
+      - chemical
+    - domain: Physics and astronomy
+      words:
+      - higgs
+      - pulsar
+      - stellar
+      - particle
+      - galaxy
+      - galaxies
+      - dark matter
+    - domain: Earth, climate and environment
+      words:
+      - soil
+      - satellite
+      - weather
+      - flood
+      - co2
+      - emissions
+      - irrigation
+      - fertilizer
+      - fertilizers
+      - crop
+      - crops
+      - wildfire
+      - climate
+      - earthquake
+    - domain: Animals and plants
+      words:
+      - bird
+      - birds
+      - birdcall
+      - whale
+      - whales
+      - fish
+      - fisheries
+      - dog
+      - doggy
+      - puppy
+      - pet
+      - species
+      - mushrooms
+      - blueberry
+      - abalone
+      - plant
+      - plants
+      - wine
+    - domain: Finance and insurance
+      words:
+      - insurance
+      - claim
+      - claims
+      - bank
+      - stock
+      - stocks
+      - donors
+      - grant
+      - investment
+    - domain: Sports
+      words:
+      - ncaa
+      - basketball
+      - football
+      - baseball
+      - mlb
+      - nfl
+      - soccer
+      - f1
+      - golf
+      - cycling
+      - tennis
+    - domain: Games
+      words:
+      - game
+      - games
+      - chess
+      - santa
+      - 20 questions
+      - simulation
+    - domain: Education
+      words:
+      - student
+      - students
+      - school
+      - readability
+      - essay
+      - essays
+      - classroom
+    - domain: Transport and vehicles
+      words:
+      - taxi
+      - vehicle
+      - vehicles
+      - car
+      - cars
+      - driving
+      - driver
+      - autonomous driving
+      - aviation
+      - pilot
+      - road
+      - traffic
+      - ship
+      - ships
+    - domain: Energy and industry
+      words:
+      - energy
+      - power line
+      - electric
+      - machine failures
+      - software defects
+      - concrete
+      - solar
+      - turbine
+      - manufacturing
+    - domain: Business and retail
+      words:
+      - sales
+      - store
+      - stores
+      - shopper
+      - shoppers
+      - shopping
+      - customer
+      - customers
+      - churn
+      - price
+      - prices
+      - demand
+      - ad
+      - ads
+      - advertising
+      - click-through
+      - e-commerce
+      - walmart
+      - hotel
+      - hotels
+      - restaurant
+      - fashion
+      - furniture
+      - product
+      - products
+      - revenue
+      - cross selling
+      - reservation
+      - employee
+      - gemstone
+      - backpack
+      - marketing
+      - campaign
+    - domain: Music, film and art
+      words:
+      - music
+      - song
+      - songs
+      - podcast
+      - movie
+      - movies
+      - art
+      - paintings
+    - domain: Mathematics and computing
+      words:
+      - mathematical
+      - mathematics
+      - olympiad
+      - code
+      - notebooks
+      - model runtime
+      - unlearning
+      - programming
+    - domain: Internet and social media
+      words:
+      - twitter
+      - tweets
+      - stack overflow
+      - quora
+      - yelp
+      - web
+      - online
+      - wikipedia
+      - youtube
+    - domain: Language and text
+      words:
+      - question answering
+      - text
+      - pronoun
+      - patent
+      - patents
+      - keyword
+      - keywords
+      - sign language
+      - speech
+      - handwritten
+      - llm
+      - llms
+      - prompts
+      - documents
+      - media monitoring
+      - translation
+      - q&a
+      - reasoning
+    - domain: Image and video recognition
+      words:
+      - image
+      - images
+      - object detection
+      - landmark
+      - landmarks
+      - open images
+      - video
+      - doodle
+      - segmentation
+      - image matching
+      - camera
+      - imagery
+      - photos
+      - 3d scenes
+  task_class:
+    rules_in_python: kaggle_atlas.task (the Task, ADR 0021; its vocabulary and rules are catalog/normalize.yml task)
+  input_data:
+    rules_in_python: kaggle_atlas.inputs.page_inputs (from data types and the data page); moves here in step 2
+solution:
+  validation:
+    tags:
+    - kfold-random
+    - kfold-stratified
+    - kfold-grouped
+    - kfold-time
+    - kfold-unspecified
+    - hold-out
+    - repeated-splits
+    from:
+      step:
+        random k-fold validation: kfold-random
+        stratified validation: kfold-stratified
+        grouped validation: kfold-grouped
+        time-ordered validation: kfold-time
+        contiguous k-fold validation: kfold-time
+        k-fold validation, kind not reported: kfold-unspecified
+        single hold-out validation: hold-out
+        repeated random splits: repeated-splits
+    text:
+      kfold-stratified:
+      - \bstratified ?k-?fold\b
+      - \bStratifiedKFold\b
+      kfold-grouped:
+      - \bgroup ?k-?fold\b
+      - \bGroupKFold\b
+      kfold-time:
+      - \btime[- ]series split\b
+      - \bTimeSeriesSplit\b
+      - \btime[- ]based (?:split|validation|cv)\b
+      hold-out:
+      - \bhold-?out (?:set|validation)\b
+      kfold-unspecified:
+      - \b\d+[- ]fold\b
+    unless:
+      kfold-unspecified:
+      - kfold-stratified
+      - kfold-grouped
+      - kfold-time
+  compute_tier:
+    tags:
+    - tier-under-10-min
+    - tier-10-min-to-1-h
+    - tier-1-to-10-h
+    - tier-over-10-h
+  techniques:
+    gradient boosting:
+      kind: ML model
+      ids:
+      - lightgbm
+      - xgboost
+      - catboost
+      - gradient-boosted-decision-trees
+      text:
+      - \b(light ?gbm|lgbm|xgboost|xgb|catboost|gbdt|gradient[- ]boost\w*)\b
+    random forest or extra trees:
+      kind: ML model
+      ids:
+      - random-forest
+      - extra-trees
+      text:
+      - \brandom ?forests?\b|\bextra[- ]?trees\b
+    linear model:
+      kind: ML model
+      ids:
+      - logistic-regression
+      - ridge-regression
+      - linear-regression
+      text:
+      - \blogistic regression\b|\bridge\b|\blinear regression\b|\blasso\b
+    nearest neighbours:
+      kind: ML model
+      ids:
+      - k-nearest-neighbors
+      text:
+      - \bknn\b|\bnearest[- ]neighbou?rs?\b
+    support vector machine:
+      kind: ML model
+      ids:
+      - support-vector-machine
+      text:
+      - \bsvm\b|\bsvr\b|\bsvc\b|\bsupport vector
+    multilayer perceptron:
+      kind: ML model
+      ids:
+      - mlp
+      - neural-network
+      text:
+      - \bmlp\b|\bmulti-?layer perceptron\b|\bneural net(work)?s?\b|\bnn\b
+    recurrent network:
+      kind: ML model
+      ids:
+      - lstm
+      - gru
+      - rnn
+      text:
+      - \b(lstm|gru|rnn|recurrent)\b
+    convolutional network:
+      kind: ML model
+      ids:
+      - cnn
+      - efficientnet
+      - resnet
+      - convnext
+      - densenet
+      - 2-5d-cnn
+      - nfnet
+      - se-resnext
+      - yolo  # 2026-12-20: a convolutional detector
+      text:
+      - \b(cnn|efficientnet\w*|resnet\w*|convnext\w*|densenet\w*|nfnet\w*|resnext\w*|convolutional|yolo\w*)\b
+    segmentation network:
+      kind: ML model
+      ids:
+      - u-net
+      - segmentation
+      text:
+      - \bu-?net\b|\bsegmentation (model|network)\b
+    transformer:
+      kind: ML model
+      ids:
+      - transformer
+      - deberta
+      - bert
+      - roberta
+      - vision-transformer
+      - swin-transformer
+      # 2026-12-20: large language models are transformers (hidden write-ups named them only)
+      - large-language-model
+      - qwen
+      - llama
+      - mistral
+      - t5
+      text:
+      - \b(transformers?|deberta\w*|bert|roberta|vit|swin)\b
+      - \b(llms?|large language models?|qwen\w*|llama\w*|mistral\w*|t5)\b
+    attention-based tabular network:
+      kind: ML model
+      ids:
+      - tabnet
+      text:
+      - \btabnet\b
+    factorisation machine:
+      kind: ML model
+      ids:
+      - factorization-machine
+      text:
+      - \bfactori[sz]ation machines?\b|\bffm\b
+    stacking:
+      kind: Ensembling and post-processing
+      ids:
+      - stacking
+      - linear-stacking
+      text:
+      - \bstack(ing|ed)\b|\bmeta[- ]model\b
+    averaging models:
+      kind: Ensembling and post-processing
+      ids:
+      - weighted-averaging
+      - prediction-averaging
+      - blending
+      - rank-averaging
+      - seed-averaging
+      # 2026-12-20: each combines several models' predictions into one
+      - bagging
+      - majority-voting
+      - weighted-boxes-fusion
+      text:
+      - \bblend(ing|ed)?\b|\baverag(e|ed|ing)\b
+      - \bbagg(ing|ed)\b|\bmajority vot\w*|\bvoting\b|\bweighted boxes? fusion\b|\bwbf\b
+    pseudo-labelling:
+      kind: Training and tuning
+      ids:
+      - pseudo-labeling
+      text:
+      - \bpseudo[- ]?label\w*
+    test-time augmentation:
+      kind: Ensembling and post-processing
+      ids:
+      - test-time-augmentation
+      text:
+      - \btta\b|\btest[- ]time augmentation\b
+    augmentation:
+      kind: Feature engineering
+      ids:
+      - data-augmentation
+      - mixup
+      - cutmix
+      - cutout
+      - random-cropping
+      - horizontal-flip
+      text:
+      - \baugment\w*|\bmixup\b|\bcutmix\b|\bcutout\b
+    knowledge distillation:
+      # ticket 130: a way to train a model (a student fit to a teacher's outputs), not an ML algorithm
+      kind: Training and tuning
+      ids:
+      - knowledge-distillation
+      text:
+      - \bdistill?(ation|ed|ing)\b
+    self-supervised pretraining:
+      kind: Training and tuning
+      ids:
+      - masked-language-model-pretraining
+      - contrastive-learning
+      text:
+      - \bpre-?train(ing|ed)\b|\bmlm\b|\bcontrastive\b
+    metric learning:
+      kind: ML model
+      ids:
+      - arcface
+      text:
+      - \barcface\b|\bmetric learning\b
+    calibration:
+      kind: Training and tuning
+      ids:
+      - calibration
+      text:
+      - \bcalibrat\w*
+    thresholding or clipping:
+      kind: Ensembling and post-processing
+      ids:
+      - threshold-optimization
+      text:
+      - \bthreshold\w*
+    feature selection:
+      kind: Feature engineering
+      ids:
+      - feature-selection
+      text:
+      - \bfeature selection\b|\bselect(ed|ing)? (the )?(top )?(\d+ )?features\b
+    dimensionality reduction:
+      kind: Training and tuning
+      ids:
+      - pca
+      - truncated-svd
+      - t-sne  # 2026-12-20
+      text:
+      - \bpca\b|\bsvd\b|\bprincipal component
+    target encoding:
+      kind: Feature engineering
+      ids:
+      - target-encoding
+      text:
+      - \btarget[- ]encod\w*|\bmean[- ]encod\w*
+    frequency encoding:
+      kind: Feature engineering
+      ids:
+      - frequency-encoding
+      text:
+      - \b(frequency|count)[- ]encod\w*
+    encode categories:
+      kind: Feature engineering
+      ids:
+      - one-hot-encoding
+      - label-encoding
+      text:
+      - \bone[- ]hot\b|\blabel[- ]encod\w*
+    scaling or transformation:
+      kind: Feature engineering
+      ids:
+      - normalization
+      - standardization
+      text:
+      - \bnormali[sz](e|ed|ing|ation)\b|\bstandardi[sz](e|ed|ing|ation)\b
+    aggregates per entity:
+      kind: Feature engineering
+      ids:
+      - aggregation-features
+      text:
+      - \baggregat(e|ed|es|ion|ions)\b|\bgroup ?by\b
+    recent-window aggregates:
+      kind: Feature engineering
+      ids:
+      - rolling-window-features
+      text:
+      - \brolling\b|\bmoving (average|window)\b
+    # One tag per way of handling class imbalance (user 2026-12-07: "Sampling and imbalance has only
+    # one member: class balancing. No downsampling, upsampling, SMOTE or other things?"). SMOTE and
+    # ADASYN are read as oversampling: write-ups name SMOTE in 15 competitions, but the step source
+    # has a single SMOTE step id. Decision-threshold tuning stays under 'thresholding or clipping'.
+    oversampling:
+      kind: Sampling and imbalance
+      ids:
+      - oversampling
+      - new:ml-smote
+      text:
+      - \bover-?sampl\w*|\bup-?sampl\w*|\bsmote\b|\badasyn\b|\bduplicat\w* (?:the )?(?:positive|minority|rare)
+    undersampling:
+      kind: Sampling and imbalance
+      ids:
+      - undersampling
+      text:
+      - \bunder-?sampl\w*|\bdown-?sampl\w*|\bsub-?sampl\w*
+    negative downsampling:
+      kind: Sampling and imbalance
+      ids:
+      - negative-downsampling
+      text:
+      - \bnegative\w* (?:down|sub|under)-?sampl\w*|\bdown-?sampl\w*|\bsub-?sampl\w*
+    class weighting:
+      kind: Sampling and imbalance
+      ids:
+      - class-weighting
+      text:
+      - \bclass[-_ ]weights?\w*|\bscale_pos_weight\b|\bpos_weight\b|\bweighted (?:loss|cross[- ]?entropy|bce|log ?loss)\b
+    sample weighting:
+      kind: Sampling and imbalance
+      ids:
+      - sample-weighting
+      text:
+      - \bsample[-_ ]weights?\w*|\bweight(?:ed|ing)? (?:the |each |every )?(?:samples|rows|examples|instances)\b|\bweights? (?:per|for each) (?:sample|row|example)\b
+    focal or class-balanced loss:
+      kind: Sampling and imbalance
+      ids:
+      - focal-loss
+      - new:focal-cosine-loss
+      text:
+      - \bfocal\b|\bclass-?balanced loss\b|\bbalanced (?:cross[- ]?entropy|bce)\b
+    class-balanced batches:
+      kind: Sampling and imbalance
+      ids:
+      - new:balanced-batch-sampling
+      - new:balanced-class-sampling
+      - new:class-balanced-sampling
+      - new:balanced-sampling
+      - new:class-balanced-batches
+      - new:class-balanced-resampling
+      - new:class-balanced-image-sampling
+      - new:class-balanced-subsampling
+      - new:class-balanced-sequential-sampling
+      text:
+      - \bbalanced (?:batch\w*|sampl\w*|resampl\w*|subsampl\w*)|\bclass[- ]balanced\b|\bbalanced classes\b
+    add external rows:
+      kind: Data loading and cleaning
+      ids:
+      - external-data
+      text:
+      - \b(external|additional|extra) (data|dataset)\b
+    n-gram counts:
+      kind: Feature engineering
+      ids:
+      - n-grams
+      - tf-idf
+      text:
+      - \bn-?grams?\b|\btf-?idf\b
+    random k-fold validation:
+      kind: Validation
+      ids: []
+      text:
+      - \bk-?fold\b
+    k-fold validation, kind not reported:
+      kind: Validation
+      ids:
+      - k-fold-cross-validation
+      text:
+      - \b\d+[- ]?folds?\b|\bk-?fold\b|\bcross[- ]validation\b
+    stratified validation:
+      kind: Validation
+      ids:
+      - stratified-k-fold
+      text:
+      - \bstratified ?k-?fold\b|\bstratified (cv|cross[- ]validation|folds?)\b
+    grouped validation:
+      kind: Validation
+      ids:
+      - group-k-fold
+      - stratified-group-k-fold
+      text:
+      - \bgroup ?k-?fold\b|\bstratified ?group ?k-?fold\b|\bgrouped (k-?fold|cv|cross[- ]validation)\b
+    time-ordered validation:
+      kind: Validation
+      ids:
+      - time-series-split
+      - time-matched-validation
+      text:
+      - \btime[- ]series ?split\b|\btime[- ]based (split|validation)\b|\bout[- ]of[- ]time\b
+    single hold-out validation:
+      kind: Validation
+      ids:
+      - new:holdout-validation
+      text:
+      - \bhold-?out\b
+  model_family:
+    from: the group of each ML algorithm (the techniques of kind ML model above, as used in a write-up step,
+      final_used, and each implementation's ML algorithm); the groups are catalog/normalize.yml model_family (ticket 130)
+  algorithm:
+    rules_in_python: kaggle_atlas.ensemble_study vocabulary (algorithm names in a used model step); moves here in
+      step 2
+write_up_sources:
+  sources:
+    taeyang4:
+      name: TaeyanG4, Kaggle top solutions and strategies (strategies.csv, solutions.csv)
+      url: https://www.kaggle.com/datasets/taeyangg4/kaggle-top-solutions-and-strategies
+      licence: cc-by-nc-sa-4.0
+      role: technique steps per write-up (claims to verify against the saved write-up)
+      used: true
+    habedi:
+      name: habedi/kaggle-knowledge-graph (Hugging Face)
+      url: https://huggingface.co/datasets/habedi/kaggle-knowledge-graph
+      licence: cc-by-nc-sa-4.0
+      role: write-up text, only to fill gaps in the Meta Kaggle text
+      used: false
+      why: 'not needed: Meta Kaggle ForumMessages gives the text of 6,301 of the 6,304 write-up topics, and habedi
+        is built from the same messages'
+    t2ance-clean:
+      name: t2ance/mle-skills-kaggle-writeups-clean (Hugging Face)
+      url: https://huggingface.co/datasets/t2ance/mle-skills-kaggle-writeups-clean
+      licence: not declared
+      role: write-up text, only to fill gaps
+      used: false
+      why: no licence declared, and Meta Kaggle already has these texts; its title ranks read "top N%" as rank N
+        (spot check)
+    abirate:
+      name: Abirate/all_write_ups (Hugging Face)
+      url: https://huggingface.co/datasets/Abirate/all_write_ups
+      licence: not declared
+      role: write-up text, only to fill gaps
+      used: false
+      why: no licence declared, no topic id or rank; Meta Kaggle already has these texts
+    beraterolelk:
+      name: beraterolelk/kaggle-grandmaster-winning-solutions-2015-2026 (Kaggle)
+      url: https://www.kaggle.com/datasets/beraterolelk/kaggle-grandmaster-winning-solutions-2015-2026
+      licence: cc0-1.0
+      role: none
+      used: false
+      excluded: true
+      why: 'excluded: appears synthetic (588 of 608 rows name the team "Grandmaster Elite Syndicate"; only 15 of
+        605 slugs exist in Meta Kaggle)'
+  licences:
+    cc-by-nc-sa-4.0:
+      name: Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+      url: https://creativecommons.org/licenses/by-nc-sa/4.0/
+      notes: 'share-alike: layers derived from this source (writeup_step and anything built from it) must keep CC
+        BY-NC-SA 4.0, credit the source and stay non-commercial'
+  stages:
+    data-selection: load
+    preprocessing: load
+    augmentation: features
+    feature-engineering: features
+    validation: validate
+    modeling: models
+    training: models
+    ensemble: ensemble
+    postprocessing: ensemble
+    inference: ensemble
+reviews: []

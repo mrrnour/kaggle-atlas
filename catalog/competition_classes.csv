@@ -1,0 +1,209 @@
+slug,domain,problem_type,source,evidence
+20-newsgroups-ciphertext-challenge,Language and text,multiclass-classification,"llm: qwen3:14b (domain, problem type)",This dataset is commonly used as a multi-class and NLP sample set
+5-day-ai-agents-intensive-vibecoding-course-with-google,,judged (no metric),rule: no metric,
+AlgorithmicTradingChallenge,Finance and insurance,regression,"llm: qwen3:14b (domain, problem type)",Develop new models to accurately predict the market response to large trades.
+ChessRatings2,Games,binary-classification,"llm: qwen3:14b (domain, problem type)",predict chess outcomes
+DarkWorlds,Physics and astronomy,detection,"llm: qwen3:14b (domain, problem type)",Can you find the Dark Matter that dominates our Universe?
+FacebookRecruiting,,,,dropped: quoted words not in its text (recommend missing links in a social network... make ranked predictions for each )
+GestureChallenge,Image and video recognition,sequence-generation,"llm: qwen3:14b (domain, problem type); review: problem type multiclass-classification -> sequence-generation",Develop a Gesture Recognizer for Microsoft Kinect (TM)
+GestureChallenge2,Image and video recognition,sequence-generation,"llm: qwen3:14b (domain, problem type); review: problem type multiclass-classification -> sequence-generation",Develop a Gesture Recognizer for Microsoft Kinect (TM)
+MerckActivity,Health and medicine,regression,"llm: qwen3:14b (domain, problem type)",Help develop safe and effective medicines by predicting molecular activity.
+NFL-Punt-Analytics-Competition,,judged (no metric),rule: no metric,dropped: quoted words not in its text (Analyse NFL game data and suggest rules to improve player safety during punt pla)
+PhotoQualityPrediction,Image and video recognition,binary-classification,"llm: qwen3:14b (domain, problem type)","Given anonymized information on thousands of photo albums, predict whether a human evaluator would mark them as 'good'."
+R,Internet and social media,binary-classification,"llm: qwen3:14b (domain, problem type)",The aim of this competition is to develop a recommendation engine for R libraries (or packages).
+RTA,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type)",predict travel time on Sydney's M4 freeway from past travel time observations
+WhatDoYouKnow,Education,binary-classification,"llm: qwen3:14b (domain, problem type)",Improve the state of the art in student evaluation by predicting whether a student will answer the next test question correctly.
+abstraction-and-reasoning-challenge,,,,
+accelerometer-biometric-competition,Health and medicine,binary-classification,"llm: qwen3:14b (domain, problem type)",Recognize users of mobile devices from accelerometer data
+acea-water-prediction,"Earth, climate and environment",judged (no metric),rule: no metric; llm: qwen3:14b (domain),predict water availability
+ai-agent-security-multi-step-tool-attacks,,,"llm: qwen3:14b (domain, problem type); review: problem type game-agent -> none fits, domain Games -> none fits",Develop attack algorithms to identify reproducible multi-step failures in tool-using AI agents.
+ai-village-capture-the-flag-defcon31,,,,
+allstate-purchase-prediction-challenge,Finance and insurance,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Predict a purchased policy based on transaction history
+arc-prize-2024,,,,
+arc-prize-2025,,,,
+arc-prize-2026-arc-agi-2,,,,
+arc-prize-2026-arc-agi-3,,,,
+arc-prize-2026-paper-track,,judged (no metric),rule: no metric,
+asap-sas,Education,ordinal-regression,"llm: qwen3:14b (domain, problem type); review: problem type regression -> ordinal-regression",Develop a scoring algorithm for student-written short-answer responses.
+asl-fingerspelling,Language and text,sequence-generation,"llm: qwen3:14b (domain, problem type)",detect and translate American Sign Language (ASL) fingerspelling into text
+asl-signs,Language and text,multiclass-classification,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> multiclass-classification, domain Health and medicine -> Langua…",The goal of this competition is to classify isolated American Sign Language (ASL) signs.
+autonomous-agent-prediction-beta,,,,
+avito-prohibited-content,Internet and social media,ranking,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> ranking",Predict which ads contain illicit content
+belkin-energy-disaggregation-competition,Energy and industry,multilabel-classification,"llm: qwen3:14b (domain, problem type); review: problem type regression -> multilabel-classification",Disaggregate household energy consumption into individual appliances
+benetech-making-graphs-accessible,Education,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",extract data represented by four types of charts commonly found in STEM textbooks
+big-data-derby-2022,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Analyze horse racing data to improve the health of the horse and strategy of competition
+bigquery-ai-hackathon,,judged (no metric),rule: no metric,
+biohub-cell-tracking-during-development,Health and medicine,detection,"llm: qwen3:14b (domain, problem type)",detect and track zebrafish cells through 3D space and time
+byu-locating-bacterial-flagellar-motors-2025,Health and medicine,detection,"llm: qwen3:14b (domain, problem type)",the goal of this competition is to develop an algorithm to identify the presence and location of flagellar motors in 3D reconstructions of bacteria
+cafa-5-protein-function-prediction,Biology and chemistry,multilabel-classification,"llm: qwen3:14b (domain, problem type)",Predict the biological function of a protein
+cafa-6-protein-function-prediction,Biology and chemistry,multilabel-classification,"llm: qwen3:14b (domain, problem type)",Predict the biological function of a protein
+cause-effect-pairs,,binary-classification,llm: qwen3:14b (problem type),find whether A is a cause of B
+cdp-unlocking-climate-solutions,"Earth, climate and environment",judged (no metric),rule: no metric; llm: qwen3:14b (domain),City-Business Collaboration for a Sustainable Future
+chaii-hindi-and-tamil-question-answering,Language and text,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits","Predicting answers to questions is a common NLU task, but not for Hindi and Tamil."
+challenges-in-representation-learning-multi-modal-learning,Image and video recognition,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",multi-modal learning
+ciphertext-challenge-iii,,classification (kind not stated),llm: qwen3:14b (problem type),match each piece of ciphertext with its corresponding piece of plaintext
+cmi-detect-behavior-with-sensor-data,Health and medicine,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Predicting Body Focused Repetitive Behaviors from a Wrist-Worn Device
+coleridgeinitiative-show-us-the-data,Language and text,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",Can natural language processing find the hidden-in-plain-sight data citations? Can machine learning find the link between the words used in research articles a…
+connectx,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Connect your checkers in a row before your opponent!
+conways-reverse-game-of-life-2020,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Reverse the arrow of time in the Game of Life
+costa-rican-household-poverty-prediction,,multiclass-classification,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> multiclass-classification, domain Health and medicine -> none f…",Can you identify which households have the highest need for social welfare assistance?
+data-assistants-with-gemma,,judged (no metric),rule: no metric,
+data-science-for-good-careervillage,Education,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Match career advice questions with professionals in the field
+data-science-for-good-city-of-los-angeles,,judged (no metric),rule: no metric,
+data-science-london-scikit-learn,,classification (kind not stated),llm: qwen3:14b (problem type),Getting Started
+decoding-the-human-brain,Health and medicine,binary-classification,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> binary-classification",predict the category of a visual stimulus
+digit-recognizer,Image and video recognition,multiclass-classification,"llm: qwen3:14b (domain, problem type)",Learn computer vision fundamentals with the famous MNIST data
+dogs-vs-cats,Animals and plants,binary-classification,"llm: qwen3:14b (domain, problem type)",Create an algorithm to distinguish dogs from cats
+drawing-with-llms,Image and video recognition,sequence-generation,"llm: qwen3:14b (domain, problem type)","Given a text prompt describing an image, your task is to generate [Scalable Vector Graphics (SVG)](https://en.wikipedia.org/wiki/SVG) code that renders it as a…"
+ds4g-environmental-insights-explorer,"Earth, climate and environment",judged (no metric),rule: no metric; llm: qwen3:14b (domain),Exploring alternatives for emissions factor calculations
+dsg-hackathon,"Earth, climate and environment",regression,"llm: qwen3:14b (domain, problem type)",Build a local early warning systems to accurately predict dangerous levels of air pollutants on an hourly basis.
+dunnhumbychallenge,Business and retail,regression,"llm: qwen3:14b (domain, problem type)","Going grocery shopping, we all have to do it, some even enjoy it, but can you predict it? dunnhumby is looking to build a model to better predict when supermar…"
+emvic,Health and medicine,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Determine how people may be identified based on their eye movement characteristic.
+enveda-CASMI26-molecule-id-mass-spectra,Biology and chemistry,ranking,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> ranking",Predict 2D chemical structures of small molecules detected in complex biological extracts
+equity-post-HCT-survival-predictions,Health and medicine,regression,"llm: qwen3:14b (domain, problem type)",improve prediction of transplant survival rates equitably for allogeneic HCT patients
+event-recommendation-engine-challenge,Internet and social media,ranking,"llm: qwen3:14b (domain, problem type)","predict what events our users will be interested in based on user actions, event metadata, and demographic information"
+facebook-ii,Internet and social media,binary-classification,"llm: qwen3:14b (domain, problem type)",Mapping the Internet
+fathomnet-out-of-sample-detection,Animals and plants,multilabel-classification,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> multilabel-classification",Ocean-going camera systems have given scientists access to amazing data products that allow them to monitor populations and discover new animals. Many groups h…
+flavours-of-physics-kernels-only,Physics and astronomy,binary-classification,"llm: qwen3:14b (domain, problem type)",Identify a rare decay phenomenon
+flight,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type)",Think you can change the future of flight?
+flight2-final,Transport and vehicles,optimisation,"llm: qwen3:14b (domain, problem type)",Flight Optimization
+flight2-main,Transport and vehicles,optimisation,"llm: qwen3:14b (domain, problem type)",Optimize flight routes based on current weather and traffic.
+flight2-milestone,Transport and vehicles,optimisation,"llm: qwen3:14b (domain, problem type)","Use the different data sets found on this page under <a href=""https://www.gequest.com/c/flight2-milestone/data""><strong>Get the Data</strong></a> to develop a…"
+foursquare-location-matching,Internet and social media,duplicate-matching,"llm: qwen3:14b (domain, problem type)","De-duplication involves many challenges, as the raw data can contain noise, unstructured information, and incomplete or inaccurate attributes."
+freesound-audio-tagging,"Music, film and art",multiclass-classification,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> multiclass-classification, domain Language and text -> Music, film and…",general-purpose audio tagging
+freesound-audio-tagging-2019,"Music, film and art",multilabel-classification,"llm: qwen3:14b (domain, problem type); review: domain Language and text -> Music, film and art",multi-label audio tagging
+gan-getting-started,"Music, film and art",,"llm: qwen3:14b (domain, problem type); review: problem type sequence-generation -> none fits",Use GANs to create art
+gemini-3,,judged (no metric),rule: no metric,
+gemini-long-context,,judged (no metric),rule: no metric,
+gemma-4-developer-agent,,,llm: qwen3:14b (problem type); review: problem type game-agent -> none fits,Accelerate research in autonomous coding agents
+gemma-4-developer-agent-paper,,judged (no metric),rule: no metric,
+gemma-4-good-hackathon,,judged (no metric),rule: no metric,dropped: quoted words not in its text (The Gemma 4 Good Hackathon: Harness the power of Gemma 4 to drive positive chang)
+gemma-language-tuning,Language and text,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Create Gemma model variants for a specific language or unique cultural aspect
+generalist-gaming-agent,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Build an agent that can play unfamiliar games
+generative-dog-images,,,,"dropped: quoted words not in its text (You might think of GANs, which are at the creative frontier of machine learning.)"
+geolifeclef-2022-lifeclef-2022-fgvc9,,,,dropped: quoted words not in its text (The aim of this competition is to predict the localization of plant and animal s)
+getting-started,,,,dropped: quoted words not in its text (Getting Started: Create a forum for New Users)
+ghouls-goblins-and-ghosts-boo,,classification (kind not stated),llm: qwen3:14b (problem type),Can you classify monsters haunting Kaggle?
+google-code-golf-2025,,,,
+google-gemma-3n-hackathon,,judged (no metric),rule: no metric,
+google-smartphone-decimeter-challenge,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type)",compute location down to decimeter or even centimeter resolution
+google-tunix-hackathon,Language and text,judged (no metric),rule: no metric; llm: qwen3:14b (domain),"Teach a LLM to reason using Tunix, Google’s new JAX-native library for LLM post-training."
+google-universal-image-embedding,Image and video recognition,ranking,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> ranking",Create image representations that work across many visual domains
+google-verifiable-quantum-circuit-compilation,,,,
+halite,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Collect the most halite during your match in space
+halite-iv-playground-edition,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Collect the most halite during your match in space
+harvard-business-review-vision-statement-prospect,Business and retail,regression,"llm: qwen3:14b (domain, problem type)",Harvard Business Review 'Vision Statement' Prospect
+hashcode-2021-oqr-extension,Transport and vehicles,optimisation,"llm: qwen3:14b (domain, problem type)",Optimize city traffic
+hashcode-drone-delivery,Transport and vehicles,optimisation,"llm: qwen3:14b (domain, problem type)",how would we manage and coordinate all those drones?
+hashcode-photo-slideshow,,optimisation,llm: qwen3:14b (problem type),Put your heads together to solve programming challenges
+higgs-boson,Physics and astronomy,binary-classification,"llm: qwen3:14b (domain, problem type)",Use the ATLAS experiment to identify the Higgs boson
+hivprogression,Health and medicine,binary-classification,"llm: qwen3:14b (domain, problem type)","This contest requires competitors to predict the likelihood that an HIV patient's infection will become less severe, given a small dataset and limited clinical…"
+hms-harmful-brain-activity-classification,Health and medicine,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",detect and classify seizures and other types of harmful brain activity
+hospital,Health and medicine,regression,"llm: qwen3:14b (domain, problem type)",Think it’s possible to make hospital visits hassle-free? GE does.
+how-much-did-it-rain,"Earth, climate and environment",regression,"llm: qwen3:14b (domain, problem type)",Predict probabilistic distribution of hourly rain given polarimetric radar measurements
+how-much-did-it-rain-ii,"Earth, climate and environment",regression,"llm: qwen3:14b (domain, problem type)",Predict hourly rainfall using data from polarimetric radars
+icdm-2015-drawbridge-cross-device-connections,Internet and social media,duplicate-matching,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> duplicate-matching",Identify individual users across their digital devices
+icecube-neutrinos-in-deep-ice,Physics and astronomy,regression,"llm: qwen3:14b (domain, problem type)",Reconstruct the direction of neutrinos from the Universe to the South Pole
+image-matching-challenge-2022,,,,dropped: quoted words not in its text (The first part of the problem is to identify)
+image-matching-challenge-2023,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",reconstruct 3D scenes from 2D images
+image-matching-challenge-2024,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",Reconstruct 3D scenes from 2D images over six different domains
+image-matching-challenge-2025,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",Reconstruct 3D scenes from messy image collections.
+imagenet-object-localization-challenge,Image and video recognition,detection,"llm: qwen3:14b (domain, problem type)",Identify the objects in images
+imaterialist-challenge-FGVC2017,Image and video recognition,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Can you assign accurate description labels to images of apparel products?
+imaterialist-challenge-furniture-2018,Image and video recognition,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Image Classification of Furniture & Home Goods.
+inaturalist-2018,Animals and plants,classification (kind not stated),"llm: qwen3:14b (domain, problem type)","Long tailed classification challenge spanning 8,000 species."
+inaturalist-2019-fgvc6,Animals and plants,multiclass-classification,"llm: qwen3:14b (domain, problem type)",Fine-grained classification spanning a thousand species
+inaturalist-challenge-at-fgvc-2017,Animals and plants,multiclass-classification,"llm: qwen3:14b (domain, problem type)","With so much diversity, accurately classifying animals and plants is a tough challenge. Check out the photos below. Alpaca or Llama? Donkey or mule? Roses or k…"
+inria-bci-challenge,Health and medicine,binary-classification,"llm: qwen3:14b (domain, problem type); review: problem type detection -> binary-classification",detect errors during the spelling task
+integer-sequence-learning,Mathematics and computing,sequence-generation,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> sequence-generation","If it has a pattern, it's probably in the OEIS, and probably described with amazing detail. This competition challenges you create a machine learning algorithm…"
+iwildcam-2019-fgvc6,Animals and plants,multiclass-classification,"llm: qwen3:14b (domain, problem type)",Categorize animals in the wild
+jane-street-market-prediction,,,,"dropped: quoted words not in its text (Buy low, sell high. It sounds so easy…)"
+job-recommendation,Internet and social media,ranking,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> ranking",Predict which jobs users will apply to
+kaggle-measuring-agi,,judged (no metric),rule: no metric,
+kaggle-survey-2019,,judged (no metric),rule: no metric,"dropped: quoted words not in its text (The competition is not a predictive modelling competition, but rather a survey d)"
+kaggle-survey-2020,,judged (no metric),rule: no metric,"dropped: quoted words not in its text (The competition is not a predictive modelling competition, but a survey data col)"
+kaggle-survey-2021,,judged (no metric),rule: no metric,"dropped: quoted words not in its text (The competition is not a predictive modeling competition, but rather a survey-ba)"
+kaggle-survey-2022,,judged (no metric),rule: no metric,"dropped: quoted words not in its text (The competition is not a predictive modeling competition, but rather a survey-ba)"
+kdd-cup-2013-author-disambiguation,Internet and social media,duplicate-matching,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> duplicate-matching",The ability to search literature and collect/aggregate metrics around publications is a central tool for modern research. Both academic and industry researcher…
+kdd-cup-2013-author-paper-identification-challenge,Education,ranking,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> ranking",Determine whether an author has written a given paper
+kdd-cup-2014-predicting-excitement-at-donors-choose,Internet and social media,binary-classification,"llm: qwen3:14b (domain, problem type)","identify projects that are exceptionally exciting to the business, at the time of posting"
+kddcup2012-track1,Internet and social media,ranking,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> ranking",Predict which users (or information sources) one user might follow in Tencent Weibo.
+kddcup2012-track2,Internet and social media,regression,"llm: qwen3:14b (domain, problem type)",Predict the click-through rate of ads given the query and user information.
+konwinski-prize,Mathematics and computing,,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> none fits, domain Internet and social media -> Mathematics and…",have AIs solve real Issues from popular GitHub repos
+kore-2022,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Use a fleet of spaceships to mine minerals before your opponents
+kore-2022-beta,Games,game-agent,"llm: qwen3:14b (domain, problem type)","Your algorithms determine the movements of your fleets to collect kore, but it's up to you to figure out how to make effective and efficient moves."
+landmark-retrieval-2020,Image and video recognition,ranking,"llm: qwen3:14b (domain, problem type)","Given an image, can you find all of the same landmarks in a dataset?"
+leaf-classification,Image and video recognition,multiclass-classification,"llm: qwen3:14b (domain, problem type)",Can you see the random forest for the leaves?
+leapfrogging-leaderboards,,,,
+learning-social-circles,,,,dropped: quoted words not in its text (Social Circles help users organize their personal social networks. These are imp)
+learnplatform-covid19-impact-on-digital-learning,Education,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Use digital learning data to analyze the impact of COVID-19 on student learning
+llm-prompting-with-makersuite,Language and text,judged (no metric),rule: no metric; llm: qwen3:14b (domain),"Design useful, innovative prompts for LLMs using MakerSuite"
+llms-you-cant-please-them-all,Language and text,sequence-generation,"llm: qwen3:14b (domain, problem type); review: problem type multiclass-classification -> sequence-generation",It’s increasingly common to use LLMs for subjective evaluations such as ranking and scoring the quality of generated text.
+lyft-motion-prediction-autonomous-vehicles,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type); review: problem type sequence-generation -> regression",motion prediction models for self-driving vehicles
+make-data-count-finding-data-references,Language and text,,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> none fits",Identify scientific data use in papers and classify how they are mentioned.
+march-machine-learning-mania-2024,,,,dropped: quoted words not in its text (forecast the outcomes of both the men's and women's 2024 collegiate basketball t)
+med-gemma-impact-challenge,Health and medicine,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Build human-centered AI applications with MedGemma and other open models from Google’s Health AI Developer Foundations (HAI-DEF).
+meta-kaggle-hackathon,,judged (no metric),rule: no metric,
+nbme-score-clinical-patient-notes,Health and medicine,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",Identify Key Phrases in Patient Notes from Medical Licensing Exams
+neurips-2023-machine-unlearning,,,,"dropped: quoted words not in its text (research, privacy, machine learning, unlearning, influence, data deletion, age p)"
+neurips-open-polymer-prediction-2025,Biology and chemistry,regression,"llm: qwen3:14b (domain, problem type)",predicting polymer properties with machine learning to accelerate sustainable materials research
+nfl-big-data-bowl-2021,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Help evaluate defensive performance on passing plays
+nfl-big-data-bowl-2022,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Help evaluate special teams performance
+nfl-big-data-bowl-2023,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Help evaluate linemen on pass plays
+nfl-big-data-bowl-2024,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Help evaluate tackling tactics and strategy
+nfl-big-data-bowl-2025,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Help use pre-snap behavior to predict and better understand NFL team and player tendencies
+nfl-big-data-bowl-2026-analytics,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Understand player movement while the ball is in the air
+nfl-big-data-bowl-2026-prediction,,,,dropped: quoted words not in its text (predict player movement during the video frames after the ball is thrown)
+nfl-big-data-bowl-2027,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Uncover non-obvious linkages between Combine sensor tracking and regular-season NFL game performance
+nfl-impact-detection,Sports,detection,"llm: qwen3:14b (domain, problem type)",Detect helmet impacts in videos of NFL plays
+nfl-playing-surface-analytics,Sports,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Can you investigate the relationship between the playing surface and the injury and performance of NFL athletes?
+nips-2017-defense-against-adversarial-attack,Image and video recognition,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Create an image classifier that is robust to adversarial attacks
+nips-2017-non-targeted-adversarial-attack,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> none fits",Imperceptibly transform images in ways that fool classification models
+nips-2017-targeted-adversarial-attack,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> none fits",image classifiers to predict a specific target class
+nvidia-nemotron-model-reasoning-challenge,Language and text,,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> none fits",Reasoning benchmarks are a useful way to measure progress on structured tasks.
+open-images-instance-segmentation-rvc-2020,Image and video recognition,segmentation,"llm: qwen3:14b (domain, problem type)",Outline segmentation masks of objects in images
+openai-gpt-oss-20b-red-teaming,,judged (no metric),rule: no metric,
+openai-to-z-challenge,"Earth, climate and environment",judged (no metric),rule: no metric; llm: qwen3:14b (domain),Use OpenAI o3/o4 mini and GPT 4.1 models to help identify possibly hidden archeological sites
+painter-by-numbers,Image and video recognition,binary-classification,"llm: qwen3:14b (domain, problem type)",Does every painter leave a fingerprint?
+passenger-screening-algorithm-challenge,Transport and vehicles,multilabel-classification,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> multilabel-classification",airport security is a critical and necessary requirement for safe travel
+phase-ii-widsdatathon2022,"Earth, climate and environment",judged (no metric),rule: no metric; llm: qwen3:14b (domain),Further Examines the Impacts of Climate Change
+physical-engineerings-last-exam,Physics and astronomy,judged (no metric),rule: no metric; llm: qwen3:14b (domain),"Build autonomous agent harnesses to solve real-world structural, civil, electrical, and mechanical engineering tasks"
+physionet-ecg-image-digitization,Health and medicine,regression,"llm: qwen3:14b (domain, problem type)",extract the ECG time-series data from scans and photographs of paper printouts of the ECGs
+pii-detection-removal-from-educational-data,,,,dropped: quoted words not in its text (detect personally identifiable information (PII) in student writing)
+pkdd-15-predict-taxi-service-trajectory-i,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type)",Predict the destination of taxi trips based on initial partial trajectories
+playground-series-s3e21,Synthetic data,,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> none fits",Improve a Fixed Model the Data-Centric Way!
+playground-series-s6e10,Transport and vehicles,binary-classification,"llm: qwen3:14b (domain, problem type)",Predicting Airline Satisfaction
+pokemon-tcg-ai-battle,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Build an AI Training Agent to play the Pokémon Trading Card Game
+pokemon-tcg-ai-battle-challenge-strategy,Games,judged (no metric),rule: no metric; llm: qwen3:14b (domain),Analyze data and agentic play supporting the Pokémon Trading Card Game
+predict-ai-model-runtime,Mathematics and computing,ranking,"llm: qwen3:14b (domain, problem type); review: problem type regression -> ranking",Predict how fast an AI model runs
+predict-who-is-more-influential-in-a-social-network,Internet and social media,binary-classification,"llm: qwen3:14b (domain, problem type)",Predict which people are influential in a social network
+predict-wordpress-likes,Internet and social media,ranking,"llm: qwen3:14b (domain, problem type); review: problem type binary-classification -> ranking",Predict which blog posts someone will like.
+random-number-grand-challenge,Mathematics and computing,sequence-generation,"llm: qwen3:14b (domain, problem type)",Decode a sequence of pseudorandom numbers
+rsna-2023-abdominal-trauma-detection,Health and medicine,classification (kind not stated),"llm: qwen3:14b (domain, problem type); review: problem type detection -> classification (kind not stated)",Detect and classify traumatic abdominal injuries
+rsna-2024-lumbar-spine-degenerative-classification,Health and medicine,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",Classify lumbar spine degenerative conditions
+santa-gift-matching,,,,dropped: quoted words not in its text (maximizes happiness by pairing kids with toys they want...solve this painful pro)
+scrabble-player-rating,Games,regression,"llm: qwen3:14b (domain, problem type)",Scrabble Player Rating
+see-click-predict-fix,Internet and social media,regression,"llm: qwen3:14b (domain, problem type)",predict which 311 issues are most important to citizens
+smartphone-decimeter-2022,Transport and vehicles,regression,"llm: qwen3:14b (domain, problem type)",compute smartphones location down to the decimeter or even centimeter resolution
+spaceship-titanic,,binary-classification,llm: qwen3:14b (problem type); review: problem type classification (kind not stated) -> binary-classification,Predict which passengers are transported to an alternate dimension
+squares-in-squares,,optimisation,llm: qwen3:14b (problem type),Find the smallest enclosing square for N unit squares
+stable-diffusion-image-to-prompts,Image and video recognition,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits","reverse the typical direction of a generative text-to-image model: instead of generating an image from a text prompt, can you create a model which can predict…"
+stanford-rna-3d-folding,,,,dropped: quoted words not in its text (predicting RNA's 3D structure involves using only its sequence to figure out how)
+stanford-rna-3d-folding-2,Biology and chemistry,regression,"llm: qwen3:14b (domain, problem type)",predicting Ribonucleic acid (RNA)’s 3D structure means using its sequence to determine how it folds into the shapes that define its function
+tabular-playground-series-jul-2022,,,,
+the-allen-ai-science-challenge,Education,classification (kind not stated),"llm: qwen3:14b (domain, problem type)",standardized 8th grade science exam
+the-pokemon-company-ptcg-ai-battle-challenge-playground,Games,game-agent,"llm: qwen3:14b (domain, problem type)",Build an AI Training Agent to play the Pokémon Trading Card Game
+the-seeclickfix-311-challenge,Internet and social media,regression,"llm: qwen3:14b (domain, problem type)",quantify and predict how people will react to a specific 311 issue
+titanic,,binary-classification,"llm: qwen3:14b (domain, problem type); review: domain Transport and vehicles -> none fits",Predict survival on the Titanic
+tourism1,,,,dropped: quoted words not in its text (Tourism Forecasting Part One requires competitors to predict 518 tourism-related)
+tourism2,,regression,llm: qwen3:14b (problem type),Tourism Forecasting Part Two
+tpu-getting-started,Animals and plants,multiclass-classification,"llm: qwen3:14b (domain, problem type); review: problem type classification (kind not stated) -> multiclass-classification",Flower Classification
+trackml-particle-identification,Physics and astronomy,,"llm: qwen3:14b (domain, problem type); review: problem type regression -> none fits",reconstructs particle tracks from 3D points left in the silicon detectors
+transfer-learning-on-stack-exchange-tags,Language and text,multilabel-classification,"llm: qwen3:14b (domain, problem type)",Predict tags from models trained on unrelated topics
+tweet-sentiment-extraction,Language and text,,"llm: qwen3:14b (domain, problem type); review: problem type multilabel-classification -> none fits",Extract support phrases for sentiment labels
+two-sigma-financial-news,Finance and insurance,regression,"llm: qwen3:14b (domain, problem type)",predict stock price performance
+us-census-challenge,,regression,"llm: qwen3:14b (domain, problem type); review: domain Education -> none fits",Predict census mail return rates.
+uspto-explainable-ai,,,,
+worldcup2010,Sports,binary-classification,"llm: qwen3:14b (domain, problem type)",World Cup 2010 - Take on the Quants
+worldcupconf,Sports,,llm: qwen3:14b (domain),The Confidence Challenge requires competitors to assign a level of confidence to their World Cup predictions.
+zillow-prize-1,Business and retail,regression,"llm: qwen3:14b (domain, problem type)",Zillow’s Zestimate home valuation has shaken up the U.S. real estate industry since first released 11 years ago.

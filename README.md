@@ -1,0 +1,53 @@
+# Kaggle Solution Atlas
+
+[![tests](https://github.com/mrrnour/kaggle-atlas/actions/workflows/tests.yml/badge.svg)](https://github.com/mrrnour/kaggle-atlas/actions/workflows/tests.yml)
+
+A map of how Kaggle competitions were won: Meta Kaggle's competitions and the solutions their winners wrote up,
+cleaned, tagged in one vocabulary and searchable. Describe a problem, find the competitions most like it, and read
+how their winners solved them.
+
+**The page: <https://mrrnour.github.io/kaggle-atlas/>**
+
+| | |
+|---|---|
+| Solutions | 6,229 |
+| Competitions with a solution | 616 |
+| Years | 2010 to 2026 |
+| Domains, tasks | 23, 13 |
+| Built from | Meta Kaggle (Apache 2.0) of 15 Dec 2026 |
+
+## What it holds
+
+- **Meta Kaggle's facts**: competitions, teams, ranks, private scores, write-up links, metrics, data sizes.
+- **The atlas's own layers**: write-ups read by fixed rules into steps (ETL, features, ML algorithm, validation,
+  ensemble, output), each step with a quote of at most 160 characters and its link; Kaggle's tags and the write-ups'
+  terms mapped to one vocabulary (domain, task, kind of data, model family, ML algorithm, variant); swapped byte
+  counts fixed; code links checked.
+- **Not held**: competition data or anything read from it, full write-up texts, code copied from a repo.
+
+## Build it yourself
+
+Needs git, Python 3.12 with [uv](https://docs.astral.sh/uv/), a Kaggle API token (`KAGGLE_API_TOKEN`, or
+`~/.kaggle/kaggle.json`) and about 6 GB of free disk (Meta Kaggle is 5.3 GB).
+
+```sh
+git clone https://github.com/mrrnour/kaggle-atlas.git
+cd kaggle-atlas
+make setup            # .venv with the package
+make db               # downloads Meta Kaggle, reads the write-ups, builds build/recommender.db
+make insights-public  # writes build/insights.public.html
+make test             # the tests, on made-up fixtures
+```
+
+Open `build/insights.public.html` in a browser: it is one file and needs no server.
+
+## Licence and credit
+
+The code is under the MIT licence ([LICENSE](LICENSE)). The data comes from
+[Meta Kaggle](https://www.kaggle.com/datasets/kaggle/meta-kaggle) by Kaggle, under the
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0); [NOTICE](NOTICE) says what was changed. A
+write-up's words stay its author's: the page quotes at most 160 characters of one, with its link.
+
+Not affiliated with or endorsed by Kaggle. "Kaggle" is a registered US trademark (No. 4362803).
+
+Made by Reza Nourzadeh. Contact: reza.nourzadeh@gmail.com · GitHub [mrrnour](https://github.com/mrrnour)

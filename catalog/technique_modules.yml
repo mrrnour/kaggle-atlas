@@ -1,0 +1,135 @@
+# Technique -> module and role in a generated project (grilling decisions 12 and 13).
+# The one table: every technique in the database is listed once.
+# Module: the technique's card stage (ETL -> load, Feature engineering -> features,
+# ML model -> models, Performance metric -> validate, Output -> ensemble), except where
+# its meaning differs: 'averaging models' and 'stacking' combine models, so ensemble.
+# Role: what a run needs it for. split (folds), metric, model, combine (several models
+# into one), output (the submission), transform (anything else). The generator adds an
+# assumption step when a solution reports no split, metric, output, or no combine for
+# several models. The modules are the file names of every generated package.
+
+load:
+  transform:
+    - add external rows
+    - aggregate tables
+    - clean values
+    - crop or tile images
+    - decode media
+    - derive time columns
+    - down-sample rows
+    - join tables
+    - parse text files
+    - read one table
+
+features:
+  transform:
+    - aggregates over related tables
+    - aggregates per entity
+    - augmentation
+    - byte or opcode image
+    - calendar features
+    - colour spaces
+    - counts per group
+    - domain-specific signal encoding
+    - duplicate detection
+    - encode categories
+    - feature selection
+    - features computed per period
+    - file size and structure counts
+    - frequency encoding
+    - image similarity
+    - lagged label rate
+    - location distance
+    - missing-value patterns
+    - model-based imputation
+    - model-derived features
+    - n-gram counts
+    - nearest-neighbour features
+    - normalise over time
+    - parse text fields
+    - ratios and differences
+    - rebuild an entity key
+    - recent-window aggregates
+    - scaling or transformation
+    - set overlap
+    - target encoding
+    - text similarity
+    - time gaps between events
+    - trend over time
+    - unsupervised embedding
+
+validate:
+  split:
+    - contiguous k-fold validation
+    - grouped validation
+    - "k-fold validation, kind not reported"
+    - random k-fold validation
+    - repeated random splits
+    - single hold-out validation
+    - stratified validation
+    - time-ordered validation
+  metric:
+    - F1 score
+    - Gini with default capture
+    - ROC AUC
+    - balanced accuracy
+    - log loss
+    - mean absolute error
+    - normalized Gini
+    - root mean squared error
+    - weighted ROC AUC
+
+models:
+  model:
+    - attention-based tabular network
+    - convolutional network
+    - factorisation machine
+    - gaussian process
+    - gradient boosting
+    - knowledge distillation
+    - linear model
+    - metric learning
+    - multilayer perceptron
+    - multiple-instance learning
+    - naive Bayes
+    - nearest neighbours
+    - random forest or extra trees
+    - recurrent network
+    - segmentation network
+    - support vector machine
+    - trained outlier class
+    - transformer
+    - two-stage model
+  transform:
+    - calibration
+    - class balancing
+    - class weighting
+    - class-balanced batches
+    - dimensionality reduction
+    - domain adaptation
+    - focal or class-balanced loss
+    - negative downsampling
+    - oversampling
+    - pseudo-labelling
+    - sample weighting
+    - self-supervised pretraining
+    - undersampling
+
+ensemble:
+  combine:
+    - averaging models
+    - stacking
+  output:
+    - class per image
+    - mask per image
+    - probability per class
+    - probability per row
+    - score per image
+    - value per row
+  transform:
+    - average per entity
+    - reject as outlier
+    - reuse known labels of the entity
+    - shift scores by period
+    - test-time augmentation
+    - thresholding or clipping

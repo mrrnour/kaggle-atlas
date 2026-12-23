@@ -1,0 +1,622 @@
+# The answer key (ticket 18, GLOSSARY: Answer key, Eval case). Drafted by Claude on
+# 2026-12-05 and approved as drafted by the user at GATE 4a the same day. It is frozen with a
+# hash and split into tuning and reporting halves with a fixed seed (catalog/answer_key.lock.yml,
+# python -m fraud_study eval --freeze); any change to this file is refused until it is re-frozen.
+#
+# How the grades were drafted: by reading each competition's verified shape tags and title in
+# the database (catalog of 276 competitions whose task, modality and metric are verified and
+# that have ranked write-ups), never by running the recommender, so the key is not fitted to
+# the system.
+#   3: the same task, modality and metric, the case's main feature (time order, rarity of the
+#      positive class, the kind of entity or data) and a similar problem: a solution would
+#      transfer as is
+#   2: the same task, modality and metric, and a related problem or the main feature
+#   1: a related problem with another metric, or the same shape with only a loose relation
+# Unlisted competitions count as 0, even when their shape matches: more than 80 competitions
+# share "binary, tabular, AUC", and a key that listed them all would grade nothing.
+#
+# kinds: in-domain (one of the gold domains), cross-domain (a business problem with no gold
+# domain: same-shape competitions must rank above same-domain ones), leave-one-out (describes
+# `left_out` without naming it; the harness ranks one more and drops it, which matches a
+# catalog without it except for its small share of graph closeness and BM25 statistics).
+version: 1
+grades: {3: transfers as is, 2: same shape and a related problem, 1: related}
+cases:
+  # --- in-domain -------------------------------------------------------------------------
+  - id: card-fraud-rare-time
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.01
+      rows: 1000000
+      domain: Fraud and abuse
+      text: Card transactions where fraud is about one in a hundred, ordered in time, scored
+        by ROC AUC. Fraudsters reuse cards and devices.
+    graded:
+      ieee-fraud-detection: 3
+      talkingdata-adtracking-fraud-detection: 3
+      playground-series-s3e4: 3
+      home-credit-default-risk: 2
+      microsoft-malware-prediction: 2
+      amex-default-prediction: 2
+      santander-customer-transaction-prediction: 1
+      porto-seguro-safe-driver-prediction: 1
+
+  - id: click-fraud
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.002
+      rows: 100000000
+      domain: Fraud and abuse
+      text: Ad clicks from mobile devices; predict whether a click leads to an app download.
+        Most clicks are fraudulent bots, downloads are very rare. Hundreds of millions of rows.
+    graded:
+      talkingdata-adtracking-fraud-detection: 3
+      ieee-fraud-detection: 2
+      facebook-recruiting-iv-human-or-bot: 2
+      acquire-valued-shoppers-challenge: 1
+      microsoft-malware-prediction: 1
+
+  - id: loan-default
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.08
+      domain: Credit risk
+      text: Predict which loan applicants will default, from the application plus several
+        related tables of past credit history and monthly balances.
+    graded:
+      home-credit-default-risk: 3
+      home-credit-credit-risk-model-stability: 3
+      amex-default-prediction: 3
+      playground-series-s5e11: 2
+      playground-series-s4e10: 2
+      gmsc-thebridge-dsft2109: 2
+      banco-galicia-dataton-2019: 1
+      porto-seguro-safe-driver-prediction: 1
+
+  - id: malware-on-machines
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      rows: 9000000
+      domain: Malware
+      text: Telemetry of millions of Windows machines; predict which will be infected by
+        malware soon. The test period comes after the training period.
+    graded:
+      microsoft-malware-prediction: 3
+      ieee-fraud-detection: 2
+      talkingdata-adtracking-fraud-detection: 2
+      home-credit-credit-risk-model-stability: 1
+      malware-classification: 1
+
+  - id: malware-families
+    kind: in-domain
+    status: approved
+    intake:
+      task: multiclass-classification
+      modality: [binary-file]
+      metric: logloss
+      domain: Malware
+      text: Classify malicious executable files into nine families from their bytes and their
+        disassembly, scored by multi-class log loss.
+    graded:
+      malware-classification: 3
+      microsoft-malware-prediction: 1
+
+  - id: duplicate-listings
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular, text, image]
+      metric: auc
+      domain: Duplicate matching
+      text: Pairs of classified ads with titles, descriptions, photos and prices; predict
+        whether the two ads are duplicates.
+    graded:
+      avito-duplicate-ads-detection: 3
+      quora-question-pairs: 2
+      recognizing-faces-in-the-wild: 1
+
+  - id: image-forgery
+    kind: in-domain
+    status: approved
+    intake:
+      task: segmentation
+      modality: [image]
+      metric: f1
+      domain: Image and video recognition
+      text: Find the manipulated (copy-moved) regions in scientific figures and mark them
+        pixel by pixel.
+    graded:
+      recodai-luc-scientific-image-forgery-detection: 3
+      severstal-steel-defect-detection: 1
+      data-science-bowl-2018: 1
+      tgs-salt-identification-challenge: 1
+
+  - id: deepfake-video
+    kind: in-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [video]
+      metric: logloss
+      domain: Image and video recognition
+      text: Short video clips of people talking; predict the probability that the face has
+        been swapped or synthesised.
+    graded:
+      deepfake-detection-challenge: 3
+      alaska2-image-steganalysis: 1
+      recognizing-faces-in-the-wild: 1
+
+  # --- cross-domain (the plan's six, then more) ------------------------------------------
+  - id: predictive-maintenance
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      imbalance: 0.02
+      text: Sensor readings and settings of milling machines; predict which runs end in a
+        machine failure. Failures are rare.
+    graded:
+      playground-series-s3e17: 3
+      energy-anomaly-detection: 2
+      playground-series-s4e3: 2
+      santander-customer-transaction-prediction: 1
+      ieee-fraud-detection: 1
+
+  - id: insurance-claim-filed
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      imbalance: 0.04
+      text: Car insurance policyholders; predict who will file a claim in the next year.
+        Anonymised features, few claims.
+    graded:
+      porto-seguro-safe-driver-prediction: 3
+      playground-series-s4e7: 2
+      liberty-mutual-group-property-inspection-prediction: 2
+      santander-customer-satisfaction: 1
+      home-credit-default-risk: 1
+
+  - id: insurance-claim-cost
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: mae
+      text: Predict the cost of an insurance claim from mostly categorical claim attributes,
+        scored by mean absolute error.
+    graded:
+      allstate-claims-severity: 3
+      actuarial-loss-estimation: 2
+      playground-series-s4e12: 2
+      loan-default-prediction: 1
+      porto-seguro-safe-driver-prediction: 1
+
+  - id: anti-money-laundering
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.001
+      rows: 5000000
+      text: Bank wire transfers between accounts over two years; flag transfers that are part
+        of money laundering. Laundering is very rare and accounts repeat.
+    graded:
+      ieee-fraud-detection: 3
+      talkingdata-adtracking-fraud-detection: 3
+      playground-series-s3e4: 2
+      microsoft-malware-prediction: 2
+      santander-customer-transaction-prediction: 1
+      elo-merchant-category-recommendation: 1
+
+  - id: subscription-churn
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: logloss
+      time_ordered: true
+      text: Daily listening logs and payment transactions of a music subscription service;
+        predict which users will not renew after their subscription expires.
+    graded:
+      kkbox-churn-prediction-challenge: 3
+      playground-series-s4e1: 1
+      playground-series-s6e3: 1
+      kkbox-music-recommendation-challenge: 1
+      riiid-test-answer-prediction: 1
+
+  - id: bank-churn-snapshot
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: false
+      text: One row per bank customer with balance, products and tenure; predict who closes
+        their account.
+    graded:
+      playground-series-s4e1: 3
+      playground-series-s6e3: 3
+      playground-series-s3e3: 2
+      santander-customer-satisfaction: 2
+      kkbox-churn-prediction-challenge: 1
+
+  - id: network-intrusion
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.01
+      text: Network connection records with ports, bytes and durations; flag the connections
+        that are attacks. Attacks are rare and come in bursts over time.
+    graded:
+      microsoft-malware-prediction: 3
+      talkingdata-adtracking-fraud-detection: 3
+      energy-anomaly-detection: 2
+      ieee-fraud-detection: 2
+      facebook-recruiting-iv-human-or-bot: 2
+
+  - id: defect-images-segmentation
+    kind: cross-domain
+    status: approved
+    intake:
+      task: segmentation
+      modality: [image]
+      metric: overlap
+      text: Photos of steel sheets from a production line; mark the pixels of each surface
+        defect, scored by Dice.
+    graded:
+      severstal-steel-defect-detection: 3
+      tgs-salt-identification-challenge: 2
+      understanding_cloud_organization: 2
+      carvana-image-masking-challenge: 2
+      sartorius-cell-instance-segmentation: 1
+      recodai-luc-scientific-image-forgery-detection: 1
+
+  - id: defect-images-classification
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [image]
+      metric: auc
+      text: Close-up photos of manufactured parts; say whether each part is defective.
+    graded:
+      alaska2-image-steganalysis: 2
+      invasive-species-monitoring: 2
+      rsna-knee-abnormality-detection: 2
+      widsdatathon2019: 2
+      severstal-steel-defect-detection: 1
+      statoil-iceberg-classifier-challenge: 1
+
+  - id: store-sales-forecast
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: rmse
+      time_ordered: true
+      text: Daily sales per store and product with holidays and promotions; forecast the
+        next weeks of sales.
+    graded:
+      recruit-restaurant-visitor-forecasting: 3
+      grupo-bimbo-inventory-demand: 3
+      walmart-recruiting-sales-in-stormy-weather: 3
+      walmart-recruiting-store-sales-forecasting: 2
+      sberbank-russian-housing-market: 1
+      predict-energy-behavior-of-prosumers: 1
+
+  - id: energy-load-forecast
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: mae
+      time_ordered: true
+      text: Hourly electricity consumption and production of buildings with weather data;
+        forecast the next days.
+    graded:
+      predict-energy-behavior-of-prosumers: 3
+      ams-2014-solar-energy-prediction-contest: 3
+      ashrae-energy-prediction: 2
+      optiver-trading-at-the-close: 1
+      tabular-playground-series-mar-2022: 1
+
+  - id: house-prices
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: rmse
+      text: Predict sale prices of houses from size, location and features.
+    graded:
+      playground-series-s3e1: 3
+      playground-series-s3e6: 3
+      sberbank-russian-housing-market: 2
+      playground-series-s4e9: 1
+      restaurant-revenue-prediction: 1
+
+  - id: medical-image-segmentation
+    kind: cross-domain
+    status: approved
+    intake:
+      task: segmentation
+      modality: [image]
+      metric: overlap
+      text: Microscopy slides of tissue; segment the functional tissue units pixel by pixel.
+    graded:
+      hubmap-kidney-segmentation: 3
+      hubmap-organ-segmentation: 3
+      ultrasound-nerve-segmentation: 2
+      sartorius-cell-instance-segmentation: 2
+      data-science-bowl-2018: 2
+
+  - id: medical-image-binary
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [image]
+      metric: auc
+      text: Knee X-rays; predict whether an abnormality is present.
+    graded:
+      rsna-knee-abnormality-detection: 3
+      rsna-str-pulmonary-embolism-detection: 1
+      rsna-intracranial-hemorrhage-detection: 1
+      mlsp-2014-mri: 2
+      rsna-miccai-brain-tumor-radiogenomic-classification: 2
+
+  - id: toxic-comments
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [text]
+      metric: auc
+      text: User comments on a forum; flag insulting or abusive ones.
+    graded:
+      detecting-insults-in-social-commentary: 3
+      word2vec-nlp-tutorial: 2
+      llm-detect-ai-generated-text: 2
+      stumbleupon: 2
+      predict-potential-spammers-on-fiverr: 1
+
+  - id: author-identification
+    kind: cross-domain
+    status: approved
+    intake:
+      task: multiclass-classification
+      modality: [text]
+      metric: logloss
+      text: Sentences from novels; predict which of a few authors wrote each one.
+    graded:
+      spooky-author-identification: 3
+      gendered-pronoun-resolution: 2
+      feedback-prize-effectiveness: 2
+      20-newsgroups-ciphertext-challenge: 1
+      congressionaltweetcompetitionspring2022: 1
+
+  - id: bird-sounds
+    kind: cross-domain
+    status: approved
+    intake:
+      task: binary-classification
+      modality: [audio]
+      metric: auc
+      text: Field recordings from forests; detect which bird species call in each clip.
+    graded:
+      birdclef-2024: 3
+      birdclef-2025: 3
+      birdclef-2026: 3
+      multilabel-bird-species-classification-nips2013: 3
+      mlsp-2013-birds: 1
+
+  - id: sensor-sequence-regression
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: mae
+      time_ordered: true
+      text: Short time series of control inputs from a medical ventilator; predict the airway
+        pressure at each time step.
+    graded:
+      ventilator-pressure-prediction: 3
+      LANL-Earthquake-Prediction: 2
+      predict-volcanic-eruptions-ingv-oe: 1
+      mlb-player-digital-engagement-forecasting: 1
+
+  - id: trip-duration
+    kind: cross-domain
+    status: approved
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: rmse
+      text: Taxi trips with pickup and drop-off coordinates and times; predict how long each
+        trip takes.
+    graded:
+      nyc-taxi-trip-duration: 3
+      pkdd-15-taxi-trip-time-prediction-ii: 3
+      RTA: 2
+      bigquery-geotab-intersection-congestion: 2
+
+  - id: product-categories
+    kind: cross-domain
+    status: approved
+    intake:
+      task: multiclass-classification
+      modality: [tabular]
+      metric: logloss
+      text: Anonymised count features of products; assign each product to one of nine
+        categories.
+    graded:
+      otto-group-product-classification-challenge: 3
+      tabular-playground-series-may-2021: 3
+      tabular-playground-series-jun-2021: 3
+      talkingdata-mobile-user-demographics: 1
+      tabular-playground-series-dec-2021: 1
+
+  # --- leave-one-out: the held competition is removed from the catalog for the case -------
+  - id: loo-ieee-fraud
+    kind: leave-one-out
+    status: approved
+    left_out: ieee-fraud-detection
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.035
+      domain: Fraud and abuse
+      text: Online payment transactions joined with a table of device and browser identity;
+        predict which are fraudulent. The test months follow the training months.
+    graded:
+      talkingdata-adtracking-fraud-detection: 3
+      playground-series-s3e4: 3
+      microsoft-malware-prediction: 2
+      home-credit-default-risk: 2
+      amex-default-prediction: 1
+
+  - id: loo-amex-default
+    kind: leave-one-out
+    status: approved
+    left_out: amex-default-prediction
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      domain: Credit risk
+      text: Monthly statements of credit-card customers with anonymised features; predict who
+        fails to pay within four months of the latest statement.
+    graded:
+      home-credit-default-risk: 3
+      home-credit-credit-risk-model-stability: 3
+      playground-series-s5e11: 2
+      gmsc-thebridge-dsft2109: 2
+      ieee-fraud-detection: 1
+
+  - id: loo-auction-bots
+    kind: leave-one-out
+    status: approved
+    left_out: facebook-recruiting-iv-human-or-bot
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: auc
+      time_ordered: true
+      imbalance: 0.05
+      domain: Fraud and abuse
+      text: Bid logs of an online auction site; find the bidders that are automated bots
+        rather than people.
+    graded:
+      talkingdata-adtracking-fraud-detection: 3
+      ieee-fraud-detection: 2
+      playground-series-s3e4: 2
+      accelerometer-biometric-competition: 1
+      predict-potential-spammers-on-fiverr: 1
+
+  - id: loo-music-churn
+    kind: leave-one-out
+    status: approved
+    left_out: kkbox-churn-prediction-challenge
+    intake:
+      task: binary-classification
+      modality: [tabular]
+      metric: logloss
+      time_ordered: true
+      text: Members of a streaming service with their listening history and transactions;
+        predict who leaves within a month of their membership ending.
+    graded:
+      playground-series-s4e1: 1
+      playground-series-s6e3: 1
+      kkbox-music-recommendation-challenge: 1
+      santander-customer-satisfaction: 1
+
+  - id: loo-steel-defects
+    kind: leave-one-out
+    status: approved
+    left_out: severstal-steel-defect-detection
+    intake:
+      task: segmentation
+      modality: [image]
+      metric: overlap
+      text: Images of flat metal surfaces; locate and classify four kinds of surface defect
+        as pixel masks.
+    graded:
+      tgs-salt-identification-challenge: 2
+      understanding_cloud_organization: 2
+      carvana-image-masking-challenge: 2
+      sartorius-cell-instance-segmentation: 1
+      recodai-luc-scientific-image-forgery-detection: 1
+
+  - id: loo-claims-severity
+    kind: leave-one-out
+    status: approved
+    left_out: allstate-claims-severity
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: mae
+      text: Anonymised categorical and continuous attributes of insurance claims; predict how
+        much each claim costs.
+    graded:
+      actuarial-loss-estimation: 2
+      playground-series-s4e12: 2
+      loan-default-prediction: 1
+
+  - id: loo-restaurant-visitors
+    kind: leave-one-out
+    status: approved
+    left_out: recruit-restaurant-visitor-forecasting
+    intake:
+      task: regression
+      modality: [tabular]
+      metric: rmse
+      time_ordered: true
+      text: Reservation and visit histories of restaurants; forecast daily visitors for the
+        coming weeks.
+    graded:
+      grupo-bimbo-inventory-demand: 3
+      walmart-recruiting-sales-in-stormy-weather: 3
+      walmart-recruiting-store-sales-forecasting: 2
+      covid19-global-forecasting-week-4: 1

@@ -1,0 +1,429 @@
+# The normalization dictionary (user 2026-12-07): every label the dashboard, the recommender and
+# Generate code show passes through this one file (kaggle_atlas.normalize), so no page shows two
+# spellings of one thing, or a thing of the wrong kind (a library as a model, a domain as a
+# task). The raw value stays where it is stored, as evidence; only the label is normalized.
+#
+# Format, per vocabulary:
+#   values:    the closed set of names it shows, in display order. tests/test_normalize.py fails
+#              when a shown value is not one of them.
+#   aliases:   {variant: value}. A variant matches ignoring case, and "-", "_", "/" and runs of
+#              spaces count as one space ("Multi-class classification" = "multi class classification").
+#   not_this:  {variant: what it is instead}. A value of another kind that must never show here:
+#              it is dropped, and the vocabulary's own rule decides the label instead (see each one).
+#   patterns:  (validation, libraries, estimators) {value: regex}: free text read to a value; the
+#              first pattern that matches wins, in the order written.
+#
+# Vocabularies: task, validation, ml_model, model_family, algorithm, library, parameter_model,
+# method_tag. Tag ids used as rule keys in catalog/tags.yml (kfold-stratified, ...) stay as they are
+# in the database; their label comes from here.
+
+# A competition's Task (ADR 0021, user 2026-12-16): what is predicted, one value per competition. It replaced
+# Problem type and Problem area. 13 classes and 3 marked placeholders, in display order; each has one of the coarse
+# families, used where a chart needs 8 colours or fewer. kaggle_atlas.task reads it, first match wins:
+# a reviewed row (catalog/competition_tasks.csv) > a title rule > the task tag (catalog/tags.yml) > the metric
+# rules > an umbrella "classification" resolved from the saved texts > catalog/competition_classes.csv > no
+# metric (judged) > a custom score. A Regression becomes Forecasting by the forecasting rule.
+task:
+  values:
+  - Binary classification
+  - Multi-class classification
+  - Multi-label classification
+  - Ordinal classification
+  - Regression
+  - Forecasting
+  - Ranking, retrieval and matching
+  - Detection (objects, events)
+  - Segmentation
+  - Span and token labelling
+  - Generation
+  - Clustering
+  - Optimisation and game agents
+  - Classification, binary or multi-class not yet known
+  - Other (custom score)
+  - Judged, no metric
+  # not a task: what is not known yet, shown marked (in italics, greyed in charts)
+  placeholders:
+  - Classification, binary or multi-class not yet known
+  - Other (custom score)
+  - Judged, no metric
+  families:
+    Classification: [Binary classification, Multi-class classification, Multi-label classification,
+                     Ordinal classification, "Classification, binary or multi-class not yet known"]
+    Regression and forecasting: [Regression, Forecasting]
+    Ranking and retrieval: ["Ranking, retrieval and matching"]
+    Localisation (detection, segmentation, spans): ["Detection (objects, events)", Segmentation,
+                                                    Span and token labelling]
+    Generation: [Generation]
+    Clustering: [Clustering]
+    Optimisation and agents: [Optimisation and game agents]
+    Other or no metric: [Other (custom score), "Judged, no metric"]
+  # the old problem types and the task tags' ids, and the words people use
+  aliases:
+    binary-classification: Binary classification
+    binary: Binary classification
+    multiclass-classification: Multi-class classification
+    multiclass: Multi-class classification
+    multilabel-classification: Multi-label classification
+    multilabel: Multi-label classification
+    ordinal-regression: Ordinal classification
+    ordinal: Ordinal classification
+    ranking: Ranking, retrieval and matching
+    retrieval: Ranking, retrieval and matching
+    duplicate-matching: Ranking, retrieval and matching
+    duplicate detection: Ranking, retrieval and matching
+    detection: Detection (objects, events)
+    object detection: Detection (objects, events)
+    sequence-generation: Generation
+    game-agent: Optimisation and game agents
+    optimisation: Optimisation and game agents
+    optimization: Optimisation and game agents
+    survival: Regression
+    classification (kind not stated): Classification, binary or multi-class not yet known
+    classification: Classification, binary or multi-class not yet known
+    judged (no metric): Judged, no metric
+    not known: Other (custom score)
+  # the hand-checked study's labels are its competitions' subjects, not tasks: its task tag, else
+  # its metric, decides instead
+  not_this:
+    Credit default: domain
+    Credit loss: domain
+    Fraud detection: domain
+    Forgery detection: domain
+    Malware detection: domain
+    Outlier detection: domain
+  # a task the title or subtitle names, before the task tag (user 2026-12-06: duplicate matching is a
+  # task, not a domain); words match whole
+  from_title:
+  - ["Ranking, retrieval and matching", [duplicate, duplicates, cross-device]]
+  # Kaggle's metric (EvaluationAlgorithmName) names a task when no task tag does; first match wins.
+  # "classification" is an umbrella, resolved from the texts below. "Categorization Accuracy" is plain
+  # accuracy: it says neither binary nor multi-class, so it is the umbrella too (ADR 0021).
+  from_metric:
+  - [Multi-label classification, "columnwise.*(area under|auc|average precision|log ?loss)|weighted columnwise auc|multi_target_accuracy"]
+  - ["Detection (objects, events)", "objectdetection|object ?detection|detection ?ap|visualrelations|autodrivingap|helmet identification"]
+  - ["Ranking, retrieval and matching", "map@|mean average precision at k|globalap|ndcg|recall@|averageamongtop|kendalltau"]
+  - [Ordinal classification, "quadratic ?weighted ?kappa"]
+  - [Segmentation, "dice|\\biou\\b|jaccarddstl"]
+  - [Optimisation and game agents, "santa|neurogolf"]
+  - [Optimisation and game agents, "lux ai|lux_ai|chess|football|hungry geese|rock, paper|orbit_wars|crawl|llm_20_questions|kaggriculture"]
+  - [Generation, "bleu|word error rate|levenshtein"]
+  - [Multi-class classification, "multiclass loss|top k accuracy"]
+  - [Binary classification, "\\bauc\\b|area under receiver|aucroc|gini|average_precision_score"]
+  # a span metric names F-beta or F1 too: before the umbrella
+  - [Span and token labelling, "textoverlap|nqmicrof1|medical board f-beta|tlal_f_beta|^jaccard$|seqeval|token span"]
+  - [classification, "log loss|f-score|f1|fbeta|f beta|accuracy|matthews|cohen kappa"]
+  - [Regression, "squared|absolute|\\bmae\\b|smape|percentage error|pinball|r\\^2|\\br2\\b|pearson|spearman|correlation|log likelihood|rank probability|angular error|position error|sharpe|r value|cosine similarity"]
+  # metric names the rules above miss (references/research/2026-12-16-problem-taxonomy.py, checked on
+  # the solved list by hand)
+  - [Clustering, "\\brand (score|index)\\b|mutual info|\\bnmi\\b|completeness score|clustering|-ari\\b|trackml"]
+  - ["Detection (objects, events)", "map ?@?0?\\.?50|map50|object_detection|detection map|spatio-temporal-map|event-wise"]
+  - [Segmentation, "intersectionoverunion|intersection over union|\\biou|panoptic|isaseg"]
+  - ["Ranking, retrieval and matching", "precision@|ap@|hitrate@|mean average precision|tpugraphs|globalap|kendall|reid_map|retrieval"]
+  - [Multi-class classification, "meanbesterroratk|top.?k|kullback|multiclass_logloss|hierarchical distance"]
+  - [Multi-label classification, "hamming"]
+  - [Binary classification, "^average precision( score)?$|brier|approximate median significance|jane street|march mania|binomial deviance|equal error rate|\\bauc"]
+  - [classification, "fscorebeta|recall score|precision score|balanced-acc|conditional_acc|cross entropy"]
+  - [Optimisation and game agents, "connect ?x|halite|kore|cabt|santa|code golf|happiness|arc-agi-3|pathfind|cayley|cube|megaminx|tetraminx|jewel|optim|branin|cost reduction"]
+  - [Forecasting, "winkler|smape"]
+  - [Regression, "\\bmape\\b|haversine|angular|smartphonedecimeter|zillowmae|concordance|tm-score|polymer|mean consequential|rmse|rmsle|nrmse|euclidean|mae|nse\\b"]
+  - [Generation, "abstraction and reasoning|svg image|postprocessorkernel$|k prize|nemotron|llmycpta|\\bwer\\b|word error|\\bcer\\b|edit|rouge|bleu|psnr|ssim|fvd|bertscore|rag|similarity"]
+  # a Regression is Forecasting when its metric is a forecasting one, or when it is time-ordered (its
+  # time tag) and every kind of its data is tabular. A Forecasting competition is time-ordered too
+  # (ADR 0022, kaggle_atlas.task.time_order). Not the time tag alone: 27 time-ordered
+  # competitions are binary, and image or text ones (osic, crowdflower-weather) are not forecasts.
+  forecasting:
+    metric: "smape|wrmsse|\\bmase\\b|winkler|forecast|pinball|quantile"
+    tabular_kinds: [Tabular, Relational tables]
+  # "classification" alone is an umbrella: it is resolved to its kind from what the competition's
+  # own saved texts (overview, data and evaluation pages) say. Exactly one kind must be named; none,
+  # or two at once, keeps it the placeholder: never guessed.
+  resolve:
+    classification:
+      unresolved: Classification, binary or multi-class not yet known
+      # text Kaggle adds to every page of a metric, about the metric, not the competition: removed
+      # before reading (the F-Score (Micro) note is pasted into single-label competitions too)
+      ignore:
+      - "Used for categorization when there are many categories per row,? Mean F-score across the rows\\.?"
+      text:
+        Multi-label classification: "\\bmulti-?label\\b|\\bone or more (?:labels|classes|categories|tags)\\b|\\bmore than one (?:label|class|category)\\b|\\b(?:can|may) (?:have|belong to|contain) (?:multiple|several|more than one) (?:labels|classes|categories)\\b|\\bspace[- ]delimited list of (?:the )?(?:\\w+ )?(?:labels|classes|tags|categories)\\b|\\b(?:add|assign|has|have) multiple labels\\b"
+        Multi-class classification: "\\bmulti-?class\\b|\\bone of (?:the )?(?:[3-9]|\\d{2,}|three|four|five|six|seven|eight|nine|ten) (?:classes|categories|labels|species|types)\\b|\\b(?:[3-9]|\\d{2,}|three|four|five|six|seven|eight|nine|ten) (?:possible |different |distinct )?(?:classes|categories)\\b"
+        Binary classification: "\\bbinary (?:classification|target|label|outcome)\\b|\\btwo classes\\b|\\b(?:0|1) (?:or|and) (?:1|0)\\b|\\bpredict(?:ing)? (?:a |the )?probability (?:that|of whether)\\b|\\bpredict(?:ing)? whether\\b|\\(1 ?= ?[^,()]{1,30}, ?0 ?= ?[^,()]{1,30}\\)|\\(1\\) or not\\b|\\bprobabilit(?:y|ies) that (?:a|an|the|each) [\\w ]{1,40}? (?:is|will|elicits|does|has|was|contains|clicks?|experiences)\\b"
+
+validation:
+  values:
+  - random k-fold
+  - stratified k-fold
+  - grouped k-fold
+  - stratified grouped k-fold
+  - time-ordered
+  - nested
+  - k-fold (kind not stated)
+  - single hold-out
+  - repeated random splits
+  - not reported
+  aliases:
+    kfold-random: random k-fold
+    random k-fold validation: random k-fold
+    kfold-stratified: stratified k-fold
+    stratified validation: stratified k-fold
+    stratified k fold: stratified k-fold
+    kfold-grouped: grouped k-fold
+    grouped validation: grouped k-fold
+    group k fold: grouped k-fold
+    stratified group k fold: stratified grouped k-fold
+    kfold-time: time-ordered
+    time-ordered validation: time-ordered
+    contiguous k-fold validation: time-ordered
+    time series split: time-ordered
+    time matched validation: time-ordered
+    kfold-unspecified: k-fold (kind not stated)
+    k-fold validation, kind not reported: k-fold (kind not stated)
+    k fold cross validation: k-fold (kind not stated)
+    hold-out: single hold-out
+    single hold-out validation: single hold-out
+    holdout validation: single hold-out
+    repeated-splits: repeated random splits
+  not_this:
+    threshold optimization: post-processing
+    feature selection: feature engineering
+  # a solution's validation as its write-up or the study words it; first match wins
+  patterns:
+    stratified grouped k-fold: "stratified ?group|stratifiedgroupkfold"
+    time-ordered: "time|month|week|\\bday|date|chronolog|forward|temporal|contiguous|file order|unshuffled"
+    grouped k-fold: "group|by client|by user|by customer|by patient|by id"
+    nested: "nested"
+    stratified k-fold: "stratif"
+    repeated random splits: "resampl|repeated random|different 2/3"
+    k-fold (kind not stated): "fold|\\bcv\\b|cross"
+    single hold-out: "hold|split|public leaderboard"
+
+# ML algorithm (the ml_model tag group; a model's family field): the generic kind of model a step uses
+ml_model:
+  values:
+  - gradient boosting
+  - random forest or extra trees
+  - linear model
+  - regression model
+  - support vector machine
+  - nearest neighbours
+  - naive Bayes
+  - gaussian process
+  - factorisation machine
+  - multilayer perceptron
+  - attention-based tabular network
+  - convolutional network
+  - segmentation network
+  - transformer
+  - recurrent network
+  - multiple-instance learning
+  - metric learning
+  aliases:
+    gbdt: gradient boosting
+    gradient boosted trees: gradient boosting
+    random forest: random forest or extra trees
+    extra trees: random forest or extra trees
+    svm: support vector machine
+    knn: nearest neighbours
+    k-nearest neighbours: nearest neighbours
+    mlp: multilayer perceptron
+    cnn: convolutional network
+    rnn: recurrent network
+    lstm: recurrent network
+    gru: recurrent network
+
+# Model family (ticket 130, user 2026-12-16): a short fixed list of broad groups, one level above ML
+# algorithm. members: every ML algorithm (ml_model above) in exactly one group; a solution's Model
+# family is the group of each of its ML algorithms (kaggle_atlas.normalize.family_of).
+model_family:
+  values:
+  - Tree ensembles
+  - Neural networks
+  - Linear models
+  - Kernel methods
+  - Nearest neighbours
+  - Probabilistic models
+  - Factorisation
+  members:
+    Tree ensembles: [gradient boosting, random forest or extra trees]
+    Neural networks: [multilayer perceptron, convolutional network, recurrent network, transformer,
+                      attention-based tabular network, segmentation network, metric learning,
+                      multiple-instance learning]
+    Linear models: [linear model, regression model]
+    Kernel methods: [support vector machine, gaussian process]
+    Nearest neighbours: [nearest neighbours]
+    Probabilistic models: [naive Bayes]
+    Factorisation: [factorisation machine]
+  aliases:
+    tree ensemble: Tree ensembles
+    neural network: Neural networks
+    deep learning: Neural networks
+    kernel method: Kernel methods
+    probabilistic model: Probabilistic models
+
+algorithm:
+  values:
+  - LightGBM
+  - XGBoost
+  - CatBoost
+  - GBM
+  - Histogram GBM
+  - Random forest
+  - Extra trees
+  - Logistic regression
+  - Linear regression
+  - Ridge
+  - Lasso
+  - Elastic net
+  - Support vector machine
+  - k-nearest neighbours
+  - MLP
+  - EfficientNet
+  - ResNet / ResNeXt
+  - DenseNet
+  - ConvNeXt
+  - NFNet
+  - Inception
+  - Xception
+  - VGG
+  - RegNet
+  - MobileNet
+  - ViT
+  - Swin
+  - DeBERTa
+  - RoBERTa
+  - BERT
+  - XLM
+  - CTransPath / UNI
+  aliases:
+    lgb: LightGBM
+    lgbm: LightGBM
+    light gbm: LightGBM
+    xgb: XGBoost
+    cat boost: CatBoost
+    Gradient boosting (scikit-learn): GBM
+    Gradient boosting machine (GBM): GBM
+    HistGradientBoosting: Histogram GBM
+    SVM: Support vector machine
+    SVR: Support vector machine
+    SVC: Support vector machine
+    KNN: k-nearest neighbours
+  # ticket 130: each implementation's ML algorithm (ml_model), so a solution tagged only with an
+  # implementation still gets its ML algorithm and Model family
+  ml_model:
+    LightGBM: gradient boosting
+    XGBoost: gradient boosting
+    CatBoost: gradient boosting
+    GBM: gradient boosting
+    Histogram GBM: gradient boosting
+    Random forest: random forest or extra trees
+    Extra trees: random forest or extra trees
+    Logistic regression: linear model
+    Linear regression: linear model
+    Ridge: linear model
+    Lasso: linear model
+    Elastic net: linear model
+    Support vector machine: support vector machine
+    k-nearest neighbours: nearest neighbours
+    MLP: multilayer perceptron
+    EfficientNet: convolutional network
+    ResNet / ResNeXt: convolutional network
+    DenseNet: convolutional network
+    ConvNeXt: convolutional network
+    NFNet: convolutional network
+    Inception: convolutional network
+    Xception: convolutional network
+    VGG: convolutional network
+    RegNet: convolutional network
+    MobileNet: convolutional network
+    ViT: transformer
+    Swin: transformer
+    DeBERTa: transformer
+    RoBERTa: transformer
+    BERT: transformer
+    XLM: transformer
+    CTransPath / UNI: transformer
+  # a package names no algorithm: it never shows as one (see library)
+  not_this:
+    scikit-learn: library
+    sklearn: library
+    scikit: library
+    PyTorch: library
+    torch: library
+    TensorFlow: library
+    Keras: library
+    fastai: library
+    H2O: library
+  # a library's estimator class, as a saved notebook or a sentence names it, and the algorithm it
+  # runs (user 2026-12-06: "scikit-learn" is a package; name the algorithm)
+  estimators:
+    Histogram GBM: "histgradientboosting(?:classifier|regressor)?"
+    GBM: "(?<!hist)gradientboosting(?:classifier|regressor)|\\bgb[rc]\\b"
+    Random forest: "randomforest(?:classifier|regressor)?|\\brandom forest\\b"
+    Extra trees: "extratrees(?:classifier|regressor)?|\\bextra trees\\b"
+    Logistic regression: "logisticregression|\\blogistic regression\\b"
+    Linear regression: "\\blinearregression\\b|\\blinear regression\\b"
+    Ridge: "\\bridge(?:classifier|cv)?\\b"
+    Lasso: "\\blasso(?:cv)?\\b"
+    Elastic net: "elasticnet|\\belastic net\\b"
+    Support vector machine: "\\bsv[rc]\\b|\\bsvm\\b|linearsv[rc]"
+    k-nearest neighbours: "kneighbors(?:classifier|regressor)|\\bknn\\b|nearest neighbou?rs?"
+    MLP: "mlp(?:classifier|regressor)\\b"
+
+library:
+  values:
+  - XGBoost
+  - LightGBM
+  - CatBoost
+  - scikit-learn
+  - PyTorch
+  - TensorFlow
+  - Keras
+  - fastai
+  - H2O
+  - not named
+  patterns:
+    XGBoost: "\\bxgb(?:oost)?\\b"
+    LightGBM: "\\blgbm?\\b|lightgbm"
+    CatBoost: "\\bcatboost\\b"
+    scikit-learn: "\\bsklearn\\b|scikit"
+    PyTorch: "\\btorch\\b|pytorch"
+    TensorFlow: "tensorflow|\\btf\\."
+    Keras: "\\bkeras\\b"
+    fastai: "\\bfastai\\b"
+    H2O: "\\bh2o\\b"
+  # a library that runs one algorithm, named after it; the others are frameworks
+  runs:
+    XGBoost: XGBoost
+    LightGBM: LightGBM
+    CatBoost: CatBoost
+  # a deep-learning framework's model is a neural network (its optimiser, torch.Adam, is no model)
+  networks: [PyTorch, TensorFlow, Keras, fastai]
+
+# The model a stated parameter value belongs to (Overview · Parameters): an algorithm, or, when
+# only the kind is known, one of the umbrellas below. Never a library.
+parameter_model:
+  values:
+  - XGBoost
+  - LightGBM
+  - CatBoost
+  - GBM
+  - Histogram GBM
+  - Random forest
+  - Extra trees
+  - Logistic regression
+  - Linear regression
+  - Ridge
+  - Lasso
+  - Elastic net
+  - Support vector machine
+  - k-nearest neighbours
+  - MLP
+  - gradient boosting (algorithm not named)
+  - neural network
+  - not named
+
+# Method tags of the hand-checked study renamed on import (kaggle_atlas.gold): a tag names what was
+# run, not the package.
+method_tag:
+  aliases:
+    Gradient boosting (scikit-learn): Gradient boosting machine (GBM)

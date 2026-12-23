@@ -1,0 +1,182 @@
+# Feature families (ticket 29, GLOSSARY: Feature family): how a feature is made or chosen.
+# Drafted by Claude on 2026-12-05 from the 34 gold feature techniques and the write-up labels;
+# the database stores every assignment as inferred (study only, never rankable).
+#
+# families: id -> what it means, in display order.
+# listed: technique or write-up label -> family. Every gold feature technique is listed, and
+#   every write-up label used 5 or more times.
+# rules: the rest of the write-up labels (most are used once): the first pattern that matches
+#   the label (lower case, without "new:") gives the family; no match gives "other".
+# The listed placements are hand-made, but by Claude, not reviewed by the user, so the database
+# stores them as inferred like the rule placements (GLOSSARY: Confidence, Feature family).
+# Model labels in the write-ups' feature stage (resnet, cnn, bert, stacking, ...) are listed as
+# learned: in that stage they make features (embeddings, out-of-fold predictions).
+# descriptions: what each gold feature technique does, shown on its page.
+
+families:
+  aggregation: Summaries over a group of rows, such as an entity's history or a related table (counts, means, sums per customer or card)
+  window-and-time: Features that use time order, such as recent windows, lags, time gaps, trends, calendar parts and values per period
+  transformation: New numbers computed from existing columns, such as ratios, differences, distances, logs and scaling
+  encoding: Categories turned into numbers, such as target, frequency, one-hot or label encoding, and binning
+  entities-and-similarity: Which rows belong together, such as rebuilding an entity key, finding duplicates, and similarity or overlap between records
+  missing-values: Missing values read as a signal or filled in
+  learned: Features learned by a model, such as embeddings, components, clusters, neighbours, and predictions of other models
+  text-image-signal: Encodings specific to text, images, audio, molecules or files, such as n-grams, spectrograms, colour spaces and byte images
+  augmentation-and-extra-data: More or changed training rows, such as augmentation, synthetic or external data, pseudo-labels and oversampling
+  selection: How features are chosen or dropped, such as importance, adversarial validation and step-wise selection
+  other: Not placed in a family
+
+listed:
+  # the 34 gold feature techniques
+  aggregates over related tables: aggregation
+  aggregates per entity: aggregation
+  counts per group: aggregation
+  recent-window aggregates: window-and-time
+  time gaps between events: window-and-time
+  trend over time: window-and-time
+  lagged label rate: window-and-time
+  calendar features: window-and-time
+  features computed per period: window-and-time
+  normalise over time: window-and-time
+  ratios and differences: transformation
+  scaling or transformation: transformation
+  location distance: transformation
+  encode categories: encoding
+  target encoding: encoding
+  frequency encoding: encoding
+  rebuild an entity key: entities-and-similarity
+  duplicate detection: entities-and-similarity
+  set overlap: entities-and-similarity
+  text similarity: entities-and-similarity
+  image similarity: entities-and-similarity
+  missing-value patterns: missing-values
+  model-based imputation: missing-values
+  model-derived features: learned
+  unsupervised embedding: learned
+  nearest-neighbour features: learned
+  n-gram counts: text-image-signal
+  parse text fields: text-image-signal
+  colour spaces: text-image-signal
+  domain-specific signal encoding: text-image-signal
+  file size and structure counts: text-image-signal
+  byte or opcode image: text-image-signal
+  augmentation: augmentation-and-extra-data
+  feature selection: selection
+  # write-up labels used 5 or more times
+  feature-engineering: other
+  data-augmentation: augmentation-and-extra-data
+  aggregation-features: aggregation
+  feature-selection: selection
+  mixup: augmentation-and-extra-data
+  synthetic-data-generation: augmentation-and-extra-data
+  target-encoding: encoding
+  lag-features: window-and-time
+  tf-idf: text-image-signal
+  rolling-window-features: window-and-time
+  random-cropping: augmentation-and-extra-data
+  frequency-encoding: encoding
+  clustering-features: learned
+  cutmix: augmentation-and-extra-data
+  pca: learned
+  horizontal-flip: augmentation-and-extra-data
+  cutout: augmentation-and-extra-data
+  data-leakage-exploitation: other
+  one-hot-encoding: encoding
+  word2vec: learned
+  n-grams: text-image-signal
+  external-data: augmentation-and-extra-data
+  truncated-svd: learned
+  brightness-contrast-augmentation: augmentation-and-extra-data
+  autoencoder: learned
+  fourier-transform: text-image-signal
+  transfer-learning: learned
+  stacking: learned
+  albumentations: augmentation-and-extra-data
+  k-nearest-neighbors: learned
+  bag-of-words: text-image-signal
+  back-translation: augmentation-and-extra-data
+  pseudo-labeling: augmentation-and-extra-data
+  mel-spectrogram: text-image-signal
+  random-zoom-crop: augmentation-and-extra-data
+  t-sne: learned
+  normalization: transformation
+  new:categorical-embeddings: encoding
+  prompt-engineering: other
+  mfcc: text-image-signal
+  new:specaugment: augmentation-and-extra-data
+  label-encoding: encoding
+  wavelet-transform: text-image-signal
+  oversampling: augmentation-and-extra-data
+  standardization: transformation
+  glove: learned
+  bert: learned
+  average-pooling: other
+  adversarial-validation: selection
+  ridge-regression: learned
+  fasttext: learned
+  new:random-token-masking: augmentation-and-extra-data
+  new:mosaic-augmentation: augmentation-and-extra-data
+  new:molecular-fingerprints: text-image-signal
+  gan: augmentation-and-extra-data
+  umap: learned
+  stain-normalization: text-image-signal
+  new:genetic-programming-features: transformation
+  neural-network: learned
+  linear-regression: learned
+  auxiliary-classification: other
+  resnet: learned
+  rapids: other
+  new:gaussian-noise-augmentation: augmentation-and-extra-data
+  new:feature-hashing: encoding
+  new:autoaugment: augmentation-and-extra-data
+  cnn: learned
+
+descriptions:
+  aggregates over related tables: Joins a related table (bureau, past loans, instalments) to each row and summarises it (mean, max, count per customer)
+  aggregates per entity: Summarises each customer's, card's or user's history over all its rows (counts, means, standard deviations)
+  counts per group: Counts how many rows share a value or a combination of values (frequency of a card, an ip-app pair)
+  recent-window aggregates: Counts or sums over the last hours or days before each row, using time order
+  time gaps between events: Time since the entity's previous event or until its next one
+  trend over time: Change of a value across periods, such as a slope or the last minus the first
+  lagged label rate: The entity's past fraud or default rate, computed only from earlier rows
+  calendar features: Hour, weekday, day of month and holidays taken from a timestamp
+  features computed per period: A value recomputed within each day, week or month, so periods are comparable
+  normalise over time: Scales a column within each period to remove drift between periods
+  ratios and differences: Business ratios and differences between columns, such as credit over income or amount minus the entity's mean
+  scaling or transformation: Logs, ranks, clipping and other monotone transforms of a column
+  location distance: Distances between places, such as two addresses of a transaction
+  encode categories: Turns categories into numbers (label, one-hot or ordinal encoding)
+  target encoding: Replaces a category by the target's mean for it, fitted out of fold to avoid leakage
+  frequency encoding: Replaces a category by how often it appears
+  rebuild an entity key: Rebuilds who is behind a row (a customer or card) by combining columns, so per-entity features become possible
+  duplicate detection: Finds rows that are the same item or person, such as duplicate listings or reused cards
+  set overlap: Shares of words, items or ids two records have in common
+  text similarity: Similarity of two texts (titles, descriptions) by word overlap, edit distance or embeddings
+  image similarity: Similarity of two images, such as perceptual hashes or embedding distance
+  missing-value patterns: Which columns are missing together, read as a signal (a missing count, a pattern id)
+  model-based imputation: Fills missing values with a model's prediction from the other columns
+  model-derived features: Predictions of another model (out of fold) used as input features
+  unsupervised embedding: Components or embeddings learned without the label (PCA, SVD, autoencoders)
+  nearest-neighbour features: Labels or distances of each row's nearest neighbours
+  n-gram counts: Counts of byte, opcode or word sequences of length n
+  parse text fields: Splits a text column into parts, such as a browser name and its version
+  colour spaces: Converts images to other colour spaces (HSV, YCbCr) or channels
+  domain-specific signal encoding: Encodings from the field, such as JPEG DCT coefficients or pathology stain features
+  file size and structure counts: Structure of program files, such as section sizes and counts
+  byte or opcode image: Reads a program's bytes or opcodes as an image for a convolutional network
+  augmentation: Random changes of the training data (flips, crops, colour) so the model sees more variety
+  feature selection: Chooses which features to keep; the method of each step is on its page
+
+rules:
+  # \b is a word edge; labels are hyphenated, so "\blog\b" matches "log-transform" but not
+  # "logistic"
+  - [selection, '\bselect|importance|adversarial-validation|elimination']
+  - [missing-values, 'missing|imput|\bnan\b']
+  - [augmentation-and-extra-data, 'augment|mixup|cutmix|\bmix\b|\bmixing|cutout|flip|\bcrop|random-rotat|noise|masking|synthetic|external|pseudo-label|oversampl|smote|back-translation|translated|shuffl|jitter|blur|mosaic|copy-paste|perturb']
+  - [window-and-time, '\blag|rolling|window|\btime|temporal|calendar|holiday|season|trend|period|delta|histor|decay|moving-average|\bdate|cyclical|velocity|momentum']
+  - [aggregation, 'aggregat|count|group|statistic|summar|\bmean\b|\bsum\b|stats|rating|\belo\b']
+  - [encoding, 'encod|hash|binning|\bbins?\b|weight-of-evidence|one-hot|\blabel-']
+  - [learned, 'embedding|\bpca\b|svd|autoencoder|cluster|knn|neighbo|umap|t-sne|word2vec|glove|fasttext|bert|transformer|\bleaf|model|factori|\bnmf\b|dirichlet|prediction|regression']
+  - [entities-and-similarity, 'similar|duplicate|overlap|\blink|identity|entity|\buid\b|user-id|co-visitation|\bgraph|resolution']
+  - [text-image-signal, 'text|token|\bwords?\b|gram|tf-?idf|spectr|fourier|wavelet|mfcc|\bmel\b|pixel|image|colou?r|signal|fingerprint|smiles|audio|keypoint|\bsift\b|entropy|histogram']
+  - [transformation, '\bratio|differen|\bdiff|interaction|polynomial|\blog\b|\blogit|scal|normali|standard|transform|\brank|quantile|multiplic|distance|sine|cosine|angle|angular|rotation']

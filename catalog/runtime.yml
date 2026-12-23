@@ -1,0 +1,104 @@
+# Static runtime estimate (build prompt, Phase 2 step 4; ticket 13). The GBDT constants, the
+# laptop factor and the random forest and linear constants come from the ticket 14
+# calibration on this machine (approved at GATE 2, 2026-12-04). Nothing here comes from docs/study/runtime_benchmark.json, which is wrong.
+#
+#   seconds = hardware factor x per_fit x folds x bags x (trials + 1 final refit)
+#
+# per_fit is the family's `work` formula. Names it can use: rows, features, rounds, trees,
+# iterations, epochs, parameters, the family's constants, log2, sqrt and
+# scale(x, reference, exponent below, exponent above) = (x / reference) ** exponent.
+
+tiers:  # upper bound in seconds; the last tier has none
+  - ["< 10 min", 600]
+  - ["10 min–1 h", 3600]
+  - ["1–10 h", 36000]
+  - ["> 10 h", null]
+
+hardware:
+  workstation:
+    factor: 1.0
+    description: i7-14700F, threads pinned at 14 (8 P-cores + 12 E-cores; WSL shows 14 x 2)
+    source: ticket 14 calibration (the machine the constants were measured on)
+  laptop:
+    factor: 3.1
+    description: a laptop CPU with 4 threads
+    source: >-
+      4 threads measured 1.55x slower than 14 (median of four GBDT libraries, 1.37-1.61x,
+      ticket 14 calibration), times 2 assumed for a slower laptop CPU (no laptop measured)
+
+defaults:  # used when the solution does not report the value ("not reported")
+  folds: 5
+  bags: 1
+  trials: 0
+source_of_defaults: >-
+  stated defaults: 5-fold CV is the most common validation in the gold solutions; no tuning
+  and no seed bagging are assumed when none is reported, so estimates are lower bounds there
+
+families:
+  gbdt:
+    techniques: [gradient boosting]
+    work: seconds_per_round * scale(rows, 200000, 0.69, 0.93) * scale(features, 250, 0.90, 0.90) * rounds + per_fit_overhead
+    constants:
+      seconds_per_round: 0.036  # median of XGBoost, LightGBM, CatBoost, sklearn HistGB at 200k x 250, 14 threads
+      per_fit_overhead: 0.46    # median fitted overhead (dataset construction and start-up)
+    defaults: {rounds: 1000}
+    uncertainty: 1.6            # the four libraries are within 1.6x of the median
+    source: >-
+      ticket 14 calibration (GATE 2 approved 2026-12-04): 72 fits on this machine,
+      scripts/calibrate_runtime.py, MLflow in build/calibration/; rows 50k / 200k / 1M x 50 /
+      250 features, two round counts per configuration. Medians of the four libraries at 14
+      CPU threads: 0.036 s per round at 200k x 250 (0.023-0.042), rows exponent 0.69 up to
+      200k (0.54-0.79) and 0.93 above (0.81-1.09), features exponent 0.90 (0.59-0.96),
+      overhead 0.46 s. On the RTX 5060, XGBoost and CatBoost took 0.26x and 0.42x of their
+      14-thread CPU time per round (not a hardware tier yet). Replaces research measurement
+      12 (0.05 s, exponents 0.39 / 0.62 / 1.0).
+  random_forest:
+    techniques: [random forest or extra trees]
+    work: seconds_per_node_visit * trees * rows * log2(rows) * sqrt(features)
+    constants:
+      seconds_per_node_visit: 6.1e-9  # ticket 14: 3.0e-9 underestimated the fits 2x
+    defaults: {trees: 300}
+    uncertainty: 4
+    source: >-
+      formula: CART tree building is O(rows log rows) per tried feature, sqrt(features) tried
+      per split (scikit-learn default for classification); constant assumed, not measured
+  linear:
+    techniques: [linear model]
+    work: seconds_per_update * rows * features * iterations
+    constants:
+      seconds_per_update: 1.7e-10  # ticket 14: 2.0e-9 overestimated the fits 12x
+    defaults: {iterations: 100}
+    uncertainty: 5
+    source: >-
+      formula: gradient or coordinate-descent solvers touch every value once per iteration;
+      linear kernel assumed for SVMs; constant assumed, not measured
+  kernel_svm:
+    techniques: [support vector machine]
+    work: seconds_per_kernel * rows * rows * features
+    constants:
+      seconds_per_kernel: 1.0e-10
+    defaults: {}
+    uncertainty: 10
+    source: >-
+      formula: kernel SVM training is rows^2 to rows^3 (the lower bound is used, so the
+      estimate is optimistic for large data); constant assumed, not measured
+  nearest_neighbours:
+    techniques: [nearest neighbours]
+    work: seconds_per_distance * rows * rows * features
+    constants:
+      seconds_per_distance: 1.0e-10
+    defaults: {}
+    uncertainty: 5
+    source: >-
+      formula: brute-force kNN compares every row with every other row (out-of-fold
+      prediction); constant assumed, not measured
+  mlp:
+    techniques: [multilayer perceptron, attention-based tabular network, factorisation machine]
+    work: seconds_per_update * rows * parameters * epochs * 3
+    constants:
+      seconds_per_update: 1.0e-9
+    defaults: {epochs: 20, parameters: 100000}
+    uncertainty: 5
+    source: >-
+      formula: forward and backward pass cost about 3 x rows x parameters per epoch on CPU;
+      100k parameters and 20 epochs are stated defaults; constant assumed, not measured

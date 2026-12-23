@@ -1,0 +1,59 @@
+# Parameter values the winners state (src/kaggle_atlas/parameters.py; user 2026-12-06: insights on
+# parameter values, beside the number of samples and the imbalance). A value is read from a write-up
+# sentence "name = value" / "name of value" / "value epochs"; the hand-checked study's saved notebook
+# settings (model_setting) come as they were saved. Out-of-range values are dropped as misreads.
+# kind: what the value is, for the page's axis (log: drawn on a log axis).
+parameters:
+  learning_rate:
+    label: learning rate
+    pattern: "(?:learning[_ ]rate|\\blr\\b|\\beta\\b)\\s*(?:=|:|of|was|is|to|set to)?\\s*(\\d*\\.?\\d+(?:e-?\\d+)?)"
+    range: [1.0e-7, 1.0]
+    log: true
+  max_depth:
+    label: max depth
+    pattern: "max[_ ]depth\\s*(?:=|:|of|was|is|to|set to)?\\s*(-?\\d+)"
+    range: [-1, 100]
+  num_leaves:
+    label: number of leaves
+    pattern: "num[_ ]leaves\\s*(?:=|:|of|was|is|to|set to)?\\s*(\\d+)"
+    range: [2, 100000]
+    log: true
+  n_estimators:
+    label: trees / boosting rounds
+    pattern: "(?:n[_ ]estimators|num[_ ]boost[_ ]rounds?|num[_ ]rounds?|num[_ ]iterations|iterations)\\s*(?:=|:|of|was|is|to|set to)?\\s*(\\d+)"
+    range: [10, 1000000]
+    log: true
+  early_stopping_rounds:
+    label: early stopping (rounds or patience)
+    pattern: "early[_ ]stopping(?:[_ ]rounds)?\\s*(?:=|:|of|was|is|to|with|at|after|set to)?\\s*(?:patience\\s*(?:=|of)?\\s*)?(\\d+)"
+    range: [1, 10000]
+    log: true
+  subsample:
+    label: row subsample
+    pattern: "(?:subsample|bagging[_ ]fraction)\\s*(?:=|:|of|was|is|to|set to)?\\s*(0?\\.\\d+|1\\.0|1)\\b"
+    range: [0.01, 1.0]
+  colsample:
+    label: column subsample
+    pattern: "(?:colsample[_ ]bytree|feature[_ ]fraction)\\s*(?:=|:|of|was|is|to|set to)?\\s*(0?\\.\\d+|1\\.0|1)\\b"
+    range: [0.01, 1.0]
+  batch_size:
+    label: batch size
+    pattern: "batch[_ ]size\\s*(?:=|:|of|was|is|to|set to)?\\s*(\\d+)"
+    range: [1, 65536]
+    log: true
+  epochs:
+    label: epochs
+    pattern: "(\\d+)\\s*epochs\\b|\\bepochs\\s*(?:=|:)\\s*(\\d+)"
+    range: [1, 1000]
+    log: true
+  folds:
+    label: cross-validation folds
+    pattern: "(\\d+)[- ]?fold(?:s)?\\b(?![- ]?(?:increase|improvement))"
+    range: [2, 50]
+# also counted with no value: a technique the write-up names
+techniques:
+  early stopping: "early[_ ]stopping"
+# the model a value belongs to is named in the same sentence: an algorithm, an estimator class or a
+# one-algorithm library (catalog/normalize.yml: library, algorithm.estimators, parameter_model); a
+# sentence that names only a network's parts is a neural network's
+networks: "\\b(?:nn|cnn|rnn|lstm|gru|bert|roberta|deberta|transformer|resnet|efficientnet|unet|mlp|adam|adamw|sgd|torch|keras)\\b"

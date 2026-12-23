@@ -1,0 +1,40 @@
+# Written by `python -m kaggle_atlas eval --freeze` at GATE 4a; never edit.
+reporting:
+- anti-money-laundering
+- author-identification
+- bank-churn-snapshot
+- bird-sounds
+- duplicate-listings
+- house-prices
+- image-forgery
+- insurance-claim-cost
+- loan-default
+- loo-amex-default
+- loo-auction-bots
+- loo-claims-severity
+- loo-music-churn
+- malware-families
+- medical-image-binary
+- medical-image-segmentation
+- store-sales-forecast
+- subscription-churn
+seed: 42
+sha256: 3677e5a6b7ce30212ccc0445f38897cc95f148f713efb4969559cf5591734757
+tuning:
+- card-fraud-rare-time
+- click-fraud
+- deepfake-video
+- defect-images-classification
+- defect-images-segmentation
+- energy-load-forecast
+- insurance-claim-filed
+- loo-ieee-fraud
+- loo-restaurant-visitors
+- loo-steel-defects
+- malware-on-machines
+- network-intrusion
+- predictive-maintenance
+- product-categories
+- sensor-sequence-regression
+- toxic-comments
+- trip-duration

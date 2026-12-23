@@ -1,0 +1,35 @@
+# Competition data files in data/ to measure (ticket 12): rows and columns of the training
+# file, the minority share of its target (when it is a class label), whether the test file
+# comes after the training file in time, and how many tables the training data has.
+# `rows_table` counts the rows in another table when the training file holds one row per
+# entity and the events are elsewhere. Paths are relative to data/. A competition whose training file is missing is skipped.
+competitions:
+  ieee-fraud-detection:
+    train: ieee-fraud-detection/raw/train_transaction.csv
+    test: ieee-fraud-detection/raw/test_transaction.csv
+    target: isFraud
+    time: TransactionDT
+    tables: [ieee-fraud-detection/raw/train_transaction.csv,
+             ieee-fraud-detection/raw/train_identity.csv]
+  home-credit-default-risk:
+    train: home-credit-default-risk/raw/application_train.csv
+    test: home-credit-default-risk/raw/application_test.csv
+    target: TARGET
+    tables: [home-credit-default-risk/raw/application_train.csv,
+             home-credit-default-risk/raw/bureau.csv,
+             home-credit-default-risk/raw/bureau_balance.csv,
+             home-credit-default-risk/raw/previous_application.csv,
+             home-credit-default-risk/raw/POS_CASH_balance.csv,
+             home-credit-default-risk/raw/credit_card_balance.csv,
+             home-credit-default-risk/raw/installments_payments.csv]
+  facebook-recruiting-iv-human-or-bot:
+    train: facebook-recruiting-iv-human-or-bot/raw/train.csv
+    test: facebook-recruiting-iv-human-or-bot/raw/test.csv
+    target: outcome
+    rows_table: facebook-recruiting-iv-human-or-bot/raw/bids.csv   # the rows are the bids
+    tables: [facebook-recruiting-iv-human-or-bot/raw/train.csv,
+             facebook-recruiting-iv-human-or-bot/raw/bids.csv]
+  loan-default-prediction:
+    train: loan-default-prediction/raw/train_v2.csv
+    test: loan-default-prediction/raw/test_v2.csv
+    target: loss

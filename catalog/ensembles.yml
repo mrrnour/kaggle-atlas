@@ -1,0 +1,60 @@
+# Ensemble structure (ticket 33, GLOSSARY: Ensemble part): how a solution combines models.
+# Drafted by Claude on 2026-12-05. Every part is stored as inferred (read by rules from the
+# step's words or the write-up's labels): it may feed a proposal only through rankable steps.
+#
+# kinds: how predictions are combined, in display order, each with its write-up labels
+#   (TaeyanG4 ensemble-stage labels) and, for gold "averaging models" steps, the pattern of
+#   the step's words that names it (first match wins; no match is "blend").
+# models: model -> family, the pattern that names it in a gold step's words, and the write-up
+#   model labels (final_used) that are it.
+
+kinds:
+  stacking:
+    what: A second-level model is trained on the base models' out-of-fold predictions
+    labels: [stacking]
+  weighted average:
+    what: Predictions averaged with chosen or fitted weights
+    labels: [weighted-averaging]
+    pattern: '(?<!equal.)weight|\d\.\d+ ?(?:x|\*|×)?\s*[a-z]|\bhill[- ]climb|optimi[sz]ed? (?:the )?weights'
+  rank average:
+    what: Ranks of the predictions averaged, so differently scaled models mix
+    labels: [rank-averaging]
+    pattern: '\brank'
+  seed average:
+    what: The same model trained with several random seeds, predictions averaged
+    labels: [seed-averaging]
+    pattern: '\bseeds?\b|\bbag'
+  fold average:
+    what: The fold models' test predictions averaged
+    labels: []
+    pattern: '\bfolds?\b'
+  simple average:
+    what: Predictions averaged with equal weights
+    labels: [prediction-averaging]
+    pattern: 'simple average|\bmean\b|equal[- ]weights?|average of'
+  blend:
+    what: Predictions combined; the write-up does not say how
+    labels: [blending]
+  voting:
+    what: Majority vote of the models' classes
+    labels: [majority-voting]
+    pattern: '\bvot'
+
+models:
+  lightgbm: {family: gradient boosting, pattern: 'lightgbm|\blgbm?\b', labels: [lightgbm]}
+  xgboost: {family: gradient boosting, pattern: 'xgboost|\bxgb\b', labels: [xgboost]}
+  catboost: {family: gradient boosting, pattern: 'catboost', labels: [catboost]}
+  other gradient boosting: {family: gradient boosting, pattern: 'gradient boost|\bgbm\b|\bgbdt\b', labels: [gradient-boosted-decision-trees]}
+  random forest: {family: trees, pattern: 'random forest|\brf\b', labels: [random-forest]}
+  extra trees: {family: trees, pattern: 'extra ?trees?|extratree', labels: [extra-trees]}
+  neural network: {family: neural network, pattern: '\bnns?\b|neural|\bmlps?\b|\bdnn|network|\bnets?\b|mlpregressor|mlpclassifier', labels: [mlp, neural-network, tabnet]}
+  recurrent network: {family: neural network, pattern: '\blstm|\bgru\b|\brnn', labels: [lstm, gru, rnn]}
+  cnn: {family: cnn, pattern: 'efficientnet|\bb[0-8]\b|resnet|resnext|\bcnn|convolutional|densenet|convnext|nfnet|u-?net', labels: [efficientnet, cnn, resnet, convnext, densenet, nfnet, se-resnext, 2-5d-cnn, u-net]}
+  transformer: {family: transformer, pattern: 'transformer|\bbert|deberta|roberta|\bvit\b|swin', labels: [transformer, deberta, roberta, bert, vision-transformer, swin-transformer]}
+  logistic regression: {family: linear, pattern: 'logistic', labels: [logistic-regression]}
+  linear model: {family: linear, pattern: 'linear ?regression|linear model|\bridge|elastic ?net|lasso', labels: [ridge-regression, linear-regression]}
+  support vector machine: {family: other, pattern: '\bsvr\b|\bsvm\b|support vector', labels: [support-vector-machine]}
+  nearest neighbours: {family: other, pattern: 'nearest neighbo|\bknn\b', labels: [k-nearest-neighbors]}
+  factorisation machine: {family: other, pattern: '\bftrl|\bffm\b|libfm|factori[sz]ation', labels: [factorization-machine]}
+  gaussian process: {family: other, pattern: 'gaussian process', labels: []}
+  naive bayes: {family: other, pattern: 'naive bayes', labels: []}

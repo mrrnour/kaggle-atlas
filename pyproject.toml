@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kaggle-atlas"
+version = "0.1.0"
+description = "A map of how Kaggle competitions were won, built from Meta Kaggle."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Reza Nourzadeh"}]
+requires-python = ">=3.12"
+dependencies = ["pyyaml>=6", "numpy>=2", "pandas>=2.2", "pyarrow>=16"]
+
+[project.optional-dependencies]
+embeddings = ["torch>=2.4", "transformers>=4.44,<5"]  # build-db without --no-embeddings
+dev = ["pytest>=8", "ruff>=0.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kaggle_atlas = ["*.sql", "insights_page.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

@@ -1,0 +1,35 @@
+# Ranking settings, tuned on 2026-12-05 by `python -m kaggle_atlas eval --tune` on the tuning half
+# of the frozen answer key 3677e5a6b7ce (ticket 19). Reporting half, untuned → tuned:
+# nDCG@10 0.383 → 0.777, recall@5 0.260 → 0.510, MRR 0.412 → 0.917.
+
+# Weight of each shape group. A group the competition or the intake does not report
+# is left out, and the score is divided by the weight that remains.
+shape_weights:
+  task: 0.46875
+  modality: 0.351562
+  imbalance: 0.625
+  metric: 0.3375
+# time and rows gave their slots to the graph and text weights in tuning; entity is left out
+# until the taxonomy has a rule for it; at most 6 weights (GATE 0).
+
+# A competition is ranked only when the groups it reports carry at least this share
+# of the total shape weight; otherwise it is listed under "to verify".
+min_shape_coverage: 0.5
+
+# Numeric attributes: similarity falls linearly from 1 (equal) to 0 at this many
+# orders of magnitude apart.
+numeric_log_span: 2.0
+
+# Graph closeness: Personalized PageRank from the intake's tags over the rankable knowledge
+# graph (ticket 15), scaled to 1 for the closest competition. It counts toward the six
+# weights; every match shows
+# its closeness and graph path. Switched on by tuning.
+graph_weight: 0.5
+
+# Text term: the intake's free text against the saved texts' chunks, BM25 (FTS5) and
+# bge-small vectors fused by reciprocal rank, scaled to 1 for the best competition (ticket 16).
+# Also counts toward the six. Switched on by tuning; matches show the best chunk.
+text_weight: 0.75
+
+# shape_first: rank by shape, then domain. domain_first: same domain first.
+order: shape_first

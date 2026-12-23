@@ -1,0 +1,19 @@
+Kaggle Solution Atlas
+Copyright (c) 2026 Reza Nourzadeh. The code is under the MIT licence (LICENSE).
+
+This project builds its database and page from Meta Kaggle
+(https://www.kaggle.com/datasets/kaggle/meta-kaggle) by Kaggle, licensed under the
+Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Changed from Meta Kaggle: Kaggle's tags and the write-ups' terms mapped to one vocabulary;
+swapped byte counts fixed and doubtful data sizes set aside; write-ups read by fixed rules into
+steps, each with a quote of at most 160 characters; code links checked. A write-up's words stay
+its author's.
+
+layers/gold.db is the atlas's own hand-checked study of 17 competitions, its quotes cut to
+160 characters.
+
+The built page inlines Apache ECharts (https://echarts.apache.org), licensed under the
+Apache License, Version 2.0.
+
+Not affiliated with or endorsed by Kaggle. "Kaggle" is a registered US trademark
+(No. 4362803).

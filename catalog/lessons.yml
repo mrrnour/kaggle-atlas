@@ -1,0 +1,49 @@
+# Lessons learned, read from each winner's own write-up (src/kaggle_atlas/lessons.py).
+# A lesson is the authors' sentence, quoted as written: under a heading such as "What didn't work",
+# or a sentence with a cue below. Kinds: worked, did_not_work, insight. Case is ignored.
+headings:            # a heading line (markdown #, bold or a line ending in ':') starts a section of this kind
+  did_not_work:
+    - "(what )?(did ?n[o']t|does ?n[o']t|didn't|doesn't) (work|help)"
+    - "(things|ideas|approaches) (that )?(did ?n[o']t|didn't) work"
+    - "not working|failed (attempts|experiments|ideas)|what failed|negative results"
+  worked:
+    - "what (worked|helped)|(things|ideas|tricks) (that )?(worked|helped)"
+    - "key (points|ideas|tricks|insights|takeaways)|tricks|what made the difference"
+  insight:
+    - "lessons?( learned| learnt)?|takeaways?|learnings|insights|conclusions?|thoughts"
+cues:                # a sentence anywhere with one of these
+  did_not_work:
+    - "\\b(did ?n[o']t|didn't|does ?n[o']t|doesn't) (help|work|improve)"
+    - "\\bno (luck|improvement|gain|boost)\\b"
+    - "\\b(hurt|worsened|decreased) (the |our |my )?(score|cv|lb|performance)"
+    - "\\bscored worse\\b|\\bmade (it|things) worse\\b"
+  worked:
+    - "\\b(boost(ed)?|improv(ed|es)|increas(ed|es)) (the |our |my )?(cv|lb|score|auc|performance|accuracy)"
+    - "\\b(the )?key (to|was|is|idea|trick|insight)\\b"
+    - "\\bmade (a |the )?(big|huge|significant|large) difference\\b"
+    - "\\bmost (important|useful|helpful|effective)\\b"
+  insight:
+    - "\\blessons? (learned|learnt)\\b|\\bi learned\\b|\\bwe learned\\b"
+    - "\\btrust (your |the )?(cv|local cv|validation)\\b"
+    - "\\bin hindsight\\b|\\bshould have\\b|\\bnext time\\b"
+exclude:             # not a lesson: thanks, congratulations, a list of steps run together
+  - "\\bthanks?\\b|\\bthank you\\b|congrat|\\bteammates?\\b.*\\b(great|amazing)\\b"
+  - "\\blearn(ed|t) a lot\\b|\\bfun competition\\b|\\bhope (this|it) helps\\b"
+  - "( - [^-]{2,40}){4,}"
+min_chars: 40
+max_chars: 320
+per_solution: 6     # at most this many, did-not-work and worked first
+# Feature engineering from the write-up's text (user 2026-12-07): for a solution whose write-up names
+# no feature step, or only the generic "feature engineering", the sentences that talk about features,
+# quoted as written. They are read, not checked: never pipeline steps.
+features:
+  cues:
+    - "\\bfeatures?\\b|\\bcolumns?\\b"
+    - "\\baggregat\\w*|\\bgroup(ed|ing)? ?by\\b"
+    - "\\b(mean|std|standard deviation|count|sum|min|max|median) of\\b"
+    - "\\bratios?\\b|\\binteractions?\\b|\\bencod(e|ed|ing|ings)\\b"
+    - "\\blags?\\b|\\brolling\\b|\\bwindows?\\b|\\bembeddings?\\b"
+    - "\\bdiff(erence)?s? (between|of|from)\\b|\\bfrequency\\b|\\btarget encoding\\b|\\bmagic\\b|\\bleak(s|age)?\\b"
+  min_chars: 30
+  max_chars: 300
+  per_solution: 3

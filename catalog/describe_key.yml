@@ -1,0 +1,127 @@
+# Test queries for "Describe the problem" (study 2026-12-20). Approved by the user 2026-12-20; frozen.
+# A reading matches a meaning when, for every line of `needs`, its filter has one of the terms.
+# must: expected meanings (reading recall counts them) · fine: neither helps nor hurts
+# wrong: a reading whose filter has any of these terms is a wrong reading
+# competitions: right ones, picked from their descriptions, each with a word of that description
+version: 1
+status: approved
+terms:
+  yes_no: ["task:Binary classification", "task:Classification, binary or multi-class not yet known"]
+  classes: ["task:Multi-class classification", "task:Multi-label classification", "task:Classification, binary or multi-class not yet known"]
+  number: ["task:Regression"]
+  forecast: ["task:Forecasting", "task:Regression"]
+  locate: ["task:Detection (objects, events)", "task:Segmentation"]
+  recommend: ["task:Ranking, retrieval and matching"]
+  rare: ["imbalance:imbalanced", "imbalance:minority 1-10%", "imbalance:minority under 1%"]
+  fraud: ["domain:Fraud", "domain:Spam and content abuse"]
+  images: ["input_data:Images", "modality:image"]
+  text: ["input_data:Text", "modality:text", "domain:Language and text"]
+  sound: ["input_data:Audio", "modality:audio"]
+  video: ["input_data:Video", "modality:video"]
+  tables: ["input_data:Tabular", "modality:tabular"]
+  signal: ["modality:signal", "time:time-ordered"]
+  medical: ["domain:Health and medicine"]
+  money: ["domain:Finance and insurance", "domain:Credit risk"]
+  shop: ["domain:Business and retail"]
+  energy: ["domain:Energy and industry"]
+  over_time: ["time:time-ordered"]
+cases:
+- {id: outliers-shown, family: outliers, scored: false, query: "outlires and extrem values",
+   must: [{name: "rare cases to catch, such as fraud", needs: [yes_no, rare+fraud]}, {name: "a number with extreme values", needs: [number]}],
+   fine: ["spikes in a time series"], wrong: [images, sound, video, text],
+   competitions: {energy-anomaly-detection: outlier detection, ieee-fraud-detection: fraud, liberty-mutual-fire-peril: High severity}}
+- {id: huge-claims, family: outliers, query: "a few huge claims ruin my RMSE",
+   must: [{name: "a claim cost with a heavy tail", needs: [number]}],
+   fine: ["which claims are fraud"], wrong: [images, sound, video, text],
+   competitions: {allstate-claims-severity: severity, actuarial-loss-estimation: claims, liberty-mutual-fire-peril: High severity}}
+- {id: sensor-jumps, family: outliers, query: "sensor readings that jump far from normal",
+   must: [{name: "find the anomaly or fault", needs: [yes_no+locate, rare+energy+signal]}],
+   fine: ["forecast the sensor", "noisy signal to clean"], wrong: [images, text, sound],
+   competitions: {energy-anomaly-detection: outlier detection, vsb-power-line-fault-detection: partial discharge}}
+- {id: weird-points, family: outliers, query: "some points in my data are weird, maybe errors, maybe they are what i look for",
+   must: [{name: "the odd points are the target", needs: [yes_no+locate, rare+fraud+energy]}, {name: "the odd points disturb a prediction", needs: [number+forecast]}],
+   fine: ["noisy labels"], wrong: [sound, video],
+   competitions: {energy-anomaly-detection: outlier detection, ieee-fraud-detection: fraud, jane-street-real-time-market-data-forecasting: fat-tailed}}
+
+- {id: stolen-cards, family: fraud and rare events, query: "stolen credit cards, catch the bad payments",
+   must: [{name: "payment fraud", needs: [yes_no, fraud+rare+money]}],
+   fine: [], wrong: [images, text, sound, video],
+   competitions: {ieee-fraud-detection: fraud, playground-series-s3e4: Credit Card Fraud, playground-series-s6e11: credit card fraud}}
+- {id: fake-clicks, family: fraud and rare events, query: "someone is clicking our ads all night with fake phones",
+   must: [{name: "click fraud", needs: [yes_no, fraud+rare]}],
+   fine: ["click-through prediction", "bots against humans"], wrong: [images, sound, video],
+   competitions: {talkingdata-adtracking-fraud-detection: click fraud, facebook-recruiting-iv-human-or-bot: robots}}
+- {id: broken-part, family: fraud and rare events, query: "one part in a thousand comes out broken from the factory",
+   must: [{name: "rare failures from measurements", needs: [yes_no, rare+energy]}, {name: "defects seen in photos", needs: [images]}],
+   fine: ["machine sensors over time"], wrong: [text, sound, medical],
+   competitions: {bosch-production-line-performance: internal failures, playground-series-s3e17: Machine Failure, severstal-steel-defect-detection: defects}}
+
+- {id: mostly-zeros, family: imbalance, query: "99.5% of my labels are 0",
+   must: [{name: "yes or no with a very rare yes", needs: [yes_no, rare]}],
+   fine: ["fraud", "rare disease"], wrong: [],
+   competitions: {bosch-production-line-performance: highly imbalanced, playground-series-s3e4: Credit Card Fraud}}
+- {id: five-pictures, family: imbalance, query: "clases are very uneven, some have only 5 pictures",
+   must: [{name: "image classes with a long tail", needs: [images, classes+rare]}],
+   fine: ["matching images by similarity"], wrong: [text, sound, money],
+   competitions: {herbarium-2020-fgvc7: long tail, semi-inat-2020: class imbalance, humpback-whale-identification: whale}}
+- {id: lazy-accuracy, family: imbalance, query: "it says everybody is healthy and still gets 95% accuracy",
+   must: [{name: "yes or no with a rare positive", needs: [yes_no, rare+medical]}],
+   fine: ["choosing a better metric"], wrong: [text, sound, money],
+   competitions: {isic-2024-challenge: outlier, siim-isic-melanoma-classification: least common, rsna-breast-cancer-detection: breast cancer}}
+
+- {id: hot-days, family: time series, query: "energy use of our buildings goes crazy on hot days",
+   must: [{name: "forecast energy use", needs: [forecast, energy+over_time]}],
+   fine: ["find abnormal use"], wrong: [images, text, sound, medical],
+   competitions: {ashrae-energy-prediction: chilled water, predict-energy-behavior-of-prosumers: energy, energy-anomaly-detection: outlier detection}}
+- {id: promo-jumps, family: time series, query: "demand jumps when we do a promotion and then dies",
+   must: [{name: "forecast sales or demand", needs: [forecast, shop+over_time]}],
+   fine: ["price or promotion effect"], wrong: [images, text, sound, medical],
+   competitions: {rossmann-store-sales: promotions, favorita-grocery-sales-forecasting: sales, grupo-bimbo-inventory-demand: demand, walmart-recruiting-store-sales-forecasting: markdown}}
+- {id: market-changed, family: time series, query: "the stock market behaves different this year than last year",
+   must: [{name: "predict returns while the market changes", needs: [forecast, money+over_time]}],
+   fine: ["trade or do not trade"], wrong: [images, sound, video, medical],
+   competitions: {jane-street-real-time-market-data-forecasting: non-stationary, ubiquant-market-prediction: volatility, jpx-tokyo-stock-exchange-prediction: stock, two-sigma-financial-modeling: financial}}
+
+- {id: find-tumor, family: medical, query: "mri scans, where is the tumor",
+   must: [{name: "mark or locate it in the scan", needs: [medical, locate]}],
+   fine: ["is there a tumor or not", "which type of tumor"], wrong: [text, sound, money],
+   competitions: {uw-madison-gi-tract-image-segmentation: tumor, rsna-miccai-brain-tumor-radiogenomic-classification: tumor}}
+- {id: icu-worse, family: medical, query: "which patients will get worse in intensive care",
+   must: [{name: "predict a bad outcome from patient records", needs: [medical, yes_no]}],
+   fine: ["survival time", "vital signs over time"], wrong: [money, shop],
+   competitions: {widsdatathon2020: intensive care, widsdatathon2021: Intensive Care Units}}
+- {id: brain-waves, family: medical, query: "brain waves, warn befor a seizure starts",
+   must: [{name: "find or predict seizures in EEG", needs: [medical, signal]}],
+   fine: [], wrong: [text, money, shop],
+   competitions: {seizure-prediction: Seizure forecasting, seizure-detection: seizures, melbourne-university-seizure-prediction: seizures, hms-harmful-brain-activity-classification: EEG}}
+
+- {id: chatgpt-essay, family: text and images, query: "did the student write this or chatgpt",
+   must: [{name: "human or machine text", needs: [text, yes_no]}],
+   fine: ["essay scoring"], wrong: [images, sound, video],
+   competitions: {llm-detect-ai-generated-text: human-written}}
+- {id: angry-comments, family: text and images, query: "nasty comments under our posts",
+   must: [{name: "flag toxic comments", needs: [text, yes_no+classes]}],
+   fine: ["score how toxic it is", "spam"], wrong: [images, sound, video],
+   competitions: {jigsaw-toxic-comment-classification-challenge: toxic, jigsaw-unintended-bias-in-toxicity-classification: toxic, jigsaw-multilingual-toxic-comment-classification: toxic, detecting-insults-in-social-commentary: insult}}
+- {id: sick-leaves, family: text and images, query: "fotos of leaves, is the plant sick",
+   must: [{name: "classify leaf disease", needs: [images, yes_no+classes]}],
+   fine: ["mark the sick area"], wrong: [text, sound, money],
+   competitions: {plant-pathology-2020-fgvc7: diseases, plant-pathology-2021-fgvc8: diseases, cassava-disease: diseases, cassava-leaf-disease-classification: diseases}}
+
+- {id: stop-paying, family: customer behaviour, query: "people stop paying for our music app",
+   must: [{name: "predict who leaves", needs: [yes_no]}],
+   fine: ["recommend songs"], wrong: [images, video, medical],
+   competitions: {kkbox-churn-prediction-challenge: churn, playground-series-s4e1: churn, playground-series-s6e3: churn}}
+- {id: next-product, family: customer behaviour, query: "what should we show the shopper next",
+   must: [{name: "recommend products", needs: [recommend]}],
+   fine: ["will they buy"], wrong: [medical, sound],
+   competitions: {h-and-m-personalized-fashion-recommendations: recommendations, otto-recommender-system: recommender, santander-product-recommendation: recommendation, expedia-hotel-recommendations: hotel}}
+- {id: pay-back, family: customer behaviour, query: "will he pay the loan back",
+   must: [{name: "predict loan default", needs: [yes_no, money]}],
+   fine: ["how much is lost"], wrong: [images, sound, text, medical],
+   competitions: {home-credit-default-risk: repayment, home-credit-credit-risk-model-stability: default, amex-default-prediction: default, playground-series-s5e11: borrower}}
+
+- {id: off-pizza, family: off-topic, query: "best pizza in toronto", must: [], competitions: {}}
+- {id: off-keys, family: off-topic, query: "asdf qwer zxcv", must: [], competitions: {}}
+- {id: off-poem, family: off-topic, query: "write a poem about my cat", must: [], competitions: {}}
+- {id: off-thanks, family: off-topic, query: "thanks, that helped a lot", must: [], competitions: {}}

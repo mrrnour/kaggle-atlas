@@ -1,0 +1,71 @@
+# User 2026-12-24: competitions whose Kaggle download holds only part of the data, and the
+# Kaggle dataset that holds the rest. After the competition is downloaded, the dataset is
+# fetched once into data/datasets/<owner>/<slug>/ and its top folders linked into
+# data/<slug>/raw, where every step looks (data_download.link_elsewhere). Each entry says why,
+# from the competition's own data page; ``parts`` names what to link (default: all).
+siim-acr-pneumothorax-segmentation:
+  dataset: jesperdramsch/siim-acr-pneumothorax-segmentation-data
+  # only these: its pneumothorax/ is a second copy, its train-rle.csv the stage 1 labels
+  # (stage_2_train.csv, from the competition, replaces them)
+  parts: [dicom-images-train, dicom-images-test]
+  why: >-
+    the training images (stage 2 train = stage 1 train + stage 1 test) were served only by
+    Google's Cloud Healthcare API, now closed; the data page points to a re-upload on Kaggle
+    (seesee/siim-train-test) that is gone. This copy holds the stage 1 dicom-images-train and
+    dicom-images-test, extracted from the API with SIIM and ACR's permission to rehost.
+
+# user 2026-12-24: closed to new entrants (its rules can't be accepted, so Kaggle sends nothing).
+# The organisers' GEFCom2012 release holds the same tables: train.csv re-saved tab-separated,
+# test.csv with the answers filled in (dropped here: the competition's test is id and date),
+# windpowermeasurements.csv the answers themselves (not linked).
+GEF2012-wind-forecasting:
+  dataset: minglv/gefcom2012-fulldata
+  whole: true
+  inside: GEFCOM2012_Data/Wind
+  parts: [train.csv, test.csv, benchmark.csv, windforecasts_wf1.csv, windforecasts_wf2.csv, windforecasts_wf3.csv, windforecasts_wf4.csv, windforecasts_wf5.csv, windforecasts_wf6.csv, windforecasts_wf7.csv]
+  tables:
+    train.csv: {as: train.csv}
+    test.csv: {as: test.csv, sep: ",", drop: [wp1, wp2, wp3, wp4, wp5, wp6, wp7]}
+  why: >-
+    Kaggle takes no new entrants, so the download is refused (403). The data page names
+    train.csv, the wind forecasts windforecasts_wf1 to wf7 and benchmark.csv, the submission
+    template; this copy is the GEFCom2012 organisers' full release (Apache 2.0).
+
+# user 2026-12-24: Kaggle's download holds only random_submission.csv ("The data files for this
+# competition are no longer available here"). Criteo's own release, dac.tar.gz, is the same data
+# without a header or an Id: the 1st place team's converter (guestwalk/kaggle-2014-criteo,
+# converters/txt2csv.py) numbers train from 10000000 and test from 60000000, as Kaggle did.
+criteo-display-ad-challenge:
+  dataset: mrkmakr/criteo-dataset
+  whole: true
+  inside: dac
+  parts: [train.txt, test.txt]
+  tables:
+    train.txt: {as: train.csv, id: Id, id_from: 10000000, columns: [Label, I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26]}
+    test.txt: {as: test.csv, id: Id, id_from: 60000000, columns: [I1, I2, I3, I4, I5, I6, I7, I8, I9, I10, I11, I12, I13, C1, C2, C3, C4, C5, C6, C7, C8, C9, C10, C11, C12, C13, C14, C15, C16, C17, C18, C19, C20, C21, C22, C23, C24, C25, C26]}
+  why: >-
+    the data page says the data files are no longer available on Kaggle; this copy is Criteo's
+    released dac.tar.gz (45,840,617 training and 6,042,135 test rows, tab-separated, no header).
+
+# user 2026-12-24: closed to new entrants. March Machine Learning Mania 2025 holds every women's
+# season (W* tables); they are cut at the competition's season (its own tournament games, the
+# answers, left out) and the Stage 2 sample made from that season's seeds, as the data page says:
+# "predictions for all possible matchups from the current NCAA tournament".
+womens-march-mania-2022:
+  competition: march-machine-learning-mania-2025
+  whole: true
+  season: 2022
+  prefix: W
+  shared: [Cities.csv, Conferences.csv]
+  why: >-
+    Kaggle takes no new entrants, so the download is refused (403); the 2025 competition's
+    women's tables hold the same seasons.
+
+womens-machine-learning-competition-2018:
+  competition: march-machine-learning-mania-2025
+  whole: true
+  season: 2018
+  prefix: W
+  why: >-
+    Kaggle takes no new entrants, so the download is refused (403); the 2025 competition's
+    women's tables hold the same seasons.

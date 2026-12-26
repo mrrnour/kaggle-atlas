@@ -208,6 +208,38 @@ def _import_teams(con: sqlite3.Connection, folder: Path, report: ImportReport) -
     report.row_counts["Teams.csv"] = (INVENTORY["Teams.csv"], report.teams_read)
 
 
+def load_members(con: sqlite3.Connection, folder: Path) -> int:
+    """Each kept team's members, from TeamMemberships.csv and Users.csv, into
+    kaggle_team_member (a load before is replaced); nothing when either file is missing.
+    Returns the rows loaded."""
+    memberships, users = folder / "TeamMemberships.csv", folder / "Users.csv"
+    if not (memberships.exists() and users.exists()):
+        return 0
+    kept = {i for (i,) in con.execute("SELECT id FROM kaggle_team")}
+    team_users: list[tuple[int, int]] = []
+    for r in _rows(memberships):
+        team, user = _int(r.get("TeamId")), _int(r.get("UserId"))
+        if team in kept and user is not None:
+            team_users.append((team, user))  # type: ignore[arg-type]
+    wanted = {u for _, u in team_users}
+    named = {}
+    for r in _rows(users):
+        user = _int(r.get("Id"))
+        if user in wanted and r.get("UserName"):
+            named[user] = (r["UserName"], r.get("DisplayName") or None)
+    con.execute("INSERT OR IGNORE INTO licence (id, name, url) VALUES (?, ?, ?)", LICENCE)
+    for path in (memberships, users):
+        if not con.execute("SELECT 1 FROM source WHERE id = ?",
+                           (f"meta-kaggle:{path.stem}",)).fetchone():  # fmt: skip
+            _add_source(con, path)
+    source = f"meta-kaggle:{memberships.stem}"
+    con.execute("DELETE FROM kaggle_team_member WHERE extracted_by = ?", (EXTRACTED_BY,))
+    rows = {(team, *named[user]) for team, user in team_users if user in named}
+    con.executemany("INSERT OR IGNORE INTO kaggle_team_member VALUES (?, ?, ?, ?, 'imported', ?)",
+                    [(*r, source, EXTRACTED_BY) for r in sorted(rows)])  # fmt: skip
+    return len(rows)
+
+
 def _import_scores(con: sqlite3.Connection, folder: Path, report: ImportReport) -> None:
     """The private and public score of each kept team's leaderboard submissions."""
     path = folder / "Submissions.csv"
@@ -363,6 +395,7 @@ def import_meta_kaggle(con: sqlite3.Connection, folder: Path) -> ImportReport:
             _add_source(con, folder / name)
     import_domains(con, folder)
     _import_teams(con, folder, report)
+    load_members(con, folder)
     report.forum_finds = forum_search.import_finds(con, folder)
     _import_scores(con, folder, report)
     report.boards = load_boards(con, folder)

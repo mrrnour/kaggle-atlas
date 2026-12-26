@@ -678,6 +678,7 @@ tr.comp-detail > td { padding: 0 0 22px; background: transparent; }
 .sy-why b { color: var(--ink); } .sy-need { color: #d0a03a; font-weight: 600; } .sy-need a { color: #d0a03a; }
 .sy-retry { padding: 1px 10px; margin-left: 6px; font-size: 12px; }
 /* user 2026-12-14 ("Add stop button"): Stop has an amber outline, never a red fill; a stopped job is neutral, not a failure */
+.bandtag.nodl { border-color: var(--warn, #e0a040); color: var(--warn, #e0a040); }
 .stop-btn { border: 1px solid var(--warn, #e0a040); background: transparent; color: var(--warn, #e0a040); border-radius: 8px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
 .stop-btn:hover { background: color-mix(in srgb, var(--warn, #e0a040) 14%, transparent); }
 .stop-btn:disabled { opacity: .7; cursor: default; }
@@ -960,6 +961,7 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
 /* user 2026-12-20: the expert's readings of the words, one row each; the picked one filters every tab */
 .ds-readings { display: grid; gap: 6px; margin-top: 8px; } .ds-readings:empty { display: none; }
 /* user 2026-12-21: one status line with moving dots while the LLM reads */
+.ds-demo { display: inline-block; margin-top: 6px; padding: 6px 10px; border: 1px solid var(--primary); border-radius: 6px; background: var(--wash); color: var(--ink); font-size: 13px; } .ds-demo b { color: var(--primary); }
 .ds-wait { color: var(--ink); font-size: 14px; } .ds-wait i { display: inline-block; width: 5px; height: 5px; margin-left: 4px; border-radius: 50%; background: var(--primary-active); animation: ds-dot 1.2s infinite ease-in-out; }
 .ds-wait i:nth-of-type(2) { animation-delay: .2s; } .ds-wait i:nth-of-type(3) { animation-delay: .4s; } .ds-wait .ds-secs { margin-left: 10px; color: var(--muted); }
 @keyframes ds-dot { 0%, 60%, 100% { opacity: .25; transform: none; } 30% { opacity: 1; transform: translateY(-4px); } }
@@ -1873,7 +1875,7 @@ function compClassValues(key, c) {
   if (key === "task") return [taskOf(c)];
   if (key === "time") return (tags.time || []).length ? tags.time : [NOT_TIME_ORDERED];
   if (key === "signal") return c.signal_kind ? [c.signal_kind] : [];
-  if (key === "size") return compVals(c, "size");
+  if (key === "size") return [...compVals(c, "size"), ...(noDownload(c) ? [NO_DOWNLOAD] : [])];
   if (key === "imbalance") return [c.imbalance_class || NOT_IMBALANCED];
   return tags[key] || [];
 }
@@ -3294,8 +3296,22 @@ const bandTag = (b, doubt, bytes) => doubt ? `<span class="bandtag" title="${esc
   : b && BAND[b] ? `<span class="bandtag" title="${esc((bytes ? `${b}: ${BAND[b].range} · ` : "") + BAND[b].tier)}">${esc(b)} · ${esc(bytes ? sizeOf(bytes) : BAND[b].range)}</span>` : "";
 const bandText = (b, doubt, bytes) => doubt ? `size doubtful (${D.cube.doubts[doubt]})` : b && BAND[b] ? `${b} · ${bytes ? sizeOf(bytes) : BAND[b].range}` : "size not known";
 // a competition's data size, its band and exact size: the tag and the plain text
-const compBandTag = c => bandTag(c.size_band, c.size_doubt, c.size_bytes);
-const compBandText = c => bandText(c.size_band, c.size_doubt, c.size_bytes);
+/* user 2026-12-23 ("data no longer on Kaggle: make a tag for it when we can't download the data, and add it to data size"):
+   a competition whose data can't be downloaded, as the app last checked it (data/data_access.json, GET /api/access; ACCESS
+   is filled after the page loads): no longer on Kaggle (its download holds no training table), no data on Kaggle (404), or
+   closed (Kaggle takes no new entrants, so its rules can't be accepted). Its own tag beside the size, and a value of the
+   Data size filter; "accept the rules first" is not one: that is yours to do */
+let ACCESS = {};
+const NO_DOWNLOAD = "Can't download from Kaggle";
+const NO_DOWNLOAD_WHY = {gone: "no longer on Kaggle", missing: "no data on Kaggle", closed: "closed to new entrants"};
+const noDownload = c => NO_DOWNLOAD_WHY[(ACCESS[c.slug] || {}).state] || "";
+// short: the reason only in its title (a narrow table column)
+const noDownloadTag = (c, short) => { const why = noDownload(c);
+  return why ? `<span class="bandtag nodl" title="${esc((ACCESS[c.slug] || {}).message || why)}">can't download${short ? "" : ` · ${esc(why)}`}</span>` : ""; };
+const hasSize = c => !!(c.size_band || c.size_doubt || noDownload(c));
+const compBandTag = c => [bandTag(c.size_band, c.size_doubt, c.size_bytes), noDownloadTag(c)].filter(Boolean).join(" ");
+const compBandText = c => { const why = noDownload(c), size = bandText(c.size_band, c.size_doubt, c.size_bytes);
+  return why ? (c.size_band || c.size_doubt ? `${size} · ` : "") + `can't download (${why})` : size; };
 // the order of a data size: its band's (smallest first), then the exact bytes; no band last
 const bandKey = c => { const i = Object.keys(BAND).indexOf(c.size_band); return i < 0 ? 99e13 : i * 1e13 + (c.size_bytes || 0); };
 const DOUBTFUL = "Size doubtful";
@@ -3506,13 +3522,13 @@ const cubeVal = (r, by) => by === "year" ? (r.year == null ? SPLIT_NONE : String
   : by === "size" ? (r.band ? bandText(r.band) : r.doubtful ? DOUBTFUL : "size not known")
   : (r[by] == null || r[by] === "" || r[by] === SANKEY_NOT_KNOWN ? SPLIT_NONE : r[by]);
 const compVals = (c, by) => by === "domain" ? dmOf(c) : [cubeVal(c.cube || {}, by)];
-const splitGrey = v => v === D.no_domain || v === SPLIT_NONE || v === "size not known" || v === DOUBTFUL;
+const splitGrey = v => v === D.no_domain || v === SPLIT_NONE || v === "size not known" || v === DOUBTFUL || v === NO_DOWNLOAD;
 /* user 2026-12-16 ("sort the Data size options by the size of the data, not alphabetically"): one natural order per
    ordered filter, from the definitions themselves: the size bands smallest first (insights.SIZE_BANDS), the imbalance
    classes (insights.IMBALANCE_CLASSES), the gap bands (studies.GAP_BANDS), the complexity tiers; unknown last. The
    filter boxes, Find tags, the split charts and the tables read it, never the label text. */
 function filterOrder(k) {  // the values in order, or null when the filter has no natural order
-  if (k === "size") return [...D.cube.bands.map(([b]) => bandText(b)), DOUBTFUL, "size not known"];
+  if (k === "size") return [...D.cube.bands.map(([b]) => bandText(b)), DOUBTFUL, "size not known", NO_DOWNLOAD];
   if (k === "imb") return D.imbalance_classes;
   if (k === "gap") return D.gap_bands;
   if (k === "simple") return SIMPLER_ORDER();
@@ -3758,7 +3774,7 @@ const SO_COLUMNS = [
   // ticket 95: right after Rank, sorted by the tier and by the gap, not known last
   ["tier", "Complexity", x => tierKey(tierOf(x.s))], ["gap", "Gap to 1st", x => gapKey(x.s.gap)],
   ["team", "Team", x => x.s.team || ""],
-  ["size", "Data size", x => x.c.size_band || x.c.size_doubt ? compBandText(x.c) : ""],
+  ["size", "Data size", x => hasSize(x.c) ? compBandText(x.c) : ""],
   ["families", "Models", x => modelsOf(x.s)],
   ["ensemble", "Ensemble", x => [...solutionTypes(x.s)].join(", ")],
   ["validation", "Validation", x => validationsOf(x.s).join(", "), "validation"],
@@ -5216,10 +5232,14 @@ function stLlmRow() {
   const opts = opt(["rules", "The rules alone"]) + `<optgroup label="Claude, your API key">${Object.entries(DL.claude).map(([m, l]) =>
     opt(["claude:" + m, `Claude ${l}`])).join("")}</optgroup>` + opt(["ollama", "Ollama on this computer"]);
   const [pin, pout] = DL.prices[p.model || DL.default] || [0, 0];
-  const claude = p.engine !== "claude" ? "" : `<div class="st-row"><label for="st-llm-key">Your Claude API key</label><input type="password" id="st-llm-key"
-    data-st-llm-key autocomplete="off" spellcheck="false" placeholder="sk-ant-…" value="${esc(p.key)}"><span class="hint">Kept in this browser only and sent only to
-    api.anthropic.com, which bills your account ($${pin} / $${pout} per million input / output tokens); the first search of a session says its cost first.
-    A key in a browser can be read by anything that runs in it: use a key you can revoke.</span></div>`;
+  /* user 2026-12-26 ("don't type the API key into the page, point to a file"): the key is read from a file the visitor
+     picks, held in this tab's memory only, never saved, gone when the tab closes */
+  const claude = p.engine !== "claude" ? "" : `<div class="st-row"><label for="st-llm-keyfile">Your Claude API key file</label><input type="file" id="st-llm-keyfile"
+    data-st-llm-keyfile accept=".key,.txt,text/plain"><span class="hint">${DL_FILE.name ? `Key read from <b>${esc(DL_FILE.name)}</b>, for this tab only. ` : "No key file chosen. "}
+    Pick a plain-text file that holds only your key (sk-ant-…). It stays in this tab's memory: never typed, never saved, gone when you close the tab.
+    It is sent only to api.anthropic.com, which bills your account ($${pin} / $${pout} per million input / output tokens); the first search of a
+    session says its cost first. Use a key you can revoke, or <a href="https://github.com/mrrnour/kaggle-atlas" target="_blank" rel="noopener">run the
+    atlas on your computer</a>, where no key goes into a page.</span></div>`;
   const ollama = p.engine !== "ollama" ? "" : `<div class="st-row"><label for="st-llm-url">Ollama's address</label><input id="st-llm-url" data-st-llm-url
     spellcheck="false" value="${esc(p.url)}"></div><div class="st-row"><label for="st-llm-model">Ollama model</label><select id="st-llm-model"
     data-st-llm-model><option value="${esc(p.model)}">${esc(p.model || "looking…")}</option></select><span class="hint" id="st-llm-said">Free, on your
@@ -5275,7 +5295,14 @@ document.getElementById("settings").addEventListener("change", e => {
     dlKeep(engine === "claude" ? {engine, model} : engine === "ollama" ? {engine, model: ""} : {engine});
     settingsDraw();
   }
-  else if (t.matches("[data-st-llm-key]")) settingsDraw(dlKeep({key: t.value.trim()}) ? null : {text: "Not saved: this browser refuses to keep it", bad: true});
+  else if (t.matches("[data-st-llm-keyfile]") && t.files[0]) {
+    const file = t.files[0];
+    file.text().then(text => {
+      const key = (text.trim().split(/\s+/)[0] || "");
+      if (!key.startsWith("sk-ant-")) { settingsDraw({text: `${file.name} holds no Claude key (sk-ant-…)`, bad: true}); return; }
+      Object.assign(DL_FILE, {key, name: file.name}); dlSay(); settingsDraw();
+    });
+  }
   else if (t.matches("[data-st-llm-url]")) { dlKeep({url: t.value.trim() || DL_OLLAMA, model: ""}); settingsDraw(); }
   else if (t.matches("select[data-st-llm-model]")) dlKeep({model: t.value});
 });
@@ -5476,7 +5503,7 @@ function dataCard(c) {
     ["Rows", rows.value ? fmt(rows.value) : "not measured", rows.value ? rows.from : ""],
     ["Features", feats.value ? fmt(feats.value) : "not measured", feats.value ? feats.from : ""],
     ["Data size", c.size_band || c.size_doubt ? compBandTag(c) + (c.size.size_gb && !c.size_bytes ? ` · ${fmt(c.size.size_gb, 2)} GB on disk` : "")
-      : c.size.size_gb ? `${fmt(c.size.size_gb, 2)} GB on disk` : "not known", c.size.size_from || "Meta Kaggle"],
+      : (c.size.size_gb ? `${fmt(c.size.size_gb, 2)} GB on disk` : "not known") + (noDownload(c) ? " " + noDownloadTag(c) : ""), c.size.size_from || "Meta Kaggle"],
     ["Imbalance", esc((f.imbalance || {}).value || "not known"), (f.imbalance || {}).from],
     ...((c.inputs || []).length ? [["Input categories", c.inputs.map(i => `<b>${esc(i.category)}</b>${i.evidence ? ` <span class="hint">${esc(i.evidence)}</span>` : ""}`).join("<br>"), "gold study"]] : []),
     ...(f.id_column && f.id_column.column ? [["Id column", `<code>${esc(f.id_column.column)}</code>`, f.id_column.from]] : []),
@@ -5553,7 +5580,7 @@ function compDetail(c, sols) {
       <div>${c.category ? `<span class="chip">${esc(c.category)}</span>` : ""}${dmOf(c).map(d => `<span class="dom">${esc(d)}</span>`).join(", ")}
       <span class="chip${isPlaceholder(c.task) ? " ph" : ""}" title="task, from ${esc(c.task_from || "")}">${esc(taskOf(c))}</span>
       ${c.year ? `<span class="chip">${esc(c.year)}</span>` : ""}
-      ${c.size_band || c.size_doubt ? `<span class="chip">data size ${compBandTag(c)}</span>` : ""}
+      ${hasSize(c) ? `<span class="chip">data size ${compBandTag(c)}</span>` : ""}
       <span class="chip">metric: ${esc(c.metric)}</span></div>
       <div class="cp-key">${key}${c.domain_from ? ` <span class="hint">· domain from the ${esc(c.domain_from)}</span>` : ""}</div></div>
       <button type="button" class="cp-close" data-close="${esc(c.slug)}" title="close (Esc)">✕ Close</button></div>
@@ -5874,17 +5901,24 @@ const PL_FILTERS = [
 /* user 2026-12-22 ("exclude those that are grey and not able to download data"): each competition's data access as the app
    last checked it (data/data_access.json, GET /api/access); a meta-study adds only downloadable ones (POST /api/study/add
    leaves the others out and says so), and the Data filter shows which is which */
-let ACCESS = {};
 const DATA_LABEL = {ok: "downloadable", downloaded: "downloadable", rules: "accept the rules first",
   closed: "closed on Kaggle (no new entrants)", missing: "no data on Kaggle", gone: "no data on Kaggle"};
 const dataOf = slug => DATA_LABEL[(ACCESS[slug] || {}).state] || "not checked";
 function accessSync(got) {
-  const take = a => { if (!a || typeof a !== "object") return; ACCESS = a; refilter(); Object.keys(VIEW_CACHE).forEach(k => delete VIEW_CACHE[k]); };
+  // user 2026-12-24: a card drawn before the checks came gets its "can't download" tag: the view is drawn again (your place
+  // kept, redraw) when the checks change which competitions carry it
+  const tagged = () => Object.values(D.competitions || {}).filter(c => noDownload(c)).map(c => c.slug).join();
+  const take = a => { if (!a || typeof a !== "object") return; const before = tagged(); ACCESS = a; refilter();
+    Object.keys(VIEW_CACHE).forEach(k => delete VIEW_CACHE[k]);
+    if (tagged() !== before && typeof redraw === "function" && document.querySelector("section.view.on")) redraw(); };
   if (got) return take(got);
   if (typeof APP_URL !== "function") return;  // a part of this script run alone (the tag-class test)
   fetch(APP_URL() + "/api/access").then(r => r.ok ? r.json() : null).then(take).catch(() => {});
 }
-setTimeout(() => accessSync(), 0);  // after the page's script has run (APP_URL comes later in it)
+// after every script of the page has run: APP_URL is in a later one (the study's), so a timeout of 0 ran before it and the
+// checks never came (user 2026-12-23: the Data size's "can't download" tag reads them)
+if (typeof document.readyState === "string" && document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => accessSync());
+else setTimeout(() => accessSync(), 0);
 // ticket 54: your tags and the status tags filter too, marked "mine: …" and "status: …"
 const userTagsOf = id => (USER.tags[id] || []).map(([t, k]) => (k === "status" ? "status: " : "mine: ") + t);
 const tagsOf = x => [...x.s.tags, ...Object.values(x.c.tags).flat(), ...userTagsOf(x.s.id)];
@@ -5943,7 +5977,7 @@ const PL_COLUMNS = [
   ["teams", "Teams", r => r.teams == null ? "" : fmt(r.teams), 1],
   ["year", "Year", r => r.year || "", 1],
   ["solutions", "Solutions", r => fmt(r.solutions), 1],  // the solutions the filters keep (user 2026-12-07: no "x of y")
-  ["band", "Data size", r => r.band === "size doubtful" ? esc(r.band) : r.band ? compBandTag(r.c) : ""],
+  ["band", "Data size", r => [r.band === "size doubtful" ? esc(r.band) : r.band ? bandTag(r.c.size_band, null, r.c.size_bytes) : "", noDownloadTag(r.c, true)].filter(Boolean).join(" ")],
 ];
 const plValue = (r, k) => { const v = r[k];
   if (k === "band") return r.c.size_band ? bandKey(r.c) : null;
@@ -6532,7 +6566,7 @@ function redraw() {
    ("remove your runs"): your runs are no area here; About counts what the atlas adds. ---------- */
 const AD = D.adds || {areas: []};
 // the values that mean "no value" in each Pipelines filter a field links to: the link picks every other value
-const AD_UNKNOWN = () => ({task: [...D.task_placeholders, "not known"], domain: [D.no_domain], size: ["size not known", DOUBTFUL],
+const AD_UNKNOWN = () => ({task: [...D.task_placeholders, "not known"], domain: [D.no_domain], size: ["size not known", DOUBTFUL, NO_DOWNLOAD],
   imb: ["Not marked imbalanced"], validation: ["not reported"], method: ["single model"], fe: [FE_NAME["not stated"]],
   simple: ["not known", SIMPLEST], gap: ["not known"]});
 // a filter's values for a solution; the old Code filter (user 2026-12-17: nested in Provides code) for the counts that name it
@@ -7435,7 +7469,11 @@ function dsShow(got) {  // {model, readings, dropped, competitions, search_error
    browser asks the LLM itself, Claude with the visitor's own API key or the visitor's own Ollama, picked in Settings. The
    prompt, the answer's schema and its check are kaggle_atlas.describe's (D.describe_llm), the same as the app's */
 /* --- the LLM in the browser: start --- */
-const DL = D.describe_llm || null;
+/* user 2026-12-26 ("keep only the rules; make it clear the LLM does not work in the demo"): a visitor would not trust a
+   page they don't know with an API key or their Ollama, so the LLM options work only where this computer serves the
+   page (make page, on 127.0.0.1); the demo on github.io, or the page opened from disk, reads by the rules alone */
+const DL_HERE = typeof location !== "undefined" && /^https?:\/\/(localhost|127\.0\.0\.1)(:|$)/.test(location.origin);
+const DL = (DL_HERE || typeof location === "undefined") && D.describe_llm || null;
 function dlPrompt(text, table) {  // describe.prompt, the same text
   const groups = {};
   table.forEach(t => (groups[t.group] = groups[t.group] || []).push(t.name));
@@ -7461,17 +7499,29 @@ function dlChecked(answer, table, by) {  // describe.checked_readings, the same 
 }
 /* --- the LLM in the browser: end --- */
 const DL_KEY = "insights-llm", DL_CLAUDE = "https://api.anthropic.com/v1", DL_OLLAMA = "http://localhost:11434";
-function dlPick() {  // {engine: rules | claude | ollama, model, key, url}, kept in this browser only
+const DL_FILE = {key: "", name: ""};  // the Claude key from the visitor's file: this tab's memory only
+function dlPick() {  // {engine: rules | claude | ollama, model, key, url}; all but the key kept in this browser
   let p = {};
   try { p = JSON.parse(localStorage.getItem(DL_KEY) || "{}") || {}; } catch (e) { p = {}; }
-  return {engine: ["claude", "ollama"].includes(p.engine) ? p.engine : "rules", model: p.model || "", key: p.key || "", url: p.url || DL_OLLAMA};
+  return {engine: ["claude", "ollama"].includes(p.engine) ? p.engine : "rules", model: p.model || "", key: DL_FILE.key, url: p.url || DL_OLLAMA};
 }
 function dlKeep(change) {
-  try { localStorage.setItem(DL_KEY, JSON.stringify({...dlPick(), ...change})); dlSay(); return true; } catch (e) { return false; }
+  const {key, ...kept} = {...dlPick(), ...change};  // the key is never stored
+  try { localStorage.setItem(DL_KEY, JSON.stringify(kept)); dlSay(); return true; } catch (e) { return false; }
 }
+try {  // a key an older page saved in this browser: removed
+  const old = JSON.parse(localStorage.getItem(DL_KEY) || "{}");
+  if (old && old.key) { delete old.key; localStorage.setItem(DL_KEY, JSON.stringify(old)); }
+} catch (e) { /* nothing kept */ }
 function dlSay() {  // the public page's Describe box: who reads the words after the rules (the local page has its menu)
   const box = document.getElementById("ds-cost"), p = dlPick();
-  if (!box || !DL || STUDY.dsLlm) return;
+  if (!box || STUDY.dsLlm || !D.describe_llm) return;
+  if (!DL) {  // the demo: said plainly where the words are typed
+    box.innerHTML = `<span class="ds-demo"><b>Rules only in this demo.</b> LLM reading (Claude or Ollama) does not work here.
+      To use it, run the page on your computer: clone <a href="https://github.com/mrrnour/kaggle-atlas" target="_blank" rel="noopener">the code</a>,
+      then <code>make setup</code> and <code>make page</code>.</span>`;
+    return;
+  }
   /* user 2026-12-23 ("GitHub first"): the rules are the default, said where the words are typed, with the way to an LLM */
   box.innerHTML = p.engine === "rules" ? `Tags read by rules. An LLM can read your words too: Claude with your key or your Ollama, in Settings;
     easiest with <a href="https://github.com/mrrnour/kaggle-atlas" target="_blank" rel="noopener">the code from GitHub</a> (<code>make page</code>, where Ollama needs no setup).`
@@ -7519,7 +7569,7 @@ const dlAllow = () => dlLocal() ? "" : location.protocol === "file:"
 async function dlRead(text, seq) {
   const p = dlPick(), name = dlName(p), prompt = dlPrompt(text, D.describe || []);
   try {
-    if (p.engine === "claude" && !p.key) { dsLlmSay(`Claude needs your API key: Settings → Describe the problem.${dsBelow()}`); return; }
+    if (p.engine === "claude" && !p.key) { dsLlmSay(`Claude needs your API key file: Settings → Describe the problem.${dsBelow()}`); return; }
     if (p.engine === "ollama" && !p.model) { dsLlmSay(`Pick an Ollama model: Settings → Describe the problem.${dsBelow()}`); return; }
     if (p.engine === "claude" && sessionStorage.getItem("insights-ds-claude") !== "yes") {
       const tokens = await dlCount(p, prompt), [pin, pout] = DL.prices[p.model] || [0, 0];

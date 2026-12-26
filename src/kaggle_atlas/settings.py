@@ -33,6 +33,9 @@ STEPS = [
      "the hardest step: rewrites the code so that it runs (Opus or Fable; not Haiku)"),
     ("compare", "Compare: cuts and categories", "claude:claude-sonnet-5-5",
      "small structured answers"),
+    # ticket 144: when a rule fails (no data, no code link, a run that fails), it searches further
+    ("deep_search", "Deep search: when a rule fails", "claude:claude-sonnet-5-5",
+     "writes search terms and judges what Kaggle and GitHub return"),
 ]  # fmt: skip
 RUN = {  # today's values, so nothing changes until the user changes it
     "sample_rows": 16000, "seed": 42,

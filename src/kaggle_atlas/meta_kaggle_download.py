@@ -18,7 +18,8 @@ from kaggle_atlas.kaggle_api import NoCredentials, auth_header
 API = "https://www.kaggle.com/api/v1"
 DATASET = "kaggle/meta-kaggle"
 FILES = ("Competitions.csv", "Teams.csv", "Submissions.csv", "ForumTopics.csv", "Forums.csv",
-         "ForumMessages.csv", "Tags.csv", "CompetitionTags.csv")  # fmt: skip
+         "ForumMessages.csv", "Tags.csv", "CompetitionTags.csv",
+         "TeamMemberships.csv", "Users.csv")  # fmt: skip  # who was on each team (ticket 144)
 CHUNK = 1 << 20
 
 

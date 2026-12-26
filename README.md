@@ -10,7 +10,11 @@ how their winners solved them.
 
 - **Live demo, no install: <https://mrrnour.github.io/kaggle-atlas/>.** It reads your words into tags by rules.
 - **Full version: clone this repo, then `make setup` and `make page`.** The same page on your computer in seconds,
-  where an LLM can also read your words: Claude with your own API key, or Ollama on your computer with no setup.
+  where an LLM can also read your words: Claude with a key file you pick, or Ollama on your computer with no setup.
+
+> [!IMPORTANT]
+> **The LLM does not work in the live demo: it reads by rules only.** The demo never asks for an API key or your
+> Ollama address. LLM reading works only in the page that `make page` serves on your own computer.
 
 | | |
 |---|---|

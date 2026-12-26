@@ -362,6 +362,17 @@ CREATE TABLE kaggle_team (
 );
 CREATE INDEX kaggle_team_by_rank ON kaggle_team (competition_id, private_rank);
 
+-- Who was on each kept team: Meta Kaggle's TeamMemberships, named from Users (ticket 144)
+CREATE TABLE kaggle_team_member (
+  team_id          INTEGER NOT NULL REFERENCES kaggle_team (id),
+  user_name        TEXT NOT NULL,                   -- Users.UserName
+  display_name     TEXT,                            -- Users.DisplayName
+  source_id        TEXT NOT NULL REFERENCES source (id),
+  confidence       TEXT NOT NULL CHECK (confidence IN ('gold', 'imported', 'inferred')),
+  extracted_by     TEXT NOT NULL,
+  PRIMARY KEY (team_id, user_name)
+);
+
 -- Entity resolution: a solution of ours and the official team it is.
 CREATE TABLE solution_team (
   solution_id    TEXT NOT NULL REFERENCES solution (id),

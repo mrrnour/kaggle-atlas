@@ -61,8 +61,10 @@ def load_rules(path: Path = RULES) -> dict[str, TechniqueRule]:
 # the sample submission's file: sample_submission.csv, or an old competition's own name
 # (UniMelb 2011: unimelb_example.csv; Criteo and Higgs Boson 2014: random_submission.csv;
 # others: *_benchmark.csv, submission_format.csv)
+# user 2026-12-24: Give Me Some Credit's sampleEntry.csv, Predict Who Is More Influential's
+# sample_predictions.csv
 SAMPLE = re.compile(r"sample.*sub|random_?sub|(?:^|[_-])(?:example|benchmark)(?:[_-]|$)"
-                    r"|submission_format", re.I)
+                    r"|submission_format|sample_?entry|sample_?predictions?", re.I)
 
 
 @dataclass(frozen=True)

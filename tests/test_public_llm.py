@@ -13,6 +13,7 @@ import pytest
 
 from kaggle_atlas import describe, insights, settings
 
+LOCAL = "http://127.0.0.1:8765/"  # make page's address (kaggle_atlas.local_page)
 TABLE = [{"group": g, "name": n} for g, n in (
     ("task", "binary classification"), ("task", "regression"), ("domain", "finance"),
     ("imbalance", "imbalanced"), ("metric", "AUC"), ("ml_algorithm", "gradient boosting"),
@@ -128,6 +129,8 @@ def test_the_public_page_asks_the_visitor_s_llm_and_applies_its_reading(public_p
         url = route.request.url
         if url.startswith(("https://api.anthropic.com/", "http://localhost:11434/")):
             llm(route)
+        elif url.startswith(LOCAL):  # the page as make page serves it
+            route.fulfill(path=page_file.parent / url[len(LOCAL):].split("#")[0].split("?")[0])
         elif url.startswith("http"):
             elsewhere.append(url)
             route.abort()
@@ -140,9 +143,21 @@ def test_the_public_page_asks_the_visitor_s_llm_and_applies_its_reading(public_p
         page.route("**/*", route_all)
         dialogs: list[str] = []
         page.on("dialog", lambda d: (dialogs.append(d.message), d.accept()))
-        page.goto(page_file.resolve().as_uri() + "#overview")
-        page.evaluate("p => localStorage.setItem('insights-llm', JSON.stringify(p))", pick)
+        page.goto(LOCAL + page_file.name + "#overview")
+        stored = {k: v for k, v in pick.items() if k != "key"}
+        if "key" in pick:  # a key saved by an older page: dropped, never sent
+            stored["key"] = "sk-ant-old"
+        page.evaluate("p => localStorage.setItem('insights-llm', JSON.stringify(p))", stored)
         page.reload()
+        if "key" in pick:  # user 2026-12-26: the key comes from a file the visitor picks
+            page.click("#gear")
+            page.set_input_files("#st-llm-keyfile", files=[{
+                "name": "claude.key", "mimeType": "text/plain",
+                "buffer": (pick["key"] + "\n").encode()}])
+            page.wait_for_function("document.querySelector('#settings').textContent"
+                                   ".includes('claude.key')")
+            kept = page.evaluate("() => localStorage.getItem('insights-llm')")
+            page.keyboard.press("Escape")
         page.fill("#ds-text", "predict which bank customers will churn")
         page.click("#ds-go")
         page.wait_for_selector(".ds-readings .dread", timeout=15000)
@@ -158,6 +173,7 @@ def test_the_public_page_asks_the_visitor_s_llm_and_applies_its_reading(public_p
     if pick["engine"] == "claude":
         assert [s["url"].rsplit("/", 1)[-1] for s in sent] == ["count_tokens", "messages"]
         assert asked["headers"]["x-api-key"] == "sk-ant-test"
+        assert "sk-ant" not in kept  # neither the old key nor the file's is stored
         assert asked["headers"]["anthropic-dangerous-direct-browser-access"] == "true"
         assert asked["body"]["model"] == "claude-sonnet-5-5"
         assert asked["body"]["output_config"]["format"]["schema"] == describe.SCHEMA
@@ -167,6 +183,45 @@ def test_the_public_page_asks_the_visitor_s_llm_and_applies_its_reading(public_p
         body = asked["body"]
         assert body["format"] == describe.SCHEMA and body["think"] is False  # qwen3: no thinking
         assert body["options"]["num_ctx"] == describe.OLLAMA_CTX and body["stream"] is False
+
+
+def test_the_demo_reads_by_rules_alone_and_says_the_llm_does_not_work_there(public_page) -> None:
+    """User 2026-12-26 ("keep only the rules; make it clear the LLM does not work in the demo"):
+    a visitor would not trust a page they don't know with an API key or their Ollama. Off this
+    computer (the demo on github.io; here the page opened from disk) the page asks no LLM, shows
+    no LLM in Settings, and says so where the words are typed; make page keeps the LLM options."""
+    from playwright.sync_api import sync_playwright
+
+    page_file, _, _ = public_page
+    asked: list[str] = []
+
+    def route_all(route) -> None:
+        if route.request.url.startswith("http"):
+            asked.append(route.request.url)
+            route.abort()
+        else:
+            route.continue_()
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.route("**/*", route_all)
+        page.goto(page_file.resolve().as_uri() + "#overview")
+        page.evaluate("localStorage.setItem('insights-llm', JSON.stringify("
+                      "{engine: 'ollama', model: 'qwen3:8b'}))")  # picked on make page
+        page.reload()
+        page.fill("#ds-text", "predict which bank customers will churn; tabular, scored by AUC")
+        page.click("#ds-go")
+        page.wait_for_selector("#ds-cost .ds-demo")
+        note = page.inner_text("#ds-cost")
+        page.click("#gear")
+        settings = page.inner_text("#settings")
+        browser.close()
+
+    assert not asked  # no LLM, no other site
+    assert note.startswith("Rules only in this demo.")
+    assert "LLM reading (Claude or Ollama) does not work here" in note and "make page" in note
+    assert "Describe the problem" not in settings and "API key" not in settings
 
 
 def test_the_star_link_keeps_its_address_after_the_page_routes(public_page) -> None:

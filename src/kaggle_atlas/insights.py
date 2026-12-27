@@ -700,7 +700,11 @@ class _PairScore:
         drawn = [n for n, _ in most[:PAIR_DRAWN]]
         # the band groups the rows, so Neural networks sit together, not scattered by count
         order = sorted(drawn, key=lambda n: (self.group_of(level, n), -names[n][0]))
-        sets = sorted(self.sets[level].items(), key=lambda kv: (-kv[1][0], kv[0]))[:PAIR_SETS]
+        # a stack under PAIR_MIN is noise, so it is counted and named, not drawn as a bar
+        # whose rate the reader cannot use (user 2026-12-26: most columns read "n<20")
+        ordered = sorted(self.sets[level].items(), key=lambda kv: (-kv[1][0], kv[0]))
+        sets = [kv for kv in ordered if kv[1][0] >= PAIR_MIN][:PAIR_SETS]
+        thin = [kv for kv in ordered if kv[1][0] < PAIR_MIN]
         ranked = self.ranked[level]
         return {
             "names": order,
@@ -712,6 +716,8 @@ class _PairScore:
             # [the names joined by " + ", solutions, placed]: the whole stack, most run first
             "sets": [[s, n, hit] for s, (n, hit) in sets],
             "sets_drawn": sum(n for _, (n, _) in sets),
+            # the stacks too thin to draw, so the view can say what it left out
+            "sets_thin": [len(thin), sum(n for _, (n, _) in thin)],
             # [how many names at once, solutions, placed]
             "sizes": [[k, n, hit] for k, (n, hit) in sorted(self.sizes[level].items())],
             "ranked": ranked,

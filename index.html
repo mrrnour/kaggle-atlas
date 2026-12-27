@@ -1380,14 +1380,7 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
   <!-- user 2026-12-19 ("add a Year tab for Ensembles and ML algorithms; you can remove the Over time tab"): each by-year
        card sits after the chart it extends; the ways-of-combining help shows once, under Ways of combining predictions -->
     <div class="grid2">
-    <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
-      <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
-      <div class="chart mid" id="ch-combos"></div></div>
-    <div class="card"><h3>Which algorithms are combined with which</h3>
-      <div class="hint">Solutions that combine both, among the 12 algorithms combined most. Ensemble method:
-        <button type="button" data-pm="all" class="on">all</button><button type="button" data-pm="stacking">stacking</button><button type="button" data-pm="averaging">averaging</button><button type="button" data-pm="bagging">bagging</button></div>
-      <div class="chart mid" id="ch-pairs"></div></div>
-  </div>
+          </div>
   <!-- user 2026-12-26 ("show which with which", "interaction more than 3", "add these three types chart"):
        the same combining, read by where the solution placed. Three views: the pair matrix with its
        top-10 rate, the Sankey of those pairs, and the exact stacks a pair view cannot show (a stack
@@ -1402,6 +1395,13 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <div class="pl-legend" id="pl-legend2"></div>
     <p class="pl-star" id="pl-star"></p>
     <details><summary class="hint">The numbers</summary><div id="pl-table" style="overflow-x:auto"></div></details></div>
+  <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
+      <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
+      <div class="chart mid" id="ch-combos"></div></div>
+  <div class="card"><h3>Which algorithms are combined with which</h3>
+      <div class="hint">Solutions that combine both, among the 12 algorithms combined most. Ensemble method:
+        <button type="button" data-pm="all" class="on">all</button><button type="button" data-pm="stacking">stacking</button><button type="button" data-pm="averaging">averaging</button><button type="button" data-pm="bagging">bagging</button></div>
+      <div class="chart mid" id="ch-pairs"></div></div>
   <div class="card"><h3>Ensembles by year</h3>
     <div class="hint" id="en-years-lead"></div>
     <div class="chart" id="ch-en-years"></div>
@@ -4661,8 +4661,10 @@ function plDraw() {
      only say how the solutions fall along it (user 2026-12-26). */
   const ends = [(base - PL_SPAN).toFixed(0), (base + PL_SPAN).toFixed(0)];
   const legend = `<b>Colour — share of those solutions in the top ${P.top}:</b>` +
+    // the baseline is read as a competition score unless the legend says what it is
+    // (user 2026-12-26: "baseline means? 1st solution score?")
     `<span class="pl-key">${ends[0]}% or worse <i class="pl-ramp"></i> ${ends[1]}% or better,` +
-    ` grey at the ${base}% baseline</span>` +
+    ` grey at the ${base}% baseline — the share of all ${fmt(lv.ranked)} solutions here that placed</span>` +
     `<span class="pl-key"><i class="pl-sw lo2"></i>under ${b[3]}%${of(tally[4])}</span>` +
     `<span class="pl-key"><i class="pl-sw lo1"></i>${b[3]}–${b[2]}%${of(tally[3])}</span>` +
     `<span class="pl-key"><i class="pl-sw mid"></i>${b[2]}–${b[1]}%${of(tally[2])}</span>` +

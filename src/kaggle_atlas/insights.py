@@ -628,7 +628,7 @@ class _PairScore:
     The share is of the solutions the atlas holds, which lean towards winners, so the page
     reads it against the same share over every ranked solution, never as a chance of winning."""
 
-    LEVELS = ("ml", "variant")
+    LEVELS = ("family", "ml", "variant")
 
     def __init__(self) -> None:
         def cells() -> Any:
@@ -646,6 +646,9 @@ class _PairScore:
         dropping it would leave only boosting and the deep nets, as if nothing else were run.
         """
         models = solution.get("models") or ()
+        if level == "family":
+            return sorted({normalize.family_of(m["family"]) or m["family"]
+                           for m in models if m.get("family")})
         if level == "variant":
             def finest(model: Json) -> tuple[str, ...]:
                 named = tuple(model["algorithms"] or ())
@@ -682,6 +685,8 @@ class _PairScore:
 
     def group_of(self, level: str, name: str) -> str:
         """The band a name sits in: an ML algorithm's model family, a variant's ML algorithm."""
+        if level == "family":
+            return name  # the top of the hierarchy bands into itself
         if level == "variant":
             # a name that is itself an ML algorithm bands into itself
             return normalize.ml_model_of(name) or (name if normalize.family_of(name) else NOT_NAMED)

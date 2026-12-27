@@ -405,6 +405,7 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
 #pl-fig .pl-ink.lo2 { fill: var(--s8); stroke: var(--s8); }
 #pl-fig .pl-ink.thin { fill: var(--muted); stroke: var(--muted); stroke-dasharray: 3 2; }
 #pl-fig .pl-base { stroke: var(--muted); stroke-dasharray: 4 3; opacity: .7; }
+.pl-base { color: var(--muted); opacity: .8; }
 .pl-star { font-size: 13px; color: var(--body); background: var(--surface); border-left: 3px solid var(--q450);
   padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0 0; line-height: 1.55; }
 #ab-about .ab-pairfig { margin: 18px 0 4px; max-width: 760px; }
@@ -2223,13 +2224,20 @@ function pageEnsembles(comps) {
 /* What the solutions of this view combined, counted by where each placed (user 2026-12-26).
    Built here, not taken from the build, so it follows the filters like every other chart; the
    build's own copy (D.ensembles.all.placed) carries only the settings the two share. */
-const PL_DIMS = [["ml", "ML algorithm"], ["variant", "variant (XGBoost, LightGBM…)"],
+/* The three levels of the catalog's own hierarchy, top down, then the two ensemble dimensions.
+   The family level is the only one where the families are equally deep: at the ML algorithm level
+   Neural networks fan out into 13 names and Tree ensembles into 6, so a neural pair's count is
+   split many ways while gradient boosting keeps all of its (user 2026-12-26: "it is not a fair
+   comparison... compare level by level, without losing information"). */
+const PL_DIMS = [["family", "model family"], ["ml", "ML algorithm"], ["variant", "variant (XGBoost, LightGBM…)"],
   ["kind", "way of combining"], ["beyond", "beyond averaging"]];
 /* What one solution shows at each dimension, as the names to count. A way of combining and a
    way beyond averaging are read from the solution's own parts and checked steps, so the four
    dimensions answer the same question of different things: what was used together, and how
    often that placed. */
 function plNames(s, level) {
+  if (level === "family") return [...new Set((s.models || []).map(m => familyOfMl(m.family) || m.family)
+    .filter(Boolean))].sort(byText);
   /* user 2026-12-26 ("in the Sankey I can see k-NN to gradient boosting, but at the variant level,
      where is k-NN?"): most ML algorithms have no named variant at all - k-nearest neighbours, a
      multilayer perceptron, a linear model, a random forest. Dropping them would leave the variant
@@ -2245,6 +2253,7 @@ function plNames(s, level) {
   return [...new Set((s.models || []).map(m => m.family).filter(Boolean))].sort(byText);
 }
 function plBandOf(level, n) {
+  if (level === "family") return n;  // the top of the hierarchy bands into itself
   if (level === "variant") return mlOfImpl(n) || (familyOfMl(n) ? n : "not named");
   if (level === "ml") return familyOfMl(n) || "not named";
   if (level === "kind") return D.ensembles.all.kind_type[n] || "averaging";
@@ -4397,7 +4406,8 @@ function plMatrix(P, lv) {
   let g = "", runs = [];
   names.forEach((n, i) => { const b = lv.group_of[n];
     if (runs.length && runs[runs.length - 1].b === b) runs[runs.length - 1].to = i; else runs.push({b, from: i, to: i}); });
-  runs.forEach(r => {  // the band once over its run of columns, and once beside its run of rows
+  // at the top level the band is the name itself, so a rail would only repeat the axis
+  runs.forEach(r => PL_LV === "family" ? null : (() => {  // the band once over its run of columns, and once beside its run of rows
     const x0 = L + r.from * S, x1 = L + Math.min(r.to + 1, cols.length) * S;
     // a band of one or two columns has no room for its name: cut it to its own rail, or drop it,
     // so the names never run into each other (user 2026-12-26)
@@ -4410,7 +4420,7 @@ function plMatrix(P, lv) {
       g += `<line class="pl-rail" x1="14" y1="${y0 + 2}" x2="14" y2="${y1 - 2}"/>` +
            (Math.floor((y1 - y0) / 7.2) >= 6
              ? `<text class="pl-band" x="8" y="${(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 8 ${(y0 + y1) / 2})">${esc(short(r.b, Math.floor((y1 - y0) / 7.2)))}</text>` : "");
-  });
+  })());
   cols.forEach((n, j) => { const x = L + j * S + S / 2;
     g += `<text class="pl-axis" x="${x}" y="${T - 10}" text-anchor="start" transform="rotate(-45 ${x} ${T - 10})">${esc(short(n, 22))}</text>`; });
   rows.forEach((a, i) => { const y = T + i * S;
@@ -4504,15 +4514,33 @@ function plDraw() {
   plDims(P);
   const lv = P.levels[PL_LV], base = lv.baseline;
   const b = [base + 8, base + 3, base - 3, base - 8].map(v => v.toFixed(0));
+  /* Every band carries what it is a share of (user 2026-12-26: "a percentage without the base
+     number is useless"): a colour that covers four pairs and one that covers thirteen read the
+     same until the legend says so. The tally counts what this view draws - the sets in the whole-
+     stack view, the pairs in the other two. */
+  const drawn = PL_VW === "sets" ? lv.sets.map(x => [x[1], x[2]]) : Object.values(lv.pairs).map(x => [x[2], x[3]]);
+  const tally = [0, 0, 0, 0, 0].map(() => [0, 0]), thin = [0, 0];
+  drawn.forEach(([n, hit]) => {
+    if (n < P.min) { thin[0] += 1; thin[1] += n; return; }
+    const r = 100 * hit / n, i = r >= base + 8 ? 0 : r >= base + 3 ? 1 : r >= base - 3 ? 2 : r >= base - 8 ? 3 : 4;
+    tally[i][0] += 1; tally[i][1] += n;
+  });
+  const unit = PL_VW === "sets" ? "stack" : "pair";
+  const of = ([cells, n]) => cells
+    ? ` <span class="pl-base">${fmt(cells)} ${unit}${cells === 1 ? "" : "s"}, ${fmt(n)} solutions</span>` : ` <span class="pl-base">none</span>`;
   const legend = `<b>Colour — share of those solutions in the top ${P.top}:</b>` +
-    `<span class="pl-key"><i class="pl-sw hi2"></i>${b[0]}% or more</span><span class="pl-key"><i class="pl-sw hi1"></i>${b[1]}–${b[0]}%</span>` +
-    `<span class="pl-key"><i class="pl-sw mid"></i>${b[2]}–${b[1]}% (around the ${base}% baseline)</span>` +
-    `<span class="pl-key"><i class="pl-sw lo1"></i>${b[3]}–${b[2]}%</span><span class="pl-key"><i class="pl-sw lo2"></i>under ${b[3]}%</span>` +
-    (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out</span>`
-      : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown</span>`);
+    `<span class="pl-key"><i class="pl-sw hi2"></i>${b[0]}% or more${of(tally[0])}</span>` +
+    `<span class="pl-key"><i class="pl-sw hi1"></i>${b[1]}–${b[0]}%${of(tally[1])}</span>` +
+    `<span class="pl-key"><i class="pl-sw mid"></i>${b[2]}–${b[1]}%, around the ${base}% baseline${of(tally[2])}</span>` +
+    `<span class="pl-key"><i class="pl-sw lo1"></i>${b[3]}–${b[2]}%${of(tally[3])}</span>` +
+    `<span class="pl-key"><i class="pl-sw lo2"></i>under ${b[3]}%${of(tally[4])}</span>` +
+    (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out${of(thin[0] ? thin : [0, 0])}</span>`
+      : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown${of(thin)}</span>`);
   for (const id of ["pl-legend", "pl-legend2"]) document.getElementById(id).innerHTML = legend;
   document.querySelectorAll("[data-pl-top]").forEach(x => { x.textContent = P.top; });
-  const what = {ml: "ML algorithms, banded by model family",
+  const what = {family: "model families, the top of the hierarchy and the one level where every "
+      + "family is a single name rather than a handful",
+    ml: "ML algorithms, banded by model family",
     variant: "variants actually run, banded by the ML algorithm they are; an ML algorithm with no "
       + "named variant, such as k-nearest neighbours or a multilayer perceptron, stands for itself",
     kind: "ways of combining predictions, banded by ensemble type",

@@ -176,6 +176,14 @@ def model_shape(family: str | None) -> str:
     return {BOOSTING_FAMILY: "boosting", BAGGING_FAMILY: "bagging"}.get(family or "", "model")
 
 
+def _rank_number(rank: object) -> object:
+    """A rank the page can compare. The gold study's table stores it as text ("2"), the other
+    layers as a number, and the percentile rule tests for a number, so a text rank was silently
+    dropped. Anything that is not a plain whole number is passed through untouched."""
+    text = str(rank).strip()
+    return int(text) if text.isdigit() else rank
+
+
 def _sources(text: str | None) -> list[str]:
     return re.findall(r"https?://[^\s;,)\]]+", text or "")
 
@@ -1836,7 +1844,10 @@ def gather(con: sqlite3.Connection, kaggle_solutions: Path | None = None,
             mine = steps.get(sid, [])
             models = _models(mine)
             sols.append({
-                "id": sid, "rank": rank, "team": team, "fidelity": fidelity,
+                # the gold study stores its rank as text, so the page's percentile rule, which
+                # tests for a number, dropped all 106 of them - the most carefully read solutions
+                # in the atlas, 85 of them inside the top 1% (user 2026-12-27)
+                "id": sid, "rank": _rank_number(rank), "team": team, "fidelity": fidelity,
                 "sources": _sources(sources), "score": score, "validation": validation,
                 "ensemble": ensemble, "imbalance": imbalance, "post_processing": post,
                 "production": production, "steps": mine,

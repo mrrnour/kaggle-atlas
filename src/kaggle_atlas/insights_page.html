@@ -417,6 +417,11 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
 #pl-fig .pl-ink.thin { fill: var(--muted); stroke: var(--muted); stroke-dasharray: 3 2; }
 #pl-fig .pl-base { stroke: var(--muted); stroke-dasharray: 4 3; opacity: .7; }
 .pl-base { color: var(--muted); opacity: .8; }
+#pl-how-body { font-size: 13px; color: var(--body); line-height: 1.55; max-width: 760px; }
+#pl-how-body p { margin: 8px 0; }
+/* the two divisions are the point of the block, so they stand away from the prose */
+#pl-how-body .pl-eq { font-family: var(--mono, ui-monospace, monospace); font-size: 13px;
+  color: var(--ink); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
 .pl-star { font-size: 13px; color: var(--body); background: var(--surface); border-left: 3px solid var(--q450);
   padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0 0; line-height: 1.55; }
 #ab-about .ab-pairfig { margin: 18px 0 4px; max-width: 760px; }
@@ -1397,6 +1402,7 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <div id="pl-fig"></div>
     <div class="pl-legend" id="pl-legend2"></div>
     <p class="pl-star" id="pl-star"></p>
+    <details id="pl-how"><summary class="hint">How the baseline is worked out</summary><div id="pl-how-body"></div></details>
     <details><summary class="hint">The numbers</summary><div id="pl-table" style="overflow-x:auto"></div></details></div>
   <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
       <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
@@ -2304,9 +2310,26 @@ function plWeighted(byComp) {
   const rates = Object.values(byComp).map(c => c[1] / c[0]);
   return rates.length ? 100 * rates.reduce((a, b) => a + b, 0) / rates.length : 0;
 }
+/* The baseline is a mean of rates, not a rate, so it cannot be checked by dividing two numbers on
+   screen. This carries the three competitions that contribute most, the rate-points the rest add
+   and the totals, so the arithmetic can be followed line by line (user 2026-12-27: "the baseline
+   is 93.3%, explain the formula here clearly and show an example of the calculation"). */
+function plBaseEg(perComp, title) {
+  const all = Object.entries(perComp).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]));
+  if (!all.length) return null;
+  const pts = c => 100 * c[1] / c[0], r1 = x => Math.round(10 * x) / 10;
+  const show = all.slice(0, 3), rest = all.slice(3);
+  return {rows: show.map(([slug, c]) => [title[slug] || slug, c[0], c[1], r1(pts(c))]),
+    rest: rest.length, rest_sum: r1(rest.reduce((t, [, c]) => t + pts(c), 0)),
+    comps: all.length, sum: r1(all.reduce((t, [, c]) => t + pts(c), 0)),
+    solutions: all.reduce((t, [, c]) => t + c[0], 0),
+    placed: all.reduce((t, [, c]) => t + c[1], 0)};
+}
 function placedBy(comps) {
   const P = D.ensembles.all.placed;
   if (!P) return null;
+  const compTitle = {};
+  for (const comp of comps) compTitle[comp.slug] = comp.title || comp.slug;
   const levels = {};
   for (const [level] of PL_DIMS) {
     const names = {}, pairs = {}, sets = {}, sizes = {}, alone = {}, grid = {};
@@ -2347,17 +2370,26 @@ function placedBy(comps) {
       .slice(0, 12).map(([n]) => n);
     const bandOf = n => plBandOf(level, n);
     const inSet = new Set(drawn);
+    // a stack under P.min is noise: counted and named under the chart, not drawn as a bar
+    // whose rate the reader cannot use (user 2026-12-26: most columns read "n<20")
+    const setList = Object.entries(sets).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
+      .filter(([, c]) => c[0] >= P.min).slice(0, 25);
+    /* The whole-stack view labels every column it draws, so its rows are the names those stacks
+       are made of, not the 12 the pair matrix can fit. At variant level six stacks were built
+       from names outside the 12 - ViT reading 100%, RoBERTa + XLM reading 99% - and each drew a
+       bar and a rate with not one dot beside it (user 2026-12-27: "in the whole-stack plot, what
+       are the 100% and 99% without any point?"). */
+    const setNames = [...new Set(setList.flatMap(([s]) => s.split(" + ")))];
+    const freq = n => (names[n] || [0])[0];
     levels[level] = {
       names: [...drawn].sort((a, b) => byText(bandOf(a), bandOf(b)) || names[b][0] - names[a][0]),
-      group_of: Object.fromEntries(drawn.map(n => [n, bandOf(n)])),
+      set_names: [...setNames].sort((a, b) => byText(bandOf(a), bandOf(b)) || freq(b) - freq(a)),
+      group_of: Object.fromEntries([...new Set([...drawn, ...setNames])].map(n => [n, bandOf(n)])),
       // [a, b, solutions, placed, weighted rate]
       pairs: Object.entries(pairs).map(([k, c]) => [...k.split("\u0000"), c[0], c[1], plWeighted(c[2])])
         .filter(([a, b]) => inSet.has(a) && inSet.has(b)),
       each: Object.fromEntries(drawn.map(n => [n, names[n]])),
-      // a stack under P.min is noise: counted and named under the chart, not drawn as a bar
-      // (user 2026-12-26: most columns of the whole-stack view read "n<20")
-      sets: Object.entries(sets).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
-        .filter(([, c]) => c[0] >= P.min).slice(0, 25).map(([s, c]) => [s, c[0], c[1], plWeighted(c[2])]),
+      sets: setList.map(([s, c]) => [s, c[0], c[1], plWeighted(c[2])]),
       sets_thin: Object.values(sets).filter(c => c[0] < P.min)
         .reduce((t, c) => [t[0] + 1, t[1] + c[0]], [0, 0]),
       sizes: Object.entries(sizes).map(([k, c]) => [+k, c[0], c[1], plWeighted(c[2])]).sort((a, b) => a[0] - b[0]),
@@ -2366,6 +2398,7 @@ function placedBy(comps) {
       ranked, placed,
       // the baseline gives each competition one vote too, so a cell is read against a like figure
       baseline: Math.round(10 * plWeighted(perComp)) / 10,
+      base_eg: plBaseEg(perComp, compTitle),
       pooled: ranked ? Math.round(1000 * placed / ranked) / 10 : 0,
       competitions: Object.keys(perComp).length,
     };
@@ -4644,7 +4677,8 @@ function plGrid(P, lv) {
 
 function plSets(P, lv) {
   // every column is one exact stack: the whole set a solution ran, nothing else
-  const sets = lv.sets, names = lv.names, base = lv.baseline;
+  // the rows are what the drawn stacks are made of, so no column stands without a dot
+  const sets = lv.sets, names = lv.set_names || lv.names, base = lv.baseline;
   const CW = 40, L = 215, TOP = 96, RH = 25, GAP = 26;
   const big = Math.max(1, ...sets.map(s => s[1]));
   const dotsY = TOP + GAP, rateY = dotsY + names.length * RH + 20, RB = 54;
@@ -4680,7 +4714,42 @@ function plSets(P, lv) {
   });
   const bY = rateY + (base / 100) * RB;
   g += `<line class="pl-base" x1="${L - 4}" y1="${bY}" x2="${L + sets.length * CW + 4}" y2="${bY}"/>`;
-  return `<svg viewBox="0 0 ${L + sets.length * CW + 30} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each finishes within the top ${plTolText(PL_TOL)} of its field">${g}</svg>`;
+  /* The rate label is the longest text on the figure and it hangs to the left of the row names,
+     so the box starts left of zero rather than cutting it off (user 2026-12-27). */
+  const X0 = -140;
+  return `<svg viewBox="${X0} 0 ${L - X0 + sets.length * CW + 30} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each finishes within the top ${plTolText(PL_TOL)} of its field">${g}</svg>`;
+}
+/* The baseline worked line by line. An average of rates cannot be checked by dividing the two
+   totals on screen, which is what a reader tries first, so the division is written out with real
+   competitions from the filter on screen (user 2026-12-27). */
+function plHow(lv) {
+  const box = document.getElementById("pl-how-body");
+  const eg = lv.base_eg;
+  if (!box) return;
+  if (!eg) { box.innerHTML = `<p class="hint">No ranked solution in this filter.</p>`; return; }
+  const tol = plTolText(PL_TOL);
+  const rows = eg.rows.map(r => [esc(r[0]), fmt(r[1]), fmt(r[2]), r[3].toFixed(1) + "%"]);
+  if (eg.rest) rows.push([`<i>the other ${fmt(eg.rest)} competitions</i>`,
+    fmt(eg.solutions - eg.rows.reduce((t, r) => t + r[1], 0)),
+    fmt(eg.placed - eg.rows.reduce((t, r) => t + r[2], 0)),
+    `<i>${fmt(eg.rest_sum, 1)} added together</i>`]);
+  rows.push([`<b>${fmt(eg.comps)} competitions</b>`, `<b>${fmt(eg.solutions)}</b>`,
+    `<b>${fmt(eg.placed)}</b>`, `<b>${fmt(eg.sum, 1)} in total</b>`]);
+  box.innerHTML =
+    `<p>The baseline is an <b>average of rates</b>, not a rate. Each competition is worked out on
+      its own, then the competitions are averaged, so the busiest competition here, with
+      ${fmt(eg.rows[0][1])} studied solutions, counts the same as one with a single solution.</p>` +
+    `<p class="pl-eq"><b>baseline = ( sum over the competitions of placed ÷ n ) ÷ C</b></p>` +
+    `<p class="hint">In one competition: <b>n</b> is its studied solutions that name something at
+      this level and carry a rank, and <b>placed</b> is how many of those finished within the top
+      ${tol} of that competition's own field — rank ÷ teams ≤ ${tol}. <b>C</b> is how many such
+      competitions the filter holds.</p>` +
+    table(rows, ["Competition", "Studied solutions (n)", `Within top ${tol} (placed)`,
+      "Rate = placed ÷ n"], [1, 2, 3]) +
+    `<p class="pl-eq"><b>${fmt(eg.sum, 1)} ÷ ${fmt(eg.comps)} = ${lv.baseline}%</b></p>` +
+    `<p class="hint">Pooled instead — one vote per solution, every competition weighted by how many
+      of its solutions the atlas holds — it would be ${fmt(eg.placed)} ÷ ${fmt(eg.solutions)} =
+      ${lv.pooled}%. The charts draw the averaged figure; the hover carries both.</p>`;
 }
 function plDraw() {
   const P = plPlaced();
@@ -4723,6 +4792,7 @@ function plDraw() {
     (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out${of(thin[0] ? thin : [0, 0])}</span>`
       : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown${of(thin)}</span>`);
   for (const id of ["pl-legend", "pl-legend2"]) document.getElementById(id).innerHTML = legend;
+  plHow(lv);
   document.querySelectorAll("[data-pl-top]").forEach(x => { x.textContent = plTolText(PL_TOL); });
   const what = {family: "model families, the top of the hierarchy and the one level where every "
       + "family is a single name rather than a handful",

@@ -50,6 +50,31 @@ make test             # the tests, on made-up fixtures
 
 Open `build/insights.public.html` in a browser: it is one file and needs no server.
 
+## Contribution
+
+Fixes and better rules are welcome.
+
+1. Fork the repo and make a branch.
+2. Run `make setup`, then make your change.
+3. Check it with `make test` and `make lint`.
+4. Open a pull request that says what changed and why. Name the competition when the change is about one.
+
+**What to contribute:**
+
+- **Rules that are missing or wrong**, in `catalog/tags.yml`: the one file behind both the tags and the steps
+  read out of a write-up. Tags come from Meta Kaggle only, so a rule may not invent one.
+- **Terms mapped to the wrong word** in the vocabulary, in `catalog/normalize.yml`.
+- **Feature families and ensemble kinds**, in `catalog/feature_families.yml` and `catalog/ensembles.yml`.
+- **A write-up read wrong**: the competition, the link, the step, and what the step should say instead.
+- **Bugs in the page**: what you clicked and what you saw.
+
+Write a test for each change. The tests run on made-up fixtures, so they need no download. Never commit
+`data/`, `build/` or your Kaggle token.
+
+Questions: open an issue on GitHub.
+
+Thanks to Kaggle for Meta Kaggle, and to every competitor who wrote up how they won.
+
 ## Licence and credit
 
 The code is under the MIT licence ([LICENSE](LICENSE)). The data comes from

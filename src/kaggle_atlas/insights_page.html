@@ -376,6 +376,37 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
 #ab-about .ab-pl .hd { font: 600 11.5px var(--sans); fill: var(--ink); }
 #ab-about .ab-pl .lb { font: 10.5px var(--sans); fill: var(--body); } #ab-about .ab-pl .lb.mu { fill: var(--muted); font-style: italic; }
 #ab-about .ab-pl .fl { fill: none; stroke: var(--primary); stroke-width: 1.5; } #ab-about .ab-pl .ah { fill: var(--primary); }
+/* what winners combine, by where it placed: the colour code reads the same above and below the
+   figure, so it travels with the chart when the page is scrolled */
+.pl-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+.pl-legend .pl-key { display: flex; gap: 6px; align-items: center; }
+.pl-legend b { color: var(--ink); font-weight: 600; }
+.pl-sw { width: 14px; height: 13px; border-radius: 3px; display: inline-block; }
+.pl-sw.hi2 { background: var(--q650); } .pl-sw.hi1 { background: var(--q450); } .pl-sw.mid { background: var(--neutral); }
+.pl-sw.lo1 { background: var(--s4); } .pl-sw.lo2 { background: var(--s8); }
+.pl-sw.thin { background: none; border: 1.5px dashed var(--muted); }
+#pl-fig svg { width: 100%; display: block; margin: 4px 0; }
+#pl-fig .pl-axis { fill: var(--ink); font-size: 12px; }
+#pl-fig .pl-band { fill: var(--muted); font-size: 11px; }
+#pl-fig .pl-rail { stroke: var(--muted); stroke-width: 1; opacity: .5; }
+#pl-fig .pl-empty { fill: var(--surface); opacity: .5; }
+#pl-fig .pl-c.hi2 { fill: var(--q650); } #pl-fig .pl-c.hi1 { fill: var(--q450); } #pl-fig .pl-c.mid { fill: var(--neutral); }
+#pl-fig .pl-c.lo1 { fill: var(--s4); } #pl-fig .pl-c.lo2 { fill: var(--s8); }
+#pl-fig .pl-c.thin { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
+#pl-fig .pl-n { fill: var(--on-series); font-size: 12px; font-weight: 600; }
+#pl-fig .pl-r { fill: var(--on-series); font-size: 10.5px; }
+#pl-fig .pl-n.dim, #pl-fig .pl-r.dim { fill: var(--muted); font-weight: 500; }
+#pl-fig .pl-cell:hover .pl-c { stroke: var(--ink); stroke-width: 2; }
+#pl-fig .pl-flow { fill-opacity: .45; } #pl-fig .pl-fl:hover .pl-flow { fill-opacity: .85; }
+#pl-fig .pl-node { fill: var(--neutral); }
+#pl-fig .pl-dot { fill: var(--muted); opacity: .3; } #pl-fig .pl-dot.on { opacity: 1; }
+#pl-fig .pl-ink.hi2 { fill: var(--q650); stroke: var(--q650); } #pl-fig .pl-ink.hi1 { fill: var(--q450); stroke: var(--q450); }
+#pl-fig .pl-ink.mid { fill: var(--neutral); stroke: var(--neutral); } #pl-fig .pl-ink.lo1 { fill: var(--s4); stroke: var(--s4); }
+#pl-fig .pl-ink.lo2 { fill: var(--s8); stroke: var(--s8); }
+#pl-fig .pl-ink.thin { fill: var(--muted); stroke: var(--muted); stroke-dasharray: 3 2; }
+#pl-fig .pl-base { stroke: var(--muted); stroke-dasharray: 4 3; opacity: .7; }
+.pl-star { font-size: 13px; color: var(--body); background: var(--surface); border-left: 3px solid var(--q450);
+  padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0 0; line-height: 1.55; }
 #ab-about .ab-pairfig { margin: 18px 0 4px; max-width: 760px; }
 #ab-about .ab-pairs-h { font: 400 17px/1.3 var(--serif); color: var(--ink); margin: 16px 0 2px; } #ab-about .ab-prose p#ab-pairs-lead { font-size: 13px; color: var(--muted); margin: 0 0 4px; } #ab-about .ab-pairs { width: 100%; height: 400px; }
 @media (max-width: 640px) { #ab-about .ab-pairs { height: 360px; } }
@@ -1334,33 +1365,10 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
   <div class="tiles" id="en-tiles"></div>
   <!-- user 2026-12-19 ("Split by works only for specific charts, so bring those charts up, first, to see the effect
        instantly"): the switch, then every chart it drives, before the charts it leaves alone -->
-  <div class="card"><div class="hint" id="en-split"></div><div class="hint" id="en-split-note"></div></div>
-  <div class="grid2">
-    <div class="card" id="en-domain-card"><h3 id="en-kinds-title">Ways of combining per domain</h3>
-      <div class="hint">Share of each group's solutions that combine models each way; a solution can use several ways.</div>
-      <div class="chart" id="ch-endomain"></div>
-      <details><summary class="hint">The numbers</summary><div id="en-kinds-table" style="overflow-x:auto"></div></details></div>
-    <div class="card"><h3 id="en-meta-title">Second-level models of stacks, by domain</h3>
-      <div class="hint" id="en-meta-lead"></div>
-      <div class="chart" id="ch-meta"></div></div>
-  </div>
-  <div class="card"><h3 id="by-area-title">Beyond averaging per domain</h3>
-    <div class="hint">Share of each group's solutions that use each way (quote-checked or named).</div>
-    <div class="chart" id="ch-beyond-area"></div>
-    <details><summary class="hint">The numbers</summary><div id="by-area-table" style="overflow-x:auto"></div></details></div>
-  <div class="grid2">
-    <div class="card"><h3>Solutions per ensemble type</h3>
-      <div class="chart small" id="ch-types"></div></div>
-    <div class="card"><h3>Ways of combining predictions</h3>
-      <div class="chart small" id="ch-kinds"></div><div class="en-ways-help"></div></div>
-  </div>
+  <div class="en-ways-help"></div>
   <!-- user 2026-12-19 ("add a Year tab for Ensembles and ML algorithms; you can remove the Over time tab"): each by-year
        card sits after the chart it extends; the ways-of-combining help shows once, under Ways of combining predictions -->
-  <div class="card"><h3>Ensembles by year</h3>
-    <div class="hint" id="en-years-lead"></div>
-    <div class="chart" id="ch-en-years"></div>
-    <details><summary class="hint">The numbers</summary><div id="en-years-table" style="overflow-x:auto"></div></details></div>
-  <div class="grid2">
+    <div class="grid2">
     <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
       <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
       <div class="chart mid" id="ch-combos"></div></div>
@@ -1369,6 +1377,24 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
         <button type="button" data-pm="all" class="on">all</button><button type="button" data-pm="stacking">stacking</button><button type="button" data-pm="averaging">averaging</button><button type="button" data-pm="bagging">bagging</button></div>
       <div class="chart mid" id="ch-pairs"></div></div>
   </div>
+  <!-- user 2026-12-26 ("show which with which", "interaction more than 3", "add these three types chart"):
+       the same combining, read by where the solution placed. Three views: the pair matrix with its
+       top-10 rate, the Sankey of those pairs, and the exact stacks a pair view cannot show (a stack
+       of three is three pairs there). Two levels: the ML algorithm, or the variant actually run. -->
+  <div class="card" id="pl-card"><h3>What winners combine, and how often it places in the top <span data-pl-top></span></h3>
+    <div class="hint" id="pl-lead"></div>
+    <div class="hint"><b>What:</b> <span id="pl-dims"></span>
+      &nbsp;<b>View:</b>
+      <button type="button" data-pl-vw="matrix" class="on">pairs</button><button type="button" data-pl-vw="sankey">flows</button><button type="button" data-pl-vw="sets">whole stack</button></div>
+    <div class="pl-legend" id="pl-legend"></div>
+    <div id="pl-fig"></div>
+    <div class="pl-legend" id="pl-legend2"></div>
+    <p class="pl-star" id="pl-star"></p>
+    <details><summary class="hint">The numbers</summary><div id="pl-table" style="overflow-x:auto"></div></details></div>
+  <div class="card"><h3>Ensembles by year</h3>
+    <div class="hint" id="en-years-lead"></div>
+    <div class="chart" id="ch-en-years"></div>
+    <details><summary class="hint">The numbers</summary><div id="en-years-table" style="overflow-x:auto"></div></details></div>
   <div class="card" id="fy-card"><h3>ML algorithms by year</h3>
     <div class="hint">Level: <button type="button" data-fy="family" class="on">model family</button><button type="button" data-fy="ml">ML algorithm</button><button type="button" data-fy="algorithm">variant</button></div>
     <div class="hint" id="fy-lead"></div>
@@ -2191,7 +2217,75 @@ function pageEnsembles(comps) {
     pairs: Object.entries(pairs).map(([k, m]) => [...k.split("\u0000"), total(m), m]).filter(([a, b]) => topSet.has(a) && topSet.has(b)),
     meta_learners: common(meta, 10),
     domains: Object.fromEntries(Object.keys(domains).sort(byText).map(d => [d, domains[d]])),
+    placed: placedBy(sols),
   }};
+}
+/* What the solutions of this view combined, counted by where each placed (user 2026-12-26).
+   Built here, not taken from the build, so it follows the filters like every other chart; the
+   build's own copy (D.ensembles.all.placed) carries only the settings the two share. */
+const PL_DIMS = [["ml", "ML algorithm"], ["variant", "variant (XGBoost, LightGBM…)"],
+  ["kind", "way of combining"], ["beyond", "beyond averaging"]];
+/* What one solution shows at each dimension, as the names to count. A way of combining and a
+   way beyond averaging are read from the solution's own parts and checked steps, so the four
+   dimensions answer the same question of different things: what was used together, and how
+   often that placed. */
+function plNames(s, level) {
+  /* user 2026-12-26 ("in the Sankey I can see k-NN to gradient boosting, but at the variant level,
+     where is k-NN?"): most ML algorithms have no named variant at all - k-nearest neighbours, a
+     multilayer perceptron, a linear model, a random forest. Dropping them would leave the variant
+     level showing only boosting and the deep nets, as if nothing else were run, so a model that
+     names no variant keeps its ML algorithm as its finest name. */
+  if (level === "variant") return [...new Set((s.models || []).flatMap(m =>
+    (m.algorithms || []).length ? m.algorithms : (m.family ? [m.family] : [])))].sort(byText);
+  if (level === "kind") return [...new Set((s.parts || []).map(p => p.kind).filter(Boolean))].sort(byText);
+  if (level === "beyond") {
+    const label = k => (D.beyond_averaging.find(w => w[0] === k) || [k, k])[1];
+    return [...new Set((s.beyond || []).map(b => label(b.key)))].sort(byText);
+  }
+  return [...new Set((s.models || []).map(m => m.family).filter(Boolean))].sort(byText);
+}
+function plBandOf(level, n) {
+  if (level === "variant") return mlOfImpl(n) || (familyOfMl(n) ? n : "not named");
+  if (level === "ml") return familyOfMl(n) || "not named";
+  if (level === "kind") return D.ensembles.all.kind_type[n] || "averaging";
+  return "beyond averaging";
+}
+function placedBy(sols) {
+  const P = D.ensembles.all.placed;
+  if (!P) return null;
+  const levels = {};
+  for (const [level] of PL_DIMS) {
+    const names = {}, pairs = {}, sets = {}, sizes = {};
+    let ranked = 0, placed = 0;
+    const bump = (o, k, hit) => { const c = o[k] = o[k] || [0, 0]; c[0]++; c[1] += hit ? 1 : 0; };
+    for (const s of sols) {
+      if (typeof s.rank !== "number") continue;
+      const got = plNames(s, level);
+      if (!got.length) continue;
+      const hit = s.rank <= P.top;
+      ranked++; placed += hit ? 1 : 0;
+      got.forEach(n => bump(names, n, hit));
+      got.forEach((a, i) => got.slice(i + 1).forEach(b => bump(pairs, a + "\u0000" + b, hit)));
+      bump(sets, got.join(" + "), hit);
+      bump(sizes, got.length, hit);
+    }
+    const drawn = Object.entries(names).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
+      .slice(0, 12).map(([n]) => n);
+    const bandOf = n => plBandOf(level, n);
+    const inSet = new Set(drawn);
+    levels[level] = {
+      names: [...drawn].sort((a, b) => byText(bandOf(a), bandOf(b)) || names[b][0] - names[a][0]),
+      group_of: Object.fromEntries(drawn.map(n => [n, bandOf(n)])),
+      pairs: Object.entries(pairs).map(([k, c]) => [...k.split("\u0000"), c[0], c[1]])
+        .filter(([a, b]) => inSet.has(a) && inSet.has(b)),
+      each: Object.fromEntries(drawn.map(n => [n, names[n]])),
+      sets: Object.entries(sets).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
+        .slice(0, 25).map(([s, c]) => [s, c[0], c[1]]),
+      sizes: Object.entries(sizes).map(([k, c]) => [+k, c[0], c[1]]).sort((a, b) => a[0] - b[0]),
+      ranked, placed, baseline: ranked ? Math.round(1000 * placed / ranked) / 10 : 0,
+    };
+  }
+  return {top: P.top, min: P.min, levels};
 }
 function clientView(comps) {
   const studied = comps.filter(c => c.solutions.length);
@@ -4131,24 +4225,6 @@ function enGroups(list = ALL_SOLUTIONS, split = EN_BY) {
   [...by.keys()].filter(grey).forEach(g => out.push([g, by.get(g)]));
   return out;
 }
-function enSplitBar() {
-  const box = document.getElementById("en-split");
-  box.innerHTML = splitButtons("en", EN_BY, EN_SPLITS, ["year"]);  // user 2026-12-07: no year insights in Models and ensembles
-  box.querySelectorAll("[data-en]").forEach(b => b.onclick = () => {
-    EN_BY = b.dataset.en;
-    const hash = location.hash.replace(/&enby=[^&]*/, "") + (EN_BY === "domain" ? "" : "&enby=" + EN_BY);
-    history.replaceState(null, "", hash || "#overview/models");
-    ensembles(); ensembleBreakdowns(); beyondAveraging();
-  });
-  const n = ALL_SOLUTIONS.length, counted = ALL_SOLUTIONS.reduce((t, x) => t + new Set(enGroupsOf(x)).size, 0);
-  document.getElementById("en-split-note").textContent = `Drives the three charts "per ${enLabel().toLowerCase()}" right below; the charts after them do not change with it:
-    ${fmt(n)} solutions${CAT ? ` (${CAT})` : ""}${PERIOD() ? ", " + periodLabel() : ""}.` + (enMulti() ? ` A solution counts in each of its
-    ${EN_BY === "domain" ? "competition's domain tags" : "model families"}, so the groups hold ${fmt(counted)} counts for ${fmt(n)} solutions.` : "") +
-    (EN_BY === "domain" || EN_BY === "task" || EN_BY === "family" ? ` The ${EN_TOP} largest are drawn, the rest pooled in "all others".` : "");
-  [["en-kinds-title", "Ways of combining per "], ["en-meta-title", "Second-level models of stacks, by "],
-    ["by-area-title", "Beyond averaging per "]].forEach(([id, t]) => {
-    document.getElementById(id).textContent = t + enLabel().toLowerCase(); });
-}
 const enAxis = groups => groups.map(([g, xs]) => `${short(g, 30)} (n=${fmt(xs.length)})`);
 // a category axis of group names that wraps a long name inside the grid's left margin instead of cutting it off
 const groupAxis = (data, width = 185) => axisStyle({type: "category", inverse: true, data,
@@ -4160,23 +4236,6 @@ function ensembles() {
     `<div class="tile"><b>${fmt(E.solutions)}</b><span>solutions</span></div>
      <div class="tile"><b>${fmt(E.with_ensemble)}</b><span>combine predictions (${pct(E.with_ensemble)})</span></div>` +
     TYPES.map(t => `<div class="tile"><b>${shapeIcon(t, 18)} ${fmt(E.types[t])}</b><span>${t} (${pct(E.types[t])})</span></div>`).join("");
-  chart("ch-types", {
-    grid: {left: 100, right: 60, top: 10, bottom: 30},
-    tooltip: {trigger: "item", formatter: p => `<b>${esc(p.name)}</b><br>${fmt(p.value)} of ${fmt(E.solutions)} solutions (${pct(p.value)})`},
-    xAxis: axisStyle({type: "value"}),
-    yAxis: axisStyle({type: "category", inverse: true, data: TYPES}),
-    series: [{type: "bar", barMaxWidth: 20, data: TYPES.map(t => ({value: E.types[t], itemStyle: {color: typeColor(t), borderRadius: [0, 4, 4, 0]}})),
-      label: {show: true, position: "right", color: css("--muted"), formatter: p => pct(p.value)}}],
-  });
-  const kinds = Object.keys(E.kinds).sort((a, b) => E.kinds[b] - E.kinds[a]);
-  chart("ch-kinds", {
-    grid: {left: 120, right: 60, top: 10, bottom: 30},
-    tooltip: {trigger: "item", formatter: p => `<b>${esc(p.name)}</b> (${esc(E.kind_type[p.name])})<br>${fmt(p.value)} solutions (${pct(p.value)})`},
-    xAxis: axisStyle({type: "value"}),
-    yAxis: axisStyle({type: "category", inverse: true, data: kinds}),
-    series: [{type: "bar", barMaxWidth: 16, data: kinds.map(k => ({value: E.kinds[k], itemStyle: {color: typeColor(E.kind_type[k]), borderRadius: [0, 4, 4, 0]}})),
-      label: {show: true, position: "right", color: css("--muted"), formatter: p => pct(p.value)}}],
-  });
   const combos = E.combinations;
   const byMethod = (by, n) => E.methods.filter(k => by[k]).map(k => `${shapeIcon(k, 11)} ${k}: ${fmt(by[k])}`).join("<br>") || `${fmt(n)} solutions`;
   chart("ch-combos", {
@@ -4191,57 +4250,8 @@ function ensembles() {
       label: i === E.methods.length - 1 ? {show: true, position: "right", color: css("--muted"), formatter: p => fmt(combos[p.dataIndex][1])} : {show: false}})),
   });
   pairMap(E);
-  enSplitBar();
-  const groups = enGroups(), ways = Object.keys(E.kind_type).filter(k => E.kinds[k])
-    .sort((a, b) => E.kinds[b] - E.kinds[a]);
-  const kc = groups.map(([, xs]) => ensembleCounts(xs.map(x => x.s)));
-  const tall = (id, px) => { document.getElementById(id).style.height = px + "px"; };
-  tall("ch-endomain", Math.max(260, 60 + groups.length * Math.max(24, ways.length * 7)));
-  const kp = (r, k) => r.n ? Math.round(1000 * (r.kinds[k] || 0) / r.n) / 10 : 0;
-  chart("ch-endomain", {
-    grid: {left: 200, right: 20, top: 50, bottom: 30},
-    legend: {top: 0, textStyle: {color: css("--muted")}},
-    tooltip: {trigger: "axis", axisPointer: {type: "shadow"}, formatter: ps => { const r = kc[ps[0].dataIndex];
-      return `<b>${esc(groups[ps[0].dataIndex][0])}</b> (${fmt(r.n)} solutions)<br>` +
-        ps.map(p => `${p.marker}${esc(p.seriesName)}: ${fmt(p.value, 1)}% (${fmt(r.kinds[p.seriesName] || 0)})`).join("<br>"); }},
-    xAxis: axisStyle({type: "value", axisLabel: {color: css("--muted"), formatter: v => v + "%"}}),
-    yAxis: groupAxis(enAxis(groups)),
-    series: ways.map((k, i) => ({type: "bar", name: k, barMaxWidth: 6, itemStyle: {color: css("--s" + (i % 8 + 1))},
-      data: kc.map(r => kp(r, k))})),
-  });
-  document.getElementById("en-kinds-table").innerHTML = table(groups.map(([g], i) =>
-    [esc(g), fmt(kc[i].n), ...ways.map(k => `${fmt(kc[i].kinds[k] || 0)} (${fmt(kp(kc[i], k), 1)}%)`)]),
-    [enLabel(), "Solutions", ...ways], ways.map((_, i) => i + 1).concat(ways.length + 1));
-  // second-level models, stacked by group: a stack in k groups counts 1/k in each, so a bar adds up to its stacks
-  const metaOf = s => [...new Set((s.parts || []).filter(p => p.kind === "stacking").flatMap(p => p.meta || []))];
-  const learners = E.meta_learners.map(x => x[0]), share = {};
-  ALL_SOLUTIONS.forEach(x => { const ms = metaOf(x.s).filter(m => learners.includes(m)); if (!ms.length) return;
-    const gs = enGroups([x]).map(([g]) => g);
-    ms.forEach(m => gs.forEach(g => { share[g] = share[g] || {}; share[g][m] = (share[g][m] || 0) + 1 / gs.length; })); });
-  const mg = groups.map(([g]) => g).filter(g => share[g]);
-  // a group enGroups pools is drawn in "all others": fold its share there
-  const drawn = new Set(groups.map(([g]) => g)), other = [...drawn].find(g => g.startsWith("all others"));
-  Object.keys(share).filter(g => !drawn.has(g)).forEach(g => {
-    if (!other) return; share[other] = share[other] || {};
-    Object.entries(share[g]).forEach(([m, v]) => { share[other][m] = (share[other][m] || 0) + v; });
-    if (!mg.includes(other)) mg.push(other); });
-  document.getElementById("en-meta-lead").textContent = `Stacks that name their second-level model, coloured by
-    ${enLabel().toLowerCase()}.` + (enMulti() ? " A stack in several groups counts in equal parts in each, so each bar adds up to its stacks." : "");
-  tall("ch-meta", Math.max(260, 60 + 22 * Math.ceil(mg.length / 4) + learners.length * 24));
-  chart("ch-meta", {
-    grid: {left: 140, right: 40, top: 10 + 22 * Math.ceil(mg.length / 4), bottom: 30},
-    legend: {top: 0, textStyle: {color: css("--muted")}, formatter: n => short(n, 26)},
-    tooltip: {trigger: "axis", axisPointer: {type: "shadow"}, formatter: ps => `<b>${esc(ps[0].name)}</b>: second level of
-      ${fmt(E.meta_learners[ps[0].dataIndex][1])} stacks<br>` + ps.filter(p => p.value).map(p => `${p.marker}${esc(p.seriesName)}: ${fmt(p.value, 1)}`).join("<br>")},
-    xAxis: axisStyle({type: "value", minInterval: 1}),
-    yAxis: axisStyle({type: "category", inverse: true, data: learners}),
-    series: mg.map((g, i) => ({type: "bar", name: g, stack: "g", barMaxWidth: 14,
-      itemStyle: {color: g.startsWith("all others") || g === D.no_domain || g === EN_NONE ? css("--neutral") : TM_COLOURS[i % TM_COLOURS.length]},
-      data: learners.map(m => Math.round(10 * ((share[g] || {})[m] || 0)) / 10),
-      label: i === mg.length - 1 ? {show: true, position: "right", color: css("--muted"),
-        formatter: p => fmt(E.meta_learners[p.dataIndex][1])} : {show: false}})),
-  });
   ensembleTables(E);
+  plDraw();  // what winners combine, by where the solution placed
 }
 /* Ensembles broken down like the rest: per main kind of data and per year, for the category and period */
 function solutionTypes(s) {  // the ensemble types of one solution, by the rules of pageEnsembles
@@ -4330,23 +4340,6 @@ function beyondAveraging() {
   });
   document.getElementById("by-defs").innerHTML = ways.map(([k, l, d]) =>
     `<div><b>${esc(l)}</b> (${fmt(all[k].checked)} checked, ${fmt(all[k].named)} named): ${esc(d)}</div>`).join("");
-  const pct = (r, k) => r.n ? Math.round(1000 * (r[k].checked + r[k].named) / r.n) / 10 : 0;
-  const areas = enGroups().map(([g, xs]) => [g, count(xs.map(x => x.s))]);
-  document.getElementById("ch-beyond-area").style.height = Math.max(300, 70 + areas.length * 44) + "px";
-  chart("ch-beyond-area", {
-    grid: {left: 200, right: 40, top: 56, bottom: 30},
-    legend: {top: 0, type: "scroll", textStyle: {color: css("--muted")}},  // one line: it never runs into the first bar
-    tooltip: {trigger: "axis", axisPointer: {type: "shadow"}, formatter: ps => { const r = areas[ps[0].dataIndex][1];
-      return `<b>${esc(ps[0].name)}</b><br>` + ps.map((p, i) => { const k = order[i];
-        return `${p.marker}${esc(p.seriesName)}: ${fmt(p.value, 1)}% (${fmt(r[k].checked + r[k].named)})`; }).join("<br>"); }},
-    xAxis: axisStyle({type: "value", axisLabel: {color: css("--muted"), formatter: v => v + "%"}}),
-    yAxis: groupAxis(areas.map(([a, r]) => `${short(a, 30)} (n=${fmt(r.n)})`)),
-    series: order.map((k, i) => ({type: "bar", name: label(k), barMaxWidth: 6, itemStyle: {color: css("--s" + (i % 8 + 1))},
-      data: areas.map(([, r]) => pct(r, k))})),
-  });
-  document.getElementById("by-area-table").innerHTML = table(areas.map(([a, r]) =>
-    [esc(a), fmt(r.n), ...order.map(k => `${fmt(r[k].checked + r[k].named)} (${fmt(pct(r, k), 1)}%)`)]),
-    [enLabel(), "Solutions", ...order.map(label)], order.map((_, i) => i + 1).concat(order.length + 1));
 }
 let pairMethod = "all";
 // up to four whole-count ranges from 1 to the largest pair, for the heatmap's legend (1-27, 28-54, ...)
@@ -4385,6 +4378,191 @@ document.querySelectorAll(PM_BUTTONS).forEach(b => b.addEventListener("click", (
   pairMethod = b.dataset.pm;
   document.querySelectorAll(PM_BUTTONS).forEach(x => x.classList.toggle("on", x === b));
   pairMap(V().ensembles.all);
+}));
+/* ---------- what winners combine, by where the solution placed (user 2026-12-26) ----------
+   One figure, three views over the same counts: the pair matrix, the flows between those pairs,
+   and the exact stacks. The stack view exists because a pair view cannot show one: a solution
+   running three algorithms appears there as three separate pairs, never as the three together.
+   Rates are shares of the solutions the atlas holds, which lean towards winners, so every view
+   reads them against the same share over all ranked solutions, never as a chance of winning. */
+let PL_LV = "ml", PL_VW = "matrix";
+const plBand = (rate, base) => { const d = rate - base;
+  return d >= 8 ? "hi2" : d >= 3 ? "hi1" : d <= -8 ? "lo2" : d <= -3 ? "lo1" : "mid"; };
+const plRate = p => 100 * p[1] / p[0];
+const plPair = (lv, a, b) => lv.pairs.find(p => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a));
+function plMatrix(P, lv) {
+  const names = lv.names, S = 46, L = 170, T = 150, base = lv.baseline;
+  const big = Math.max(1, ...lv.pairs.map(p => p[2]));
+  const rows = names.slice(1), cols = names.slice(0, -1);
+  let g = "", runs = [];
+  names.forEach((n, i) => { const b = lv.group_of[n];
+    if (runs.length && runs[runs.length - 1].b === b) runs[runs.length - 1].to = i; else runs.push({b, from: i, to: i}); });
+  runs.forEach(r => {  // the band once over its run of columns, and once beside its run of rows
+    const x0 = L + r.from * S, x1 = L + Math.min(r.to + 1, cols.length) * S;
+    // a band of one or two columns has no room for its name: cut it to its own rail, or drop it,
+    // so the names never run into each other (user 2026-12-26)
+    const across = Math.floor((x1 - x0) / 7.2);
+    if (r.from < cols.length && x1 > x0)
+      g += `<line class="pl-rail" x1="${x0 + 2}" y1="26" x2="${x1 - 2}" y2="26"/>` +
+           (across >= 6 ? `<text class="pl-band" x="${(x0 + x1) / 2}" y="18" text-anchor="middle">${esc(short(r.b, across))}</text>` : "");
+    const y0 = T + (Math.max(r.from, 1) - 1) * S, y1 = T + r.to * S;
+    if (r.to >= 1 && y1 > y0)
+      g += `<line class="pl-rail" x1="14" y1="${y0 + 2}" x2="14" y2="${y1 - 2}"/>` +
+           (Math.floor((y1 - y0) / 7.2) >= 6
+             ? `<text class="pl-band" x="8" y="${(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 8 ${(y0 + y1) / 2})">${esc(short(r.b, Math.floor((y1 - y0) / 7.2)))}</text>` : "");
+  });
+  cols.forEach((n, j) => { const x = L + j * S + S / 2;
+    g += `<text class="pl-axis" x="${x}" y="${T - 10}" text-anchor="start" transform="rotate(-45 ${x} ${T - 10})">${esc(short(n, 22))}</text>`; });
+  rows.forEach((a, i) => { const y = T + i * S;
+    g += `<text class="pl-axis" x="${L - 10}" y="${y + S / 2 + 4}" text-anchor="end">${esc(short(a, 24))}</text>`;
+    cols.forEach((b, j) => {
+      if (j > i) return;
+      const p = plPair(lv, a, b), x = L + j * S;
+      if (!p) { g += `<rect class="pl-empty" x="${x + 3}" y="${y + 3}" width="${S - 6}" height="${S - 6}" rx="4"/>`; return; }
+      const rate = plRate([p[2], p[3]]), thin = p[2] < P.min;
+      const side = (S - 8) * (0.42 + 0.58 * Math.sqrt(p[2] / big)), off = (S - side) / 2;
+      const tip = `${a} + ${b}\n${fmt(p[2])} solutions\ntop ${P.top}: ${fmt(p[3])} of ${fmt(p[2])} = ${rate.toFixed(0)}%` +
+        `\nbaseline ${base}%` + (thin ? `\nunder ${P.min} solutions: the rate is noise` : "");
+      g += `<g class="pl-cell"><title>${esc(tip)}</title>` +
+        `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}" x="${x + off}" y="${y + off}" width="${side}" height="${side}" rx="4"/>` +
+        `<text class="pl-n${thin ? " dim" : ""}" x="${x + S / 2}" y="${y + S / 2 - 1}" text-anchor="middle">${p[2]}</text>` +
+        `<text class="pl-r${thin ? " dim" : ""}" x="${x + S / 2}" y="${y + S / 2 + 11}" text-anchor="middle">${thin ? "" : rate.toFixed(0) + "%"}</text></g>`;
+    });
+  });
+  return `<svg viewBox="0 0 ${L + cols.length * S + 90} ${T + rows.length * S + 24}" role="img" aria-label="Pairs of algorithms, by how often combined and how often in the top ${P.top}">${g}</svg>`;
+}
+function plSankey(P, lv) {
+  const base = lv.baseline, drawn = lv.pairs.filter(p => p[2] >= P.min).sort((a, b) => b[2] - a[2]);
+  if (!drawn.length) return `<p class="hint">No pair reaches ${P.min} solutions at this level.</p>`;
+  const cnt = n => (lv.each[n] || [0])[0];
+  const flows = drawn.map(p => cnt(p[0]) >= cnt(p[1]) ? {from: p[0], to: p[1], n: p[2], hit: p[3]} : {from: p[1], to: p[0], n: p[2], hit: p[3]});
+  const total = flows.reduce((t, f) => t + f.n, 0), GAP = 9;
+  const left = [...new Set(flows.map(f => f.from))], right = [...new Set(flows.map(f => f.to))];
+  const H = Math.max(380, total / 8), W = 940, X0 = 215, X1 = W - 215;
+  const sum = (k, v) => flows.filter(f => f[k] === v).reduce((t, f) => t + f.n, 0);
+  const place = (ns, k) => { let y = 10, at = {};
+    ns.forEach(n => { const h = Math.max(6, (sum(k, n) / total) * (H - GAP * ns.length)); at[n] = {y, h, used: 0}; y += h + GAP; }); return at; };
+  const A = place(left, "from"), B = place(right, "to");
+  let g = "";
+  for (const [at, x, anchor, dx] of [[A, X0, "end", -8], [B, X1, "start", 8]])
+    for (const n in at)
+      g += `<rect class="pl-node" x="${x - (anchor === "end" ? 10 : 0)}" y="${at[n].y}" width="10" height="${at[n].h}" rx="2"/>` +
+        `<text class="pl-axis" x="${x + dx}" y="${at[n].y + at[n].h / 2 + 4}" text-anchor="${anchor}">${esc(short(n, 24))}</text>`;
+  flows.forEach(f => {
+    const a = A[f.from], b = B[f.to], mx = (X0 + X1) / 2;
+    const ha = Math.max(2, a.h * f.n / sum("from", f.from)), hb = Math.max(2, b.h * f.n / sum("to", f.to));
+    const y0 = a.y + a.used, y1 = b.y + b.used; a.used += ha; b.used += hb;
+    const rate = plRate([f.n, f.hit]);
+    const d = `M${X0} ${y0} C${mx} ${y0} ${mx} ${y1} ${X1} ${y1} L${X1} ${y1 + hb} C${mx} ${y1 + hb} ${mx} ${y0 + ha} ${X0} ${y0 + ha} Z`;
+    g += `<g class="pl-fl"><title>${esc(`${f.from} + ${f.to}\n${fmt(f.n)} solutions\ntop ${P.top}: ${fmt(f.hit)} of ${fmt(f.n)} = ${rate.toFixed(0)}%\nbaseline ${base}%`)}</title>` +
+      `<path class="pl-flow pl-c ${plBand(rate, base)}" d="${d}"/></g>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Flows between the algorithms most combined">${g}</svg>`;
+}
+function plSets(P, lv) {
+  // every column is one exact stack: the whole set a solution ran, nothing else
+  const sets = lv.sets, names = lv.names, base = lv.baseline;
+  const CW = 40, L = 215, TOP = 96, RH = 25, GAP = 26;
+  const big = Math.max(1, ...sets.map(s => s[1]));
+  const dotsY = TOP + GAP, rateY = dotsY + names.length * RH + 20, RB = 54;
+  let g = "", runs = [];
+  names.forEach((n, i) => { const b = lv.group_of[n];
+    if (runs.length && runs[runs.length - 1].b === b) runs[runs.length - 1].to = i; else runs.push({b, from: i, to: i}); });
+  runs.forEach(r => { const y0 = dotsY + r.from * RH - 9, y1 = dotsY + r.to * RH + 9;
+    g += `<line class="pl-rail" x1="14" y1="${y0}" x2="14" y2="${y1}"/>`;
+    const room = Math.floor((y1 - y0) / 7.2);  // the run's own height, in characters
+    if (room >= 6)  // too short for a name: the rows speak for it
+      g += `<text class="pl-band" x="8" y="${(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 8 ${(y0 + y1) / 2})">${esc(short(r.b, room))}</text>`; });
+  names.forEach((n, i) => { const y = dotsY + i * RH;
+    g += `<text class="pl-axis" x="${L - 12}" y="${y + 4}" text-anchor="end">${esc(short(n, 26))}</text>`; });
+  g += `<text class="pl-band" x="${L - 12}" y="${TOP - 4}" text-anchor="end">solutions running exactly this</text>` +
+    `<text class="pl-band" x="${L - 12}" y="${rateY + 14}" text-anchor="end">share of them in the top ${P.top}</text>`;
+  sets.forEach((s, j) => {
+    const members = s[0].split(" + "), x = L + j * CW, rate = plRate([s[1], s[2]]), thin = s[1] < P.min;
+    const h = Math.max(3, (s[1] / big) * (TOP - 30));
+    const tip = `${s[0]}\n${fmt(s[1])} solutions ran exactly this\ntop ${P.top}: ${fmt(s[2])} of ${fmt(s[1])} = ${rate.toFixed(0)}%` +
+      `\nbaseline ${base}%` + (thin ? `\nunder ${P.min} solutions: the rate is noise` : "");
+    g += `<g class="pl-cell"><title>${esc(tip)}</title>`;
+    g += `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}" x="${x + 6}" y="${TOP - h}" width="${CW - 12}" height="${h}" rx="3"/>` +
+      `<text class="pl-band" x="${x + CW / 2}" y="${TOP - h - 4}" text-anchor="middle">${s[1]}</text>`;
+    const rows = members.map(m => names.indexOf(m)).filter(i => i >= 0).sort((a, b) => a - b);
+    if (rows.length > 1)
+      g += `<line class="pl-ink ${thin ? "thin" : plBand(rate, base)}" x1="${x + CW / 2}" y1="${dotsY + rows[0] * RH}" x2="${x + CW / 2}" y2="${dotsY + rows[rows.length - 1] * RH}" stroke-width="3"/>`;
+    names.forEach((n, i) => { const on = members.includes(n);
+      g += `<circle class="pl-dot${on ? " on pl-ink " + (thin ? "thin" : plBand(rate, base)) : ""}" cx="${x + CW / 2}" cy="${dotsY + i * RH}" r="${on ? 5.5 : 3}"/>`; });
+    const rh = Math.max(3, (rate / 100) * RB);
+    g += `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}" x="${x + 6}" y="${rateY}" width="${CW - 12}" height="${thin ? 10 : rh}" rx="3"/>` +
+      `<text class="pl-band" x="${x + CW / 2}" y="${rateY + RB + 14}" text-anchor="middle">${thin ? "n<" + P.min : rate.toFixed(0) + "%"}</text></g>`;
+  });
+  const bY = rateY + (base / 100) * RB;
+  g += `<line class="pl-base" x1="${L - 4}" y1="${bY}" x2="${L + sets.length * CW + 4}" y2="${bY}"/>`;
+  return `<svg viewBox="0 0 ${L + sets.length * CW + 30} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each places in the top ${P.top}">${g}</svg>`;
+}
+function plDraw() {
+  const P = V().ensembles.all.placed;
+  if (!P) return;
+  plDims(P);
+  const lv = P.levels[PL_LV], base = lv.baseline;
+  const b = [base + 8, base + 3, base - 3, base - 8].map(v => v.toFixed(0));
+  const legend = `<b>Colour — share of those solutions in the top ${P.top}:</b>` +
+    `<span class="pl-key"><i class="pl-sw hi2"></i>${b[0]}% or more</span><span class="pl-key"><i class="pl-sw hi1"></i>${b[1]}–${b[0]}%</span>` +
+    `<span class="pl-key"><i class="pl-sw mid"></i>${b[2]}–${b[1]}% (around the ${base}% baseline)</span>` +
+    `<span class="pl-key"><i class="pl-sw lo1"></i>${b[3]}–${b[2]}%</span><span class="pl-key"><i class="pl-sw lo2"></i>under ${b[3]}%</span>` +
+    (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out</span>`
+      : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown</span>`);
+  for (const id of ["pl-legend", "pl-legend2"]) document.getElementById(id).innerHTML = legend;
+  document.querySelectorAll("[data-pl-top]").forEach(x => { x.textContent = P.top; });
+  const what = {ml: "ML algorithms, banded by model family",
+    variant: "variants actually run, banded by the ML algorithm they are; an ML algorithm with no "
+      + "named variant, such as k-nearest neighbours or a multilayer perceptron, stands for itself",
+    kind: "ways of combining predictions, banded by ensemble type",
+    beyond: "ways of combining beyond averaging"}[PL_LV];
+  const stacked = lv.sizes.filter(s => s[0] >= 3).reduce((t, s) => t + s[1], 0);
+  const lead = PL_VW === "sets"
+    ? `Every one of <b>${fmt(lv.ranked)}</b> ranked solutions falls in exactly one column: the whole set it ran, nothing else.
+       A lone dot is one algorithm on its own; a joined column is a stack. ${fmt(stacked)} solutions
+       (${(100 * stacked / lv.ranked).toFixed(1)}%) stack three or more, which the pair views cannot show: there a stack of three is three separate pairs.`
+    : `The ${lv.names.length === 1 ? "one" : lv.names.length} ${lv.names.length === 1 ? what.replace(/^(\w+)s\b/, "$1") : what}, over <b>${fmt(lv.ranked)}</b> ranked solutions. ` +
+      (PL_VW === "matrix" ? `The big number is how many solutions combined the pair, the small one the share of them that placed in the top ${P.top}; square size follows the count.`
+        : `Each ribbon is one pair: its width is how many solutions combined the two, its colour the top-${P.top} rate.`);
+  document.getElementById("pl-lead").innerHTML = lead + " Hover for the numbers.";
+  document.getElementById("pl-fig").innerHTML =
+    PL_VW === "matrix" ? plMatrix(P, lv) : PL_VW === "sankey" ? plSankey(P, lv) : plSets(P, lv);
+  const best = (PL_VW === "sets" ? lv.sets.filter(s => s[1] >= P.min).map(s => ({label: s[0], n: s[1], hit: s[2], set: true}))
+    : lv.pairs.filter(p => p[2] >= P.min).map(p => ({label: `${p[0]} + ${p[1]}`, n: p[2], hit: p[3]})))
+    .sort((x, y) => y.n - x.n)[0];
+  document.getElementById("pl-star").innerHTML = best ? `★ <b>What the percentage means.</b> ` +
+    `Take ${esc(best.label)}, which reads <b>${fmt(best.n)}</b> and <b>${plRate([best.n, best.hit]).toFixed(0)}%</b>: ${fmt(best.n)} studied solutions ` +
+    `${best.set ? "ran exactly that and nothing else" : "combined those two"}, and ${fmt(best.hit)} of them — ${plRate([best.n, best.hit]).toFixed(0)}% — ` +
+    `finished in the top ${P.top} of their competition. It is a share of solutions, not a chance of winning: ${base}% of all ${fmt(lv.ranked)} ranked ` +
+    `solutions at this level placed in the top ${P.top}, and the atlas holds solutions people wrote up, where winners are over-represented. ` +
+    `Read the rates against each other.` : "";
+  const rows = PL_VW === "sets"
+    ? lv.sets.map(s => [esc(s[0]), fmt(s[1]), fmt(s[2]), plRate([s[1], s[2]]).toFixed(0) + "%"])
+    : [...lv.pairs].sort((a, b) => b[2] - a[2]).map(p => [esc(p[0]), esc(p[1]), fmt(p[2]), fmt(p[3]), plRate([p[2], p[3]]).toFixed(0) + "%"]);
+  document.getElementById("pl-table").innerHTML = PL_VW === "sets"
+    ? table(rows, ["The whole stack", "Solutions", `Top ${P.top}`, "Rate"], [1, 2, 3])
+    : table(rows, ["Algorithm", "With", "Solutions", `Top ${P.top}`, "Rate"], [2, 3, 4]);
+}
+/* The dimension buttons, from PL_DIMS. A dimension is drawn only where the rows in the filter
+   carry it: the public build holds almost no quote-checked ensemble part, so its "way of
+   combining" would be a handful of solutions standing for thousands. */
+function plDims(P) {
+  const box = document.getElementById("pl-dims");
+  if (!box) return;
+  const ok = PL_DIMS.filter(([k]) => P.levels[k] && P.levels[k].ranked >= P.min);
+  if (!ok.some(([k]) => k === PL_LV)) PL_LV = (ok[0] || PL_DIMS[0])[0];
+  box.innerHTML = ok.map(([k, label]) =>
+    `<button type="button" data-pl-lv="${k}"${k === PL_LV ? ' class="on"' : ""}>${esc(label)}</button>`).join("");
+  box.querySelectorAll("[data-pl-lv]").forEach(b => b.addEventListener("click", () => {
+    PL_LV = b.dataset.plLv;
+    plDraw();
+  }));
+}
+document.querySelectorAll("[data-pl-vw]").forEach(b => b.addEventListener("click", () => {
+  PL_VW = b.dataset.plVw;
+  document.querySelectorAll("[data-pl-vw]").forEach(x => x.classList.toggle("on", x === b));
+  plDraw();
 }));
 function ensembleTables(E) {
   const pct = v => E.solutions ? (100 * v / E.solutions).toFixed(1) + "%" : "";

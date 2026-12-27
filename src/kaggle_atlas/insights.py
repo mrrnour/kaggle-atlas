@@ -615,6 +615,113 @@ def sankey(competitions: dict[str, Json], top_n: int | None = 25) -> Json:
     return {"nodes": nodes, "links": links, "top": sorted(top)}
 
 
+PAIR_TOP = 10  # "placed" means the solution finished this high on the private leaderboard
+PAIR_MIN = 20  # under this many solutions a pair's share is noise, and the page says so
+PAIR_DRAWN = 12  # the most-combined names each level draws
+PAIR_SETS = 25  # the exact stacks each level draws
+
+
+class _PairScore:
+    """Ticket 149: for each pair of names combined, how many ranked solutions used it and how
+    many placed in the top ``PAIR_TOP``. Two levels: the ML algorithm a solution combined
+    (gradient boosting, convolutional network) and the variant it ran (XGBoost, LightGBM).
+    The share is of the solutions the atlas holds, which lean towards winners, so the page
+    reads it against the same share over every ranked solution, never as a chance of winning."""
+
+    LEVELS = ("ml", "variant")
+
+    def __init__(self) -> None:
+        def cells() -> Any:
+            return {k: defaultdict(lambda: [0, 0]) for k in self.LEVELS}
+
+        self.pairs, self.names, self.sets, self.sizes = cells(), cells(), cells(), cells()
+        self.ranked: Counter[str] = Counter()
+        self.placed: Counter[str] = Counter()
+
+    def names_of(self, solution: Json, level: str) -> list[str]:
+        """What the solution ran at this level: its ML algorithms, or the variants of them.
+
+        Most ML algorithms name no variant at all - nearest neighbours, a multilayer perceptron,
+        a linear model - so at the variant level such a model stands for itself (user 2026-12-26);
+        dropping it would leave only boosting and the deep nets, as if nothing else were run.
+        """
+        models = solution.get("models") or ()
+        if level == "variant":
+            def finest(model: Json) -> tuple[str, ...]:
+                named = tuple(model["algorithms"] or ())
+                return named or ((model["family"],) if model.get("family") else ())
+
+            return sorted({a for m in models for a in finest(m)})
+        return sorted({m["family"] for m in models if m.get("family")})
+
+    def add(self, solution: Json) -> None:
+        """One solution counted at both levels; unranked ones, and ones naming no model, are
+        left out. A solution counts once per level: in each pair it combines, in the exact set
+        it ran (the set is what a pair view cannot show), and in that set's size."""
+        rank = solution.get("rank")
+        if not isinstance(rank, int):
+            return
+        placed = rank <= PAIR_TOP
+        for level in self.LEVELS:
+            names = self.names_of(solution, level)
+            if not names:
+                continue
+            self.ranked[level] += 1
+            self.placed[level] += placed
+            for name in names:
+                self._bump(self.names[level][name], placed)
+            for pair in combinations(names, 2):
+                self._bump(self.pairs[level][pair], placed)
+            self._bump(self.sets[level][" + ".join(names)], placed)
+            self._bump(self.sizes[level][len(names)], placed)
+
+    @staticmethod
+    def _bump(cell: list[int], placed: bool) -> None:
+        cell[0] += 1
+        cell[1] += placed
+
+    def group_of(self, level: str, name: str) -> str:
+        """The band a name sits in: an ML algorithm's model family, a variant's ML algorithm."""
+        if level == "variant":
+            # a name that is itself an ML algorithm bands into itself
+            return normalize.ml_model_of(name) or (name if normalize.family_of(name) else NOT_NAMED)
+        return normalize.family_of(name) or NOT_NAMED
+
+    def level(self, level: str) -> Json:
+        """One level, ready for the page: the names drawn and their band, every pair of them,
+        the exact sets most run, and how many names a solution runs at once."""
+        names = self.names[level]
+        most = sorted(names.items(), key=lambda kv: (-kv[1][0], kv[0]))
+        drawn = [n for n, _ in most[:PAIR_DRAWN]]
+        # the band groups the rows, so Neural networks sit together, not scattered by count
+        order = sorted(drawn, key=lambda n: (self.group_of(level, n), -names[n][0]))
+        sets = sorted(self.sets[level].items(), key=lambda kv: (-kv[1][0], kv[0]))[:PAIR_SETS]
+        ranked = self.ranked[level]
+        return {
+            "names": order,
+            "group_of": {n: self.group_of(level, n) for n in order},
+            # [a, b, solutions, placed], every pair of the drawn names that was combined
+            "pairs": [[a, b, n, hit] for (a, b), (n, hit) in sorted(self.pairs[level].items())
+                      if a in drawn and b in drawn],
+            "each": {n: names[n] for n in order},
+            # [the names joined by " + ", solutions, placed]: the whole stack, most run first
+            "sets": [[s, n, hit] for s, (n, hit) in sets],
+            "sets_drawn": sum(n for _, (n, _) in sets),
+            # [how many names at once, solutions, placed]
+            "sizes": [[k, n, hit] for k, (n, hit) in sorted(self.sizes[level].items())],
+            "ranked": ranked,
+            "placed": self.placed[level],
+            "baseline": round(100 * self.placed[level] / ranked, 1) if ranked else 0.0,
+        }  # fmt: skip
+
+    def json(self) -> Json:
+        """Both levels, each with the baseline it is read against."""
+        return {
+            "top": PAIR_TOP, "min": PAIR_MIN,
+            "levels": {k: self.level(k) for k in self.LEVELS},
+        }  # fmt: skip
+
+
 def _ensembles(competitions: dict[str, Json], parts: list[Part],
                vocabulary: Vocabulary) -> dict[str, Json]:  # fmt: skip
     """Over every reported solution (gold and write-up): how many combine models, per type and
@@ -622,6 +729,7 @@ def _ensembles(competitions: dict[str, Json], parts: list[Part],
     and the types per domain tag (a competition with several counts in each)."""
     family_of = {name: m.family for name, m in vocabulary.models.items()}
     domain_of = {s["id"]: domains_of(c) for c in competitions.values() for s in c["solutions"]}
+    solution_of = {s["id"]: s for c in competitions.values() for s in c["solutions"]}
 
     def having(family: str) -> set[str]:
         return {s["id"] for c in competitions.values() for s in c["solutions"]
@@ -643,6 +751,9 @@ def _ensembles(competitions: dict[str, Json], parts: list[Part],
     pairs: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
     used: Counter[str] = Counter()
     meta: Counter[str] = Counter()
+    scored = _PairScore()  # ticket 149: the same names, by how the solution placed
+    for solution in solution_of.values():
+        scored.add(solution)
     for sparts in by_solution.values():
         members = sorted({m for p in sparts for m in p.members if m in family_of})
         method = combining_method({p.kind for p in sparts})
@@ -672,6 +783,7 @@ def _ensembles(competitions: dict[str, Json], parts: list[Part],
         "family_of": {m: family_of[m] for m in top},
         "pairs": [[a, b, m.total(), dict(m)] for (a, b), m in pairs.items()
                   if a in top and b in top],
+        "placed": scored.json(),  # ticket 149: the same pairs, by where the solution placed
         "meta_learners": meta.most_common(10),
         "domains": {d: dict(c) for d, c in sorted(domains.items())},
     }  # fmt: skip

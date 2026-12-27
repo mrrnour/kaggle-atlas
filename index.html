@@ -1397,6 +1397,7 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <div id="pl-fig"></div>
     <div class="pl-legend" id="pl-legend2"></div>
     <p class="pl-star" id="pl-star"></p>
+    <details id="pl-how"><summary class="hint">How the baseline is worked out</summary><div id="pl-how-body"></div></details>
     <details><summary class="hint">The numbers</summary><div id="pl-table" style="overflow-x:auto"></div></details></div>
   <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
       <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
@@ -2350,9 +2351,26 @@ function plWeighted(byComp) {
   const rates = Object.values(byComp).map(c => c[1] / c[0]);
   return rates.length ? 100 * rates.reduce((a, b) => a + b, 0) / rates.length : 0;
 }
+/* The baseline is a mean of rates, not a rate, so it cannot be checked by dividing two numbers on
+   screen. This carries the three competitions that contribute most, the rate-points the rest add
+   and the totals, so the arithmetic can be followed line by line (user 2026-12-27: "the baseline
+   is 93.3%, explain the formula here clearly and show an example of the calculation"). */
+function plBaseEg(perComp, title) {
+  const all = Object.entries(perComp).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]));
+  if (!all.length) return null;
+  const pts = c => 100 * c[1] / c[0], r1 = x => Math.round(10 * x) / 10;
+  const show = all.slice(0, 3), rest = all.slice(3);
+  return {rows: show.map(([slug, c]) => [title[slug] || slug, c[0], c[1], r1(pts(c))]),
+    rest: rest.length, rest_sum: r1(rest.reduce((t, [, c]) => t + pts(c), 0)),
+    comps: all.length, sum: r1(all.reduce((t, [, c]) => t + pts(c), 0)),
+    solutions: all.reduce((t, [, c]) => t + c[0], 0),
+    placed: all.reduce((t, [, c]) => t + c[1], 0)};
+}
 function placedBy(comps) {
   const P = D.ensembles.all.placed;
   if (!P) return null;
+  const compTitle = {};
+  for (const comp of comps) compTitle[comp.slug] = comp.title || comp.slug;
   const levels = {};
   for (const [level] of PL_DIMS) {
     const names = {}, pairs = {}, sets = {}, sizes = {}, alone = {}, grid = {};
@@ -2412,6 +2430,7 @@ function placedBy(comps) {
       ranked, placed,
       // the baseline gives each competition one vote too, so a cell is read against a like figure
       baseline: Math.round(10 * plWeighted(perComp)) / 10,
+      base_eg: plBaseEg(perComp, compTitle),
       pooled: ranked ? Math.round(1000 * placed / ranked) / 10 : 0,
       competitions: Object.keys(perComp).length,
     };
@@ -4728,6 +4747,38 @@ function plSets(P, lv) {
   g += `<line class="pl-base" x1="${L - 4}" y1="${bY}" x2="${L + sets.length * CW + 4}" y2="${bY}"/>`;
   return `<svg viewBox="0 0 ${L + sets.length * CW + 30} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each finishes within the top ${plTolText(PL_TOL)} of its field">${g}</svg>`;
 }
+/* The baseline worked line by line. An average of rates cannot be checked by dividing the two
+   totals on screen, which is what a reader tries first, so the division is written out with real
+   competitions from the filter on screen (user 2026-12-27). */
+function plHow(lv) {
+  const box = document.getElementById("pl-how-body");
+  const eg = lv.base_eg;
+  if (!box) return;
+  if (!eg) { box.innerHTML = `<p class="hint">No ranked solution in this filter.</p>`; return; }
+  const tol = plTolText(PL_TOL);
+  const rows = eg.rows.map(r => [esc(r[0]), fmt(r[1]), fmt(r[2]), r[3].toFixed(1) + "%"]);
+  if (eg.rest) rows.push([`<i>the other ${fmt(eg.rest)} competitions</i>`,
+    fmt(eg.solutions - eg.rows.reduce((t, r) => t + r[1], 0)),
+    fmt(eg.placed - eg.rows.reduce((t, r) => t + r[2], 0)),
+    `<i>${fmt(eg.rest_sum, 1)} added together</i>`]);
+  rows.push([`<b>${fmt(eg.comps)} competitions</b>`, `<b>${fmt(eg.solutions)}</b>`,
+    `<b>${fmt(eg.placed)}</b>`, `<b>${fmt(eg.sum, 1)} in total</b>`]);
+  box.innerHTML =
+    `<p>The baseline is an <b>average of rates</b>, not a rate. Each competition is worked out on
+      its own, then the competitions are averaged, so one competition with 82 studied solutions
+      counts the same as one with a single solution.</p>` +
+    `<p class="pl-eq"><b>baseline = ( sum over the competitions of placed ÷ n ) ÷ C</b></p>` +
+    `<p class="hint">In one competition: <b>n</b> is its studied solutions that name something at
+      this level and carry a rank, and <b>placed</b> is how many of those finished within the top
+      ${tol} of that competition's own field — rank ÷ teams ≤ ${tol}. <b>C</b> is how many such
+      competitions the filter holds.</p>` +
+    table(rows, ["Competition", "Studied solutions (n)", `Within top ${tol} (placed)`,
+      "Rate = placed ÷ n"], [1, 2, 3]) +
+    `<p class="pl-eq"><b>${fmt(eg.sum, 1)} ÷ ${fmt(eg.comps)} = ${lv.baseline}%</b></p>` +
+    `<p class="hint">Pooled instead — one vote per solution, every competition weighted by how many
+      of its solutions the atlas holds — it would be ${fmt(eg.placed)} ÷ ${fmt(eg.solutions)} =
+      ${lv.pooled}%. The charts draw the averaged figure; the hover carries both.</p>`;
+}
 function plDraw() {
   const P = plPlaced();
   if (!P) return;
@@ -4769,6 +4820,7 @@ function plDraw() {
     (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out${of(thin[0] ? thin : [0, 0])}</span>`
       : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown${of(thin)}</span>`);
   for (const id of ["pl-legend", "pl-legend2"]) document.getElementById(id).innerHTML = legend;
+  plHow(lv);
   document.querySelectorAll("[data-pl-top]").forEach(x => { x.textContent = plTolText(PL_TOL); });
   const what = {family: "model families, the top of the hierarchy and the one level where every "
       + "family is a single name rather than a handful",

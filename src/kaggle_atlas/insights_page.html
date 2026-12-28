@@ -29,6 +29,7 @@
   --s6: #38c6d9; --s7: #8a6cf0; --s8: #ef6b6b; --neutral: #5f6e6a; --on-series: #0b1416;
   --bad: #e5484d;
   --pl-bad: #e5484d; --pl-good: #35c77f; --pl-flat: #5f6e6a;
+  --pl-s0: #e5484d; --pl-s1: #f0874f; --pl-s2: #f2c94c; --pl-s3: #b6d96a; --pl-s4: #5cc46f; --pl-s5: #23a05a;
   --q250: #4f7fb8; --q450: #5b9be6; --q650: #2f5f9e; --q100: #1a2a33; --q700: #cfe0f5;
   --serif: "Tiempos Headline", "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: "Styrene B", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -43,6 +44,7 @@
   --s6: #0b8aa0; --s7: #6a55c8; --s8: #c23b3b; --neutral: #9aa6a2; --on-series: #ffffff;
   --bad: #c62f35;
   --pl-bad: #c62f35; --pl-good: #0f7a4f; --pl-flat: #9aa6a2;
+  --pl-s0: #d64545; --pl-s1: #ef8a4c; --pl-s2: #f2cd5c; --pl-s3: #b9db6e; --pl-s4: #5cbf6a; --pl-s5: #2e8b57;
   --q250: #8fb3e0; --q450: #2f6fb5; --q650: #1f4f8a; --q100: #d6e4f5; --q700: #183f6e;
 }
 * { box-sizing: border-box; }
@@ -380,8 +382,18 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
 #ab-about .ab-pl .fl { fill: none; stroke: var(--primary); stroke-width: 1.5; } #ab-about .ab-pl .ah { fill: var(--primary); }
 /* what winners combine, by where it placed: the colour code reads the same above and below the
    figure, so it travels with the chart when the page is scrolled */
+.en-group { margin: 26px 0 8px; font-size: 15px; color: var(--ink); }
 .pl-legend { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
 .pl-legend .pl-key { display: flex; gap: 6px; align-items: center; }
+.pl-scale { flex-basis: 100%; max-width: 980px; margin: 22px 0 4px; }
+.pl-scale-bar { position: relative; display: flex; height: 16px; border-radius: 3px; }
+.pl-scale-bar i { flex: 1; }
+.pl-scale-base { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--ink); }
+.pl-scale-base em { position: absolute; top: -18px; left: 0; transform: translateX(-50%); white-space: nowrap; font-style: normal; font-size: 11px; color: var(--ink); }
+.pl-scale-cells { display: flex; }
+.pl-scale-cell { flex: 1; border-left: 1px dashed var(--muted); padding: 8px 6px 0; display: flex; flex-direction: column; gap: 2px; }
+.pl-scale-cell:last-child { border-right: 1px dashed var(--muted); }
+.pl-scale-cell b { color: var(--ink); font-weight: 600; } .pl-scale-cell .pl-base { white-space: nowrap; } .pl-scale-cell.none { opacity: .55; }
 .pl-legend b { color: var(--ink); font-weight: 600; }
 .pl-sw { width: 14px; height: 13px; border-radius: 3px; display: inline-block; }
 /* One continuous scale instead of five bands (user 2026-12-26): red below the baseline, green
@@ -394,28 +406,33 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
 .pl-ramp { display: inline-block; vertical-align: -3px; width: 190px; height: 13px; border-radius: 3px;
   background: linear-gradient(90deg, var(--pl-bad), var(--pl-flat) 50%, var(--pl-good)); }
 .pl-sw.thin { background: none; border: 1.5px dashed var(--muted); }
-#pl-fig svg { width: 100%; display: block; margin: 4px 0; }
-#pl-fig .pl-axis { fill: var(--ink); font-size: 11px; }
-#pl-fig .pl-band { fill: var(--muted); font-size: 11px; }
-#pl-fig .pl-rail { stroke: var(--muted); stroke-width: 1; opacity: .5; }
-#pl-fig .pl-edge { stroke: var(--muted); stroke-width: 1; opacity: .75; }
-#pl-fig .pl-empty { fill: var(--surface); opacity: .5; }
-#pl-fig .pl-c.hi2 { fill: var(--q650); } #pl-fig .pl-c.hi1 { fill: var(--q450); } #pl-fig .pl-c.mid { fill: var(--neutral); }
-#pl-fig .pl-c.lo1 { fill: var(--s4); } #pl-fig .pl-c.lo2 { fill: var(--s8); }
-#pl-fig .pl-c.thin { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
-#pl-fig .pl-n { fill: var(--on-series); font-size: 12px; font-weight: 600; }
-#pl-fig .pl-r.big { font-size: 12px; font-weight: 700; }
+:is(#pl-fig, #sz-fig, #ab-combo) svg { width: 100%; display: block; margin: 4px 0; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-axis { fill: var(--ink); font-size: 11px; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-band { fill: var(--muted); font-size: 11px; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-rail { stroke: var(--muted); stroke-width: 1; opacity: .5; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-edge { stroke: var(--muted); stroke-width: 1; opacity: .75; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-empty { fill: var(--surface); opacity: .5; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-c.hi2 { fill: var(--q650); } :is(#pl-fig, #sz-fig, #ab-combo) .pl-c.hi1 { fill: var(--q450); } :is(#pl-fig, #sz-fig, #ab-combo) .pl-c.mid { fill: var(--neutral); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-c.lo1 { fill: var(--s4); } :is(#pl-fig, #sz-fig, #ab-combo) .pl-c.lo2 { fill: var(--s8); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-c.thin { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 2; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-n { fill: var(--on-series); font-size: 12px; font-weight: 600; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-r.big { font-size: 12px; font-weight: 700; fill: #0b1416; }  /* every band colour is mid-light */
 .pl-r { fill: var(--on-series); font-size: 10.5px; }
-#pl-fig .pl-n.dim, #pl-fig .pl-r.dim { fill: var(--muted); font-weight: 500; }
-#pl-fig .pl-cell:hover .pl-c { stroke: var(--ink); stroke-width: 2; }
-#pl-fig .pl-flow { fill-opacity: .45; } #pl-fig .pl-fl:hover .pl-flow { fill-opacity: .85; }
-#pl-fig .pl-node { fill: var(--neutral); }
-#pl-fig .pl-dot { fill: var(--muted); opacity: .3; } #pl-fig .pl-dot.on { opacity: 1; }
-#pl-fig .pl-ink.hi2 { fill: var(--q650); stroke: var(--q650); } #pl-fig .pl-ink.hi1 { fill: var(--q450); stroke: var(--q450); }
-#pl-fig .pl-ink.mid { fill: var(--neutral); stroke: var(--neutral); } #pl-fig .pl-ink.lo1 { fill: var(--s4); stroke: var(--s4); }
-#pl-fig .pl-ink.lo2 { fill: var(--s8); stroke: var(--s8); }
-#pl-fig .pl-ink.thin { fill: var(--muted); stroke: var(--muted); stroke-dasharray: 3 2; }
-#pl-fig .pl-base { stroke: var(--muted); stroke-dasharray: 4 3; opacity: .7; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-n.dim, :is(#pl-fig, #sz-fig, #ab-combo) .pl-r.dim { fill: var(--muted); font-weight: 500; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-cell:hover .pl-c { stroke: var(--ink); stroke-width: 2; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-dot { fill: var(--muted); opacity: .3; } :is(#pl-fig, #sz-fig, #ab-combo) .pl-dot.on { opacity: 1; }
+.pl-flip { padding: 0; display: inline-flex; overflow: hidden; vertical-align: middle; }
+.pl-flip span { padding: 4px 11px; } .pl-flip span.on { background: var(--primary-active); color: var(--on-primary); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-row { cursor: pointer; } :is(#pl-fig, #sz-fig, #ab-combo) .pl-rowhit { fill: transparent; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-tot { fill: var(--neutral); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-row.lit .pl-axis, :is(#pl-fig, #sz-fig, #ab-combo) .pl-row.on .pl-axis { fill: var(--primary); font-weight: 700; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-row.lit .pl-tot, :is(#pl-fig, #sz-fig, #ab-combo) .pl-row.on .pl-tot { fill: var(--primary); }
+:is(#pl-fig, #sz-fig, #ab-combo) svg.pl-focus .pl-col:not(.hit) { opacity: .15; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.hi2 { fill: var(--q650); stroke: var(--q650); } :is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.hi1 { fill: var(--q450); stroke: var(--q450); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.mid { fill: var(--neutral); stroke: var(--neutral); } :is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.lo1 { fill: var(--s4); stroke: var(--s4); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.lo2 { fill: var(--s8); stroke: var(--s8); }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-ink.thin { fill: var(--muted); stroke: var(--muted); stroke-dasharray: 3 2; }
+:is(#pl-fig, #sz-fig, #ab-combo) .pl-base { stroke: var(--muted); stroke-dasharray: 4 3; opacity: .7; }
 .pl-base { color: var(--muted); opacity: .8; }
 #pl-how-body { font-size: 13px; color: var(--body); line-height: 1.55; max-width: 760px; }
 #pl-how-body p { margin: 8px 0; }
@@ -424,7 +441,9 @@ p.lead { margin: 0 0 16px; max-width: 900px; }
   color: var(--ink); background: var(--surface); padding: 8px 12px; border-radius: 6px; }
 .pl-star { font-size: 13px; color: var(--body); background: var(--surface); border-left: 3px solid var(--q450);
   padding: 10px 14px; border-radius: 0 6px 6px 0; margin: 14px 0 0; line-height: 1.55; }
-#ab-about .ab-pairfig { margin: 18px 0 4px; max-width: 760px; }
+#ab-about .ab-combofig { margin: 18px 0 4px; max-width: 980px; }
+#ab-about .ab-prose p.ab-insight { font: 400 17px/1.4 var(--serif); color: var(--ink); min-height: 50px; margin: 4px 0 6px; max-width: none; transition: opacity .35s; }
+#ab-about p.ab-insight.fade { opacity: 0; } #ab-about p.ab-insight b { color: var(--primary); font-weight: 600; }
 #ab-about .ab-pairs-h { font: 400 17px/1.3 var(--serif); color: var(--ink); margin: 16px 0 2px; } #ab-about .ab-prose p#ab-pairs-lead { font-size: 13px; color: var(--muted); margin: 0 0 4px; } #ab-about .ab-pairs { width: 100%; height: 400px; }
 @media (max-width: 640px) { #ab-about .ab-pairs { height: 360px; } }
 /* the card's five steps as a pipeline: an icon in a ring per step, an arrow to the next (a line down on a narrow screen) */
@@ -1393,24 +1412,39 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
        of three is three pairs there). Two levels: the ML algorithm, or the variant actually run. -->
   <div class="card" id="pl-card"><h3>What winners combine, and how near the top it finishes</h3>
     <div class="hint" id="pl-lead"></div>
-    <div class="hint"><b>What:</b> <span id="pl-dims"></span>
+    <div class="hint"><b>Level:</b> <span id="pl-dims"></span>
       &nbsp;<b>View:</b>
-      <button type="button" data-pl-vw="matrix" class="on">pairs</button><button type="button" data-pl-vw="sankey">flows</button><button type="button" data-pl-vw="sets">whole stack</button><button type="button" data-pl-vw="grid">how many × how combined</button>
-      &nbsp;<b>Counts as a finish:</b> <span id="pl-tols"></span>
-      &nbsp;<b>Colour step:</b> <span id="pl-gaps"></span></div>
-    <div class="pl-legend" id="pl-legend"></div>
+      <button type="button" id="pl-flip" class="pl-flip" title="click to switch"><span data-pl-side="sets" class="on">combinations</span><span data-pl-side="matrix">pairs</span></button></div>
+    <div class="hint"><label><b>Top-finish cutoff:</b> <select id="pl-tol"></select></label></div>
     <div id="pl-fig"></div>
     <div class="pl-legend" id="pl-legend2"></div>
     <p class="pl-star" id="pl-star"></p>
     <details id="pl-how"><summary class="hint">How the baseline is worked out</summary><div id="pl-how-body"></div></details>
     <details><summary class="hint">The numbers</summary><div id="pl-table" style="overflow-x:auto"></div></details></div>
-  <div class="card"><h3>ML algorithm sets combined most often, by ensemble method</h3>
-      <div class="hint">Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
-      <div class="chart mid" id="ch-combos"></div></div>
-  <div class="card"><h3>Which algorithms are combined with which</h3>
-      <div class="hint">Solutions that combine both, among the 12 algorithms combined most. Ensemble method:
+  <!-- user 2026-12-27 ("is it not better to have 3 chart options in one place, with an option to pick
+       different charts"): one card, a picker, and each chart with only its own controls -->
+  <div class="card" id="cb-card"><h3>Combinations by ensemble method</h3>
+    <div class="hint"><b>Chart:</b> <button type="button" data-cb="pairs" class="on">which with which</button><button type="button" data-cb="combos">most combined sets</button><button type="button" data-cb="size">size × ensemble method</button><button type="button" data-cb="beyond">advanced ensembling</button></div>
+    <div class="cb-panel" data-cb-panel="pairs">
+      <div class="hint">Solutions that combine both, among the 12 algorithms combined most. The colour is how many solutions combine the pair. Under "all", the bar inside each cell splits those solutions by the outermost way they combine (stacking, then averaging, then bagging), so it adds up to 100%. Ensemble method:
         <button type="button" data-pm="all" class="on">all</button><button type="button" data-pm="stacking">stacking</button><button type="button" data-pm="averaging">averaging</button><button type="button" data-pm="bagging">bagging</button></div>
       <div class="chart mid" id="ch-pairs"></div></div>
+    <div class="cb-panel" data-cb-panel="combos" hidden>
+      <div class="hint">The ML algorithm sets combined most often. Each solution counts once, under the outermost way it combines its models: stacking, then averaging, then bagging (seed or fold averages).</div>
+      <div class="chart mid" id="ch-combos"></div></div>
+    <div class="cb-panel" data-cb-panel="size" id="sz-card" hidden>
+      <div class="hint" id="sz-lead"></div>
+      <div class="hint"><b>Columns:</b> <button type="button" data-sz-col="broad" class="on">broad (stacking, averaging, bagging)</button><button type="button" data-sz-col="detailed">detailed (weighted average, blend…)</button></div>
+      <div class="hint"><label><b>Top-finish cutoff:</b> <select id="sz-tol"></select></label></div>
+      <div id="sz-fig"></div>
+      <div class="pl-legend" id="sz-legend"></div></div>
+    <!-- user 2026-12-27 ("Beyond averaging: consolidate in the new section, if no need drop it"): it
+         stays, as the one chart that counts hill climbing, snapshots, test-time augmentation, box
+         fusion and chained models, and separates quote-checked uses from named ones -->
+    <div class="cb-panel" data-cb-panel="beyond" hidden>
+      <div class="hint" id="by-lead"></div>
+      <div class="chart small" id="ch-beyond"></div>
+      <div id="by-defs" class="hint"></div></div></div>
   <div class="card"><h3>Ensembles by year</h3>
     <div class="hint" id="en-years-lead"></div>
     <div class="chart" id="ch-en-years"></div>
@@ -1421,10 +1455,6 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <div class="chart" id="ch-family-years" style="height:380px"></div>
     <details><summary class="hint">The numbers per year</summary><div id="fy-table" style="overflow-x:auto"></div></details></div>
   <!-- user 2026-12-07: "Ensembles per domain" is gone -->
-  <div class="card"><h3>Beyond averaging: other ways to combine models</h3>
-    <div class="hint" id="by-lead"></div>
-    <div class="chart small" id="ch-beyond"></div>
-    <div id="by-defs" class="hint"></div></div>
   <div class="card"><details class="table"><summary>Tables: the numbers of these charts</summary>
     <div id="en-table"></div></details></div>
 </div>
@@ -1454,6 +1484,12 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
     <div class="card"><h3>Most common ETL steps</h3><div class="chart small" id="ch-st-etl"></div></div>
     <div class="card"><h3>Most common feature engineering</h3><div class="chart small" id="ch-st-fe"></div></div>
   </div>
+  <!-- user 2026-12-27 ("feature engineering is part of winning: show better charts, and the insights"): how
+       often solutions finish near the top, by how much feature engineering their write-up names and by technique -->
+  <div class="card" id="fw-card"><h3>Feature engineering and top finishes</h3>
+    <div class="hint" id="fw-lead"></div>
+    <div class="hint"><label><b>Top-finish cutoff:</b> <select id="fw-tol"></select></label></div>
+    <div class="chart" id="ch-fewin" style="height:420px"></div></div>
   <div class="card"><h3>Validation</h3><div class="chart small" id="ch-st-val"></div></div>
   <div class="card"><h3>How clearly winners state their feature engineering</h3>
     <div class="hint"><b>Specific</b>: at least one named feature technique (aggregations, target encoding, lags, ...)
@@ -1623,18 +1659,6 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
         <h4><a href="#overview" data-tab="overview">Insights</a></h4></div>
         <p>Charts of the solutions your filters keep: ML algorithms, ensembles, ETL, features, and how they change over
           time. Its <b>Knowledge graph</b> draws each solution as a path from domain to variant, like the picture at the top.</p>
-        <!-- user 2026-12-20: inside Insights, beside Pipelines' tall drawing, so no empty space;
-             user 2026-12-19 ("this chart is cool for Insights"; "show a sample instead of a hyperlink"): a live copy of
-             Insights · Models' pairs chart, headed as its card, every ensemble method, the default filters (every category
-             but Community), drawn whenever About shows, a theme switch included (aboutPairs); its count is the chart's own -->
-        <figure class="ab-pairfig ab-prose">
-          <p class="hint ab-example">An example of Insights' charts, from Models and ensembles:</p>
-          <h5 class="ab-pairs-h">Which algorithms are combined with which</h5>
-          <p class="hint" id="ab-pairs-lead">Solutions that combine both, among the <span data-pairs-n></span> algorithms combined most.</p>
-          <!-- user 2026-12-20: every ensemble method, one heatmap and the method switch, as Insights' card has it -->
-          <p class="hint ab-pm">Ensemble method: <button type="button" data-abpm="all" class="on">all</button><button type="button" data-abpm="stacking">stacking</button><button type="button" data-abpm="averaging">averaging</button><button type="button" data-abpm="bagging">bagging</button></p>
-          <div class="ab-pairs" id="ab-pairs" role="img" aria-label="Which ML algorithms winning solutions combine with which"></div>
-        </figure>
       </div>
       <div class="ab-tab-sec ab-prose">
         <div class="ab-hd"><svg class="ab-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" data-ico="pipe"></svg>
@@ -1654,6 +1678,16 @@ dialog#gen .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
         </figure>
       </div>
     </div>
+        <!-- user 2026-12-27 ("a single GIF for both READMEs and the About page; no need to show features,
+             show some beautiful insights about ensembles; combinations for variant is very good"): a live copy
+             of Insights' combinations view at the variant level, the default filters, with a caption that
+             steps through what it shows, each finding lighting its own columns; the README's GIF records it -->
+        <figure class="ab-combofig" id="ab-combofig">
+          <p class="hint ab-example" id="ab-example">From Insights · Models and ensembles: what winners combine</p>
+          <p class="ab-insight" id="ab-insight" aria-live="polite"></p>
+          <div class="chart" id="ab-fewin" hidden style="height:420px" role="img" aria-label="How often solutions finish in the top 1% of their field, by how much feature engineering their write-up names and by technique"></div>
+          <div id="ab-combo" role="img" aria-label="The exact combinations of models winning solutions ran, at the variant level, and how often each finished in the top 1% of its field"></div>
+        </figure>
 
 <!--STUDY_ABOUT_TABS-->  </div>
   <div class="ab-sec">
@@ -2114,9 +2148,9 @@ const PL_COMPS = () => Object.values(COMPS).filter(inFilter)
    knows nothing about the tolerance - and the unfiltered shortcut returns the build's own copy,
    which was counted at a fixed rank. So the card keeps its own memo, keyed by both. */
 const PL_MEMO = {};
-function plPlaced() {
-  const key = `${VIEW_KEY}|${CAT}|${FROM}|${TO}|${PRIZE}|${contentOn()}|${PL_TOL}`;
-  return PL_MEMO[key] = PL_MEMO[key] || placedBy(PL_COMPS());
+function plPlaced(tol = PL_TOL) {
+  const key = `${VIEW_KEY}|${CAT}|${FROM}|${TO}|${PRIZE}|${contentOn()}|${tol}`;
+  return PL_MEMO[key] = PL_MEMO[key] || placedBy(PL_COMPS(), tol);
 }
 function refilter() {
   STUDIED = EVERY_STUDIED.filter(c => inFilter(c) && keptSolutions(c).length);
@@ -2262,8 +2296,17 @@ function pageEnsembles(comps) {
    split many ways while gradient boosting keeps all of its (user 2026-12-26: "it is not a fair
    comparison... compare level by level, without losing information"). */
 const PL_NO_WAY = "no way named";
-const PL_DIMS = [["family", "model family"], ["ml", "ML algorithm"], ["variant", "variant (XGBoost, LightGBM…)"],
-  ["kind", "way of combining"], ["beyond", "beyond averaging"]];
+/* A sparse view: under this many pairs or stacks reach P.min, the thin ones are drawn too, grey
+   and with their count but no rate. Fraud holds 43 ranked solutions and 37 of 46 combine
+   predictions, yet no pair or stack reached 20 and every view but one cell was blank
+   (user 2026-12-27: "37 combine predictions, but the plots are empty"). The full view has 8 or
+   more over the floor at every level, so it keeps leaving its thin ones out. */
+const PL_FEW = 5;
+const PL_FINER = {family: true, ml: true};  // the levels where one name can be a blend of several models
+/* user 2026-12-27 ("give better names, more general and widely used terms"): the control labels
+   use the field's words - level, ensemble method, combinations, pairs, top-finish cutoff. */
+const PL_DIMS = [["family", "model family"], ["ml", "ML algorithm"], ["variant", "variant"],
+  ["kind", "ensemble method"], ["beyond", "advanced ensembling"]];
 /* What one solution shows at each dimension, as the names to count. A way of combining and a
    way beyond averaging are read from the solution's own parts and checked steps, so the four
    dimensions answer the same question of different things: what was used together, and how
@@ -2276,8 +2319,16 @@ function plNames(s, level) {
      multilayer perceptron, a linear model, a random forest. Dropping them would leave the variant
      level showing only boosting and the deep nets, as if nothing else were run, so a model that
      names no variant keeps its ML algorithm as its finest name. */
-  if (level === "variant") return [...new Set((s.models || []).flatMap(m =>
-    (m.algorithms || []).length ? m.algorithms : (m.family ? [m.family] : [])))].sort(byText);
+  /* The fallback is skipped when the same solution already names a variant of that ML algorithm:
+     a write-up that lists "LightGBM" and, elsewhere, a bare "gradient boosting" means one model, and
+     counting both drew a LightGBM + gradient boosting pair from 7 Fraud solutions that ran
+     LightGBM alone (user 2026-12-27). */
+  if (level === "variant") {
+    const named = new Set((s.models || []).flatMap(m => (m.algorithms || []).map(a => mlOfImpl(a) || m.family)));
+    return [...new Set((s.models || []).flatMap(m =>
+      (m.algorithms || []).length ? m.algorithms
+        : (m.family && !named.has(m.family) ? [m.family] : [])))].sort(byText);
+  }
   if (level === "kind") return [...new Set((s.parts || []).map(p => p.kind).filter(Boolean))].sort(byText);
   if (level === "beyond") {
     const label = k => (D.beyond_averaging.find(w => w[0] === k) || [k, k])[1];
@@ -2325,14 +2376,14 @@ function plBaseEg(perComp, title) {
     solutions: all.reduce((t, [, c]) => t + c[0], 0),
     placed: all.reduce((t, [, c]) => t + c[1], 0)};
 }
-function placedBy(comps) {
+function placedBy(comps, tol = PL_TOL) {
   const P = D.ensembles.all.placed;
   if (!P) return null;
   const compTitle = {};
   for (const comp of comps) compTitle[comp.slug] = comp.title || comp.slug;
   const levels = {};
   for (const [level] of PL_DIMS) {
-    const names = {}, pairs = {}, sets = {}, sizes = {}, alone = {}, grid = {};
+    const names = {}, pairs = {}, sets = {}, sizes = {}, alone = {}, blended = {}, grid = {}, gridType = {};
     let ranked = 0, placed = 0;
     const perComp = {};  // competitions, each giving one vote to the baseline
     // a cell is [solutions, placed, {competition: [solutions, placed]}]
@@ -2348,7 +2399,7 @@ function placedBy(comps) {
       if (pct === null) continue;
       const got = plNames(s, level);
       if (!got.length) continue;
-      const hit = pct <= PL_TOL;
+      const hit = pct <= tol;
       ranked++; placed += hit ? 1 : 0;
       const pc = perComp[slug] = perComp[slug] || [0, 0];
       pc[0]++; pc[1] += hit ? 1 : 0;
@@ -2359,21 +2410,34 @@ function placedBy(comps) {
       // the solo case: two thirds of ranked solutions run one name, and a pair matrix has no
       // cell for them, so the diagonal carries it (user 2026-12-26)
       if (got.length === 1) bump(alone, got[0], hit, slug);
+      /* One name at this level is not one model: at the family and ML algorithm levels a blend of
+         XGBoost, LightGBM and CatBoost is one name. 12 of the 32 Fraud solutions on the gradient
+         boosting diagonal blended 2-3 boosters (user 2026-12-27), so the hover says how many,
+         counted at the finest level, the variants. */
+      if (got.length === 1 && PL_FINER[level] && plNames(s, "variant").length > 1)
+        bump(blended, got[0], hit, slug);
       /* how many were combined against how they were combined: does stacking three beat averaging
          three? A solution naming no way of combining is counted in its own column rather than
          dropped, so the columns add up to the solutions. */
       const ways = [...new Set((s.parts || []).map(x => x.kind).filter(Boolean))];
       const size = Math.min(got.length, 4);
       (ways.length ? ways : [PL_NO_WAY]).forEach(w => bump(grid, size + "\u0000" + w, hit, slug));
+      // the same by the broad ensemble method, each solution once per method it used
+      const types = [...new Set(ways.map(w => D.ensembles.all.kind_type[w] || "averaging"))];
+      (types.length ? types : [PL_NO_WAY]).forEach(w => bump(gridType, size + "\u0000" + w, hit, slug));
     }
     const drawn = Object.entries(names).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
       .slice(0, 12).map(([n]) => n);
     const bandOf = n => plBandOf(level, n);
     const inSet = new Set(drawn);
     // a stack under P.min is noise: counted and named under the chart, not drawn as a bar
-    // whose rate the reader cannot use (user 2026-12-26: most columns read "n<20")
-    const setList = Object.entries(sets).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]))
-      .filter(([, c]) => c[0] >= P.min).slice(0, 25);
+    // whose rate the reader cannot use (user 2026-12-26: most columns read "n<20"), unless so few
+    // reach P.min that the view would be blank: then the thin ones follow, grey, with their count
+    const setAll = Object.entries(sets).sort((a, b) => b[1][0] - a[1][0] || byText(a[0], b[0]));
+    const setStrong = setAll.filter(([, c]) => c[0] >= P.min);
+    const setsSparse = setStrong.length < PL_FEW;
+    const setList = (setsSparse ? setAll : setStrong).slice(0, 25);
+    const setKept = new Set(setList.map(([k]) => k));
     /* The whole-stack view labels every column it draws, so its rows are the names those stacks
        are made of, not the 12 the pair matrix can fit. At variant level six stacks were built
        from names outside the 12 - ViT reading 100%, RoBERTa + XLM reading 99% - and each drew a
@@ -2384,17 +2448,25 @@ function placedBy(comps) {
     levels[level] = {
       names: [...drawn].sort((a, b) => byText(bandOf(a), bandOf(b)) || names[b][0] - names[a][0]),
       set_names: [...setNames].sort((a, b) => byText(bandOf(a), bandOf(b)) || freq(b) - freq(a)),
+      // every solution a name is in, in any stack, drawn or not: the whole-stack view's row totals
+      set_each: Object.fromEntries(setNames.map(n => [n, freq(n)])),
       group_of: Object.fromEntries([...new Set([...drawn, ...setNames])].map(n => [n, bandOf(n)])),
       // [a, b, solutions, placed, weighted rate]
       pairs: Object.entries(pairs).map(([k, c]) => [...k.split("\u0000"), c[0], c[1], plWeighted(c[2])])
         .filter(([a, b]) => inSet.has(a) && inSet.has(b)),
       each: Object.fromEntries(drawn.map(n => [n, names[n]])),
       sets: setList.map(([s, c]) => [s, c[0], c[1], plWeighted(c[2])]),
-      sets_thin: Object.values(sets).filter(c => c[0] < P.min)
-        .reduce((t, c) => [t[0] + 1, t[1] + c[0]], [0, 0]),
+      sets_thin: Object.entries(sets).filter(([k, c]) => c[0] < P.min && !setKept.has(k))
+        .reduce((t, [, c]) => [t[0] + 1, t[1] + c[0]], [0, 0]),
+      sets_sparse: setsSparse,
+      pairs_sparse: Object.entries(pairs).filter(([k, c]) => c[0] >= P.min
+        && k.split("\u0000").every(n => inSet.has(n))).length < PL_FEW,
       sizes: Object.entries(sizes).map(([k, c]) => [+k, c[0], c[1], plWeighted(c[2])]).sort((a, b) => a[0] - b[0]),
       alone: Object.fromEntries(drawn.map(n => [n, alone[n] ? [alone[n][0], alone[n][1], plWeighted(alone[n][2])] : [0, 0, 0]])),
+      blended: Object.fromEntries(drawn.map(n => [n, blended[n] ? blended[n][0] : 0])),
+      finer: !!PL_FINER[level],
       grid: Object.entries(grid).map(([k, c]) => { const [z, w] = k.split("\u0000"); return [+z, w, c[0], c[1], plWeighted(c[2])]; }),
+      grid_type: Object.entries(gridType).map(([k, c]) => { const [z, w] = k.split("\u0000"); return [+z, w, c[0], c[1], plWeighted(c[2])]; }),
       ranked, placed,
       // the baseline gives each competition one vote too, so a cell is read against a like figure
       baseline: Math.round(10 * plWeighted(perComp)) / 10,
@@ -2403,7 +2475,7 @@ function placedBy(comps) {
       competitions: Object.keys(perComp).length,
     };
   }
-  return {top: P.top, min: P.min, tol: PL_TOL, levels};
+  return {top: P.top, min: P.min, tol, levels};
 }
 function clientView(comps) {
   const studied = comps.filter(c => c.solutions.length);
@@ -3919,9 +3991,26 @@ function familyYears() {
     solutions that name no model are left out of the bars and counted in the table. The ${FY_MAX} most used are drawn, each at least
     ${100 * FY_POOL}% of the solutions; the rest share one grey band named after its largest. Years with fewer than ${FY_MIN} solutions
     or ${FY_MIN_COMPS} competitions are left out${left ? ` (${fmt(left)} solutions)` : ""}.`;
+  /* A blank chart reads as a bug. Under Fraud (2 competitions) no year reaches the floor, and a
+     year of one competition would only describe that competition, so the floor stays and the chart
+     says why it is empty and what the filter holds (user 2026-12-27: "ML algorithms by year is
+     empty"). */
+  let empty = null;
+  if (!shown.length) {
+    const held = {};
+    for (const {c} of ALL_SOLUTIONS) {
+      const h = held[c.slug] = held[c.slug] || {t: c.title || c.slug, y: c.end_year, n: 0}; h.n += 1; }
+    const list = Object.values(held).sort((a, b) => b.n - a.n);
+    empty = `No year here has ${FY_MIN} solutions from ${FY_MIN_COMPS} competitions, so no share is drawn:\n` +
+      `a year of one or two competitions would only describe those competitions.\n\n` +
+      `This filter holds ${fmt(list.length)} competition${list.length === 1 ? "" : "s"}` +
+      (list.length && list.length <= 6 ? ":\n" + list.map(h => `${short(h.t, 48)} (${h.y ?? "year unknown"}, ${fmt(h.n)} solutions)`).join("\n") : ".");
+  }
   chart("ch-family-years", {
+    graphic: empty ? [{type: "text", left: "center", top: "middle",
+      style: {text: empty, fill: css("--muted"), fontSize: 13, lineHeight: 20, textAlign: "center"}}] : [],
     grid: {left: 44, right: 12, top: 8 + 20 * Math.ceil(bands.length / 4), bottom: 56},
-    legend: {top: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: css("--muted")}},
+    legend: {show: !empty, top: 0, itemWidth: 10, itemHeight: 10, textStyle: {color: css("--muted")}},
     tooltip: {trigger: "axis", axisPointer: {type: "shadow"}, formatter: ps => { const y = per[+ps[0].name.split("\n")[0]];
       return `<b>${ps[0].name.split("\n")[0]}</b> (${fmt(y.n)} solutions, ${fmt(y.comps.size)} competitions)<br>` +
         ps.filter(p => p.value).map(p => `${p.marker}${esc(p.seriesName)}: ${fmt(p.value, 1)}% (${fmt(count(y, p.seriesName), 1)} solutions)`).join("<br>"); }},
@@ -4370,6 +4459,7 @@ function ensembles() {
   pairMap(E);
   ensembleTables(E);
   plDraw();  // what winners combine, by where the solution placed
+  szDraw();  // how many were combined against how, its own card
 }
 /* Ensembles broken down like the rest: per main kind of data and per year, for the category and period */
 function solutionTypes(s) {  // the ensemble types of one solution, by the rules of pageEnsembles
@@ -4467,13 +4557,34 @@ function pairPieces(max) {
   return out;
 }
 // user 2026-12-19: also About's example (id "ab-pairs", every method, the default filters)
+/* "all" keeps the heat map (colour = how many solutions combine the pair) and draws inside each cell
+   a bar of how those solutions combine: stacking, averaging, bagging, each solution once under its
+   outermost way (insights.combining_method), so the bar is 100% (user 2026-12-27: "for all I
+   still want the heat map but show the proportion of stacking, averaging and bagging inside
+   each cell"). */
+function pairSplitCell(params, api) {
+  const c = api.coord([api.value(0), api.value(1)]), sz = api.size([1, 1]);
+  const w = sz[0] - 4, h = sz[1] - 4, x0 = c[0] - w / 2, y0 = c[1] - h / 2;
+  const shares = [api.value(3), api.value(4), api.value(5)], cols = PAIR_SPLIT_COLORS;
+  const bh = Math.max(4, h * 0.32), by = y0 + h - bh - 3, bw = w - 6;
+  const kids = [{type: "rect", shape: {x: x0, y: y0, width: w, height: h, r: 2},
+    style: {fill: api.visual("color"), stroke: css("--surface"), lineWidth: 1}}];
+  let x = x0 + 3;
+  shares.forEach((v, k) => { if (!v) return; const ww = bw * v;
+    kids.push({type: "rect", shape: {x, y: by, width: ww, height: bh}, style: {fill: cols[k]}}); x += ww; });
+  return {type: "group", children: kids};
+}
+let PAIR_SPLIT_COLORS = [];
 function pairMap(E, id = "ch-pairs", method = pairMethod) {
+  PAIR_SPLIT_COLORS = E.methods.map(k => typeColor(k));
+  const split = method === "all" && id === "ch-pairs";
   const m = E.models, cells = [];
   const count = (n, by) => method === "all" ? n : (by[method] || 0);
   for (const [a, b, n, by] of E.pairs) {
     const i = m.indexOf(a), j = m.indexOf(b), v = count(n, by);
     // user 2026-12-19: a pair counts the same both ways, so only the lower triangle is drawn
-    if (v) cells.push({value: [Math.min(i, j), Math.max(i, j), v], by, n});
+    if (v) cells.push({value: [Math.min(i, j), Math.max(i, j), v,
+      ...E.methods.map(k => (by[k] || 0) / (n || 1))], by, n});
   }
   const maxPair = Math.max(1, ...cells.map(c => c.value[2]));
   chart(id, {
@@ -4483,11 +4594,15 @@ function pairMap(E, id = "ch-pairs", method = pairMethod) {
     xAxis: axisStyle({type: "category", data: m, axisLabel: {rotate: 45, color: css("--muted")}, splitArea: {show: false}}),
     yAxis: axisStyle({type: "category", data: m, inverse: true}),
     // user 2026-12-19 ("for the heatmap add numbers to the legend"): count ranges, from 1 to the largest pair
-    visualMap: {type: "piecewise", pieces: pairPieces(maxPair), orient: "horizontal", right: 10, top: 0, itemWidth: 14, itemHeight: 10, itemGap: 8,
+    visualMap: {type: "piecewise", dimension: 2, seriesIndex: 0, pieces: pairPieces(maxPair), orient: "horizontal", right: 10, top: 0, itemWidth: 14, itemHeight: 10, itemGap: 8,
       // more reads as more: darker on the light theme, brighter on the dark one (there --q650 is darker than --q450)
       inRange: {color: (document.documentElement.dataset.theme === "light" ? ["--q100", "--q250", "--q450", "--q650"]
         : ["--q100", "--q650", "--q250", "--q450"]).map(css)}, textStyle: {color: css("--muted"), fontSize: 11}},
-    series: [{type: "heatmap", data: cells, itemStyle: {borderColor: css("--surface"), borderWidth: 2}}],
+    series: split ? [{type: "custom", renderItem: pairSplitCell, data: cells, encode: {x: 0, y: 1}},
+      ...E.methods.map((k, i) => ({type: "bar", name: k, data: [], itemStyle: {color: PAIR_SPLIT_COLORS[i]}}))]
+      : [{type: "heatmap", data: cells, itemStyle: {borderColor: css("--surface"), borderWidth: 2}}],
+    ...(split ? {legend: {left: 0, top: 0, selectedMode: false, itemWidth: 12, itemHeight: 8,
+      data: E.methods, textStyle: {color: css("--muted")}}} : {}),
   });
 }
 // only the heatmap's own buttons: the Pipelines "by competition / by solution" switch uses data-pm too
@@ -4503,7 +4618,11 @@ document.querySelectorAll(PM_BUTTONS).forEach(b => b.addEventListener("click", (
    running three algorithms appears there as three separate pairs, never as the three together.
    Rates are shares of the solutions the atlas holds, which lean towards winners, so every view
    reads them against the same share over all ranked solutions, never as a chance of winning. */
-let PL_LV = "ml", PL_VW = "matrix";
+/* user 2026-12-27: the whole stack is the main view, since only it shows a stack of three or more;
+   "any two together" keeps the pairs, which still count the rare stacks the whole stack leaves
+   out; the flows view drew the same pairs again, with a left and right that meant nothing, and is
+   gone. PL_ROW is the name whose stacks are brought first. */
+let PL_LV = "ml", PL_VW = "sets", PL_ROW = null;
 /* How near the top of its own field a solution must finish to count. A percentile, not a rank:
    "top 10" is the top 0.01% of a 10,148-team competition and dead last in a 6-team one.
    Measured over 6,505 ranked solutions: 0.5% -> 33.4% qualify, 1% -> 50.5%, 2% -> 67.1%,
@@ -4519,16 +4638,20 @@ const plBand = (rate, base) => { const d = rate - base;
    scale: beyond it the colour would keep changing while the reading does not. */
 /* User 2026-12-26 ("change all to 5% gap, it should be set with gap"): the legend's bands are one gap
    wide and start at round numbers; full colour is two gaps from the baseline. The reader sets the gap. */
-const PL_GAPS = [2, 5, 10];
-let PL_GAP = 5;
+const PL_GAP = 5;
 function plSteps(base) {  // [from, to] of each band, two either side of the round number nearest the baseline
   const mid = Math.round(base / PL_GAP) * PL_GAP;
   const cuts = [-2, -1, 0, 1, 2].map(k => mid + k * PL_GAP).filter(v => v > 0 && v < 100);  // a share is never under 0%
   return [0, ...cuts].map((v, i) => [v, i < cuts.length ? cuts[i] : 100]);
 }
+/* One distinct colour per legend band, red - orange - yellow below the round number nearest the
+   baseline, yellow-green - green - deep green above it. The continuous mix made neighbouring
+   bands near twins (user 2026-12-27: "very hard to distinguish between 80-85 and 85-90"), and a
+   band colour can be matched to its legend swatch exactly. */
 const plMix = (rate, base) => {
-  const t = Math.max(-1, Math.min(1, (rate - base) / (2 * PL_GAP))), pc = Math.round(Math.abs(t) * 100);
-  return `color-mix(in srgb, var(${t >= 0 ? "--pl-good" : "--pl-bad"}) ${pc}%, var(--pl-flat))`;
+  const mid = Math.round(base / PL_GAP) * PL_GAP;
+  const k = Math.max(-3, Math.min(2, Math.floor((rate - mid) / PL_GAP)));
+  return `var(--pl-s${k + 3})`;
 };
 const plPaint = (rate, base, thin) => thin ? "" : ` style="fill:${plMix(rate, base)}"`;
 const plInk = (rate, base, thin) => thin ? "" : ` style="fill:${plMix(rate, base)};stroke:${plMix(rate, base)}"`;
@@ -4590,8 +4713,10 @@ function plMatrix(P, lv) {
       // a heat map reads by colour, so every cell is the same size and the rate always fits
       // (user 2026-12-26); the count is in the hover and in the legend's bands
       const side = S - 6, off = (S - side) / 2;
+      const mix = solo && lv.finer ? (lv.blended || {})[a] || 0 : 0;
       const tip = (solo ? `${a} on its own, with no other` : `${a} + ${b}`) +
         `\n${fmt(p[2])} solution${p[2] === 1 ? "" : "s"}` +
+        (solo && lv.finer ? `, ${fmt(mix)} of them a blend of two or more models inside it` : "") +
         `\nwithin the top ${plTolText(PL_TOL)} of their field: ${fmt(p[3])} of ${fmt(p[2])}` +
         `\nper competition (drawn): ${rate.toFixed(0)}%\npooled over the lot: ${pooled.toFixed(0)}%` +
         `\nbaseline ${base}%` + (thin ? `\nunder ${P.min} solutions: the rate is noise` : "");
@@ -4599,7 +4724,8 @@ function plMatrix(P, lv) {
         `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}"${plPaint(rate, base, thin)} x="${x + off}" y="${y + off}" width="${side}" height="${side}" rx="4"/>` +
         // user 2026-12-26: the rate alone reads as a heat map; the count is the cell's size
         // and is one hover away, so the share is never quoted without what it is a share of
-        `<text class="pl-r big${thin ? " dim" : ""}" x="${x + S / 2}" y="${y + S / 2 + 5}" text-anchor="middle">${thin ? "" : rate.toFixed(0) + "%"}</text></g>`;
+        (thin ? (lv.pairs_sparse ? `<text class="pl-r dim" x="${x + S / 2}" y="${y + S / 2 + 4}" text-anchor="middle" style="font-size:9.5px">n=${fmt(p[2])}</text>` : "")
+          : `<text class="pl-r big" x="${x + S / 2}" y="${y + S / 2 + 5}" text-anchor="middle">${rate.toFixed(0)}%</text>`) + `</g>`;
     });
   });
   // the matrix is near square: stretched to the card's width it towers over the other views,
@@ -4607,42 +4733,12 @@ function plMatrix(P, lv) {
   const W = L + cols.length * S + 90;
   return `<svg viewBox="0 0 ${W} ${T + rows.length * S + 24}" style="max-width:${W}px" role="img" aria-label="Pairs of algorithms, by how often combined and how often within the top ${plTolText(PL_TOL)} of their field">${g}</svg>`;
 }
-function plSankey(P, lv) {
-  const base = lv.baseline, drawn = lv.pairs.filter(p => p[2] >= P.min).sort((a, b) => b[2] - a[2]);
-  if (!drawn.length) return `<p class="hint">No pair reaches ${P.min} solutions at this level.</p>`;
-  const cnt = n => (lv.each[n] || [0])[0];
-  const flows = drawn.map(p => cnt(p[0]) >= cnt(p[1])
-    ? {from: p[0], to: p[1], n: p[2], hit: p[3], w: p[4]} : {from: p[1], to: p[0], n: p[2], hit: p[3], w: p[4]});
-  const total = flows.reduce((t, f) => t + f.n, 0), GAP = 9;
-  const left = [...new Set(flows.map(f => f.from))], right = [...new Set(flows.map(f => f.to))];
-  const H = Math.max(380, total / 8), W = 940, X0 = 215, X1 = W - 215;
-  const sum = (k, v) => flows.filter(f => f[k] === v).reduce((t, f) => t + f.n, 0);
-  const place = (ns, k) => { let y = 10, at = {};
-    ns.forEach(n => { const h = Math.max(6, (sum(k, n) / total) * (H - GAP * ns.length)); at[n] = {y, h, used: 0}; y += h + GAP; }); return at; };
-  const A = place(left, "from"), B = place(right, "to");
-  let g = "";
-  for (const [at, x, anchor, dx] of [[A, X0, "end", -8], [B, X1, "start", 8]])
-    for (const n in at)
-      g += `<rect class="pl-node" x="${x - (anchor === "end" ? 10 : 0)}" y="${at[n].y}" width="10" height="${at[n].h}" rx="2"/>` +
-        `<text class="pl-axis" x="${x + dx}" y="${at[n].y + at[n].h / 2 + 4}" text-anchor="${anchor}">${esc(short(n, 24))}</text>`;
-  flows.forEach(f => {
-    const a = A[f.from], b = B[f.to], mx = (X0 + X1) / 2;
-    const ha = Math.max(2, a.h * f.n / sum("from", f.from)), hb = Math.max(2, b.h * f.n / sum("to", f.to));
-    const y0 = a.y + a.used, y1 = b.y + b.used; a.used += ha; b.used += hb;
-    const rate = plShown([f.n, f.hit, f.w]), pooled = plRate([f.n, f.hit]);
-    const d = `M${X0} ${y0} C${mx} ${y0} ${mx} ${y1} ${X1} ${y1} L${X1} ${y1 + hb} C${mx} ${y1 + hb} ${mx} ${y0 + ha} ${X0} ${y0 + ha} Z`;
-    g += `<g class="pl-fl"><title>${esc(`${f.from} + ${f.to}\n${fmt(f.n)} solutions\nwithin the top ${plTolText(PL_TOL)}: ${fmt(f.hit)} of ${fmt(f.n)}\nper competition: ${rate.toFixed(0)}%\npooled: ${pooled.toFixed(0)}%\nbaseline ${base}%`)}</title>` +
-      `<path class="pl-flow pl-c ${plBand(rate, base)}"${plPaint(rate, base, false)} d="${d}"/></g>`;
-  });
-  return `<svg viewBox="0 0 ${W} ${H + 22}" role="img" aria-label="Flows between the algorithms most combined">${g}</svg>`;
-}
 /* How many were combined against how they were combined: does stacking three beat averaging
    three? The whole-stack view names the exact stacks but cannot be read across sizes, and the
    pair views say nothing about how the pair was joined (user 2026-12-26). */
-function plGrid(P, lv) {
+function plGrid(P, lv, tol = PL_TOL, cells = lv.grid || []) {
   const rows = [1, 2, 3, 4], base = lv.baseline;
   const label = z => z === 4 ? "4 or more" : z === 1 ? "one, on its own" : z + " together";
-  const cells = lv.grid || [];
   const ways = [...new Set(cells.map(c => c[1]))].filter(w => w !== PL_NO_WAY)
     .sort((a, b) => cells.filter(c => c[1] === b).reduce((t, c) => t + c[2], 0)
       - cells.filter(c => c[1] === a).reduce((t, c) => t + c[2], 0));
@@ -4663,7 +4759,7 @@ function plGrid(P, lv) {
       if (!c) { g += `<rect class="pl-empty" x="${x + 6}" y="${y + 6}" width="${CW - 12}" height="${RH - 12}" rx="4"/>`; return; }
       const rate = plShown([c[2], c[3], c[4]]), pooled = plRate([c[2], c[3]]), thin = c[2] < P.min;
       const wide = (CW - 12) * (0.4 + 0.6 * Math.sqrt(c[2] / big)), off = (CW - wide) / 2;
-      const tip = `${label(z)}, combined by ${w}\n${fmt(c[2])} solutions\nwithin the top ${plTolText(PL_TOL)}: ${fmt(c[3])} of ${fmt(c[2])}\nper competition: ${rate.toFixed(0)}%\npooled: ${pooled.toFixed(0)}%` +
+      const tip = `${label(z)}, combined by ${w}\n${fmt(c[2])} solutions\nwithin the top ${plTolText(tol)}: ${fmt(c[3])} of ${fmt(c[2])}\nper competition: ${rate.toFixed(0)}%\npooled: ${pooled.toFixed(0)}%` +
         `\nbaseline ${base}%` + (thin ? `\nunder ${P.min} solutions: the rate is noise` : "");
       g += `<g class="pl-cell"><title>${esc(tip)}</title>` +
         `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}"${plPaint(rate, base, thin)} x="${x + off}" y="${y + 6}" width="${wide}" height="${RH - 12}" rx="4"/>` +
@@ -4671,14 +4767,18 @@ function plGrid(P, lv) {
         `<text class="pl-r${thin ? " dim" : ""}" x="${x + CW / 2}" y="${y + RH / 2 + 14}" text-anchor="middle">${thin ? "n<" + P.min : rate.toFixed(0) + "%"}</text></g>`;
     });
   });
-  g += `<text class="pl-band" x="${L - 10}" y="${T - 30}" text-anchor="end">how many names</text>`;
+  g += `<text class="pl-band" x="${L - 10}" y="${T - 30}" text-anchor="end">how many models</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img">${g}</svg>`;
 }
 
 function plSets(P, lv) {
   // every column is one exact stack: the whole set a solution ran, nothing else
   // the rows are what the drawn stacks are made of, so no column stands without a dot
-  const sets = lv.sets, names = lv.set_names || lv.names, base = lv.baseline;
+  const names = lv.set_names || lv.names, base = lv.baseline;
+  if (PL_ROW && !names.includes(PL_ROW)) PL_ROW = null;
+  // a clicked row brings the stacks it is in first, each side still most run first
+  const sets = PL_ROW ? [...lv.sets].sort((a, b) => (b[0].split(" + ").includes(PL_ROW) ? 1 : 0)
+    - (a[0].split(" + ").includes(PL_ROW) ? 1 : 0)) : lv.sets;
   const CW = 40, L = 215, TOP = 96, RH = 25, GAP = 26;
   const big = Math.max(1, ...sets.map(s => s[1]));
   const dotsY = TOP + GAP, rateY = dotsY + names.length * RH + 20, RB = 54;
@@ -4690,8 +4790,20 @@ function plSets(P, lv) {
     const room = Math.floor((y1 - y0) / 7.2);  // the run's own height, in characters
     if (room >= 6)  // too short for a name: the rows speak for it
       g += `<text class="pl-band" x="8" y="${(y0 + y1) / 2}" text-anchor="middle" transform="rotate(-90 8 ${(y0 + y1) / 2})">${esc(short(r.b, room))}</text>`; });
-  names.forEach((n, i) => { const y = dotsY + i * RH;
-    g += `<text class="pl-axis" x="${L - 12}" y="${y + 4}" text-anchor="end">${esc(short(n, 26))}</text>`; });
+  /* Each row's total: every solution using the name, in any stack, drawn or not, so a name that
+     recurs across many rare stacks still shows how often it is used (user 2026-12-27: "how can I
+     know which one is repeated in different combinations"). Hovering a row lights the stacks it is
+     in; a click brings them first. */
+  const XR = L + sets.length * CW + 18, TW = 110, X0 = -140;
+  const tot = n => (lv.set_each || {})[n] || 0, bigTot = Math.max(1, ...names.map(tot));
+  names.forEach((n, i) => { const y = dotsY + i * RH, on = n === PL_ROW, w = Math.max(2, TW * tot(n) / bigTot);
+    g += `<g class="pl-row${on ? " on" : ""}" data-row="${esc(n)}"><title>${esc(`${n}\n${fmt(tot(n))} solutions use it, in any stack\nclick to bring its stacks first`)}</title>` +
+      `<rect class="pl-rowhit" x="${X0}" y="${y - RH / 2}" width="${L - X0}" height="${RH}"/>` +
+      `<rect class="pl-rowhit" x="${XR - 4}" y="${y - RH / 2}" width="${TW + 54}" height="${RH}"/>` +
+      `<text class="pl-axis" x="${L - 12}" y="${y + 4}" text-anchor="end">${esc(short(n, 26))}</text>` +
+      `<rect class="pl-tot" x="${XR}" y="${y - 6}" width="${w}" height="12" rx="2"/>` +
+      `<text class="pl-band" x="${XR + w + 6}" y="${y + 4}">${fmt(tot(n))}</text></g>`; });
+  g += `<text class="pl-band" x="${XR}" y="${dotsY - 16}">in any stack, drawn or not</text>`;
   g += `<text class="pl-band" x="${L - 12}" y="${TOP - 4}" text-anchor="end">how many ran exactly this stack</text>` +
     `<text class="pl-band" x="${L - 12}" y="${rateY + 14}" text-anchor="end">of those, how many finished within the top ${plTolText(PL_TOL)} of their field</text>`;
   sets.forEach((s, j) => {
@@ -4700,7 +4812,7 @@ function plSets(P, lv) {
     const h = Math.max(3, (s[1] / big) * (TOP - 30));
     const tip = `${s[0]}\n${fmt(s[1])} solutions ran exactly this\nwithin the top ${plTolText(PL_TOL)}: ${fmt(s[2])} of ${fmt(s[1])}\nper competition: ${rate.toFixed(0)}%\npooled: ${pooled.toFixed(0)}%` +
       `\nbaseline ${base}%` + (thin ? `\nunder ${P.min} solutions: the rate is noise` : "");
-    g += `<g class="pl-cell"><title>${esc(tip)}</title>`;
+    g += `<g class="pl-cell pl-col" data-m="${esc(members.join("|"))}"><title>${esc(tip)}</title>`;
     g += `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}"${plPaint(rate, base, thin)} x="${x + 6}" y="${TOP - h}" width="${CW - 12}" height="${h}" rx="3"/>` +
       "";  // user 2026-12-26: the bar's height is the count, so the number is not printed too
     const rows = members.map(m => names.indexOf(m)).filter(i => i >= 0).sort((a, b) => a - b);
@@ -4710,14 +4822,13 @@ function plSets(P, lv) {
       g += `<circle class="pl-dot${on ? " on pl-ink " + (thin ? "thin" : plBand(rate, base)) : ""}"${on ? plInk(rate, base, thin) : ""} cx="${x + CW / 2}" cy="${dotsY + i * RH}" r="${on ? 5.5 : 3}"/>`; });
     const rh = Math.max(3, (rate / 100) * RB);
     g += `<rect class="pl-c ${thin ? "thin" : plBand(rate, base)}"${plPaint(rate, base, thin)} x="${x + 6}" y="${rateY}" width="${CW - 12}" height="${thin ? 10 : rh}" rx="3"/>` +
-      `<text class="pl-band" x="${x + CW / 2}" y="${rateY + RB + 14}" text-anchor="middle">${thin ? "n<" + P.min : rate.toFixed(0) + "%"}</text></g>`;
+      `<text class="pl-band" x="${x + CW / 2}" y="${rateY + RB + 14}" text-anchor="middle">${thin ? "n=" + fmt(s[1]) : rate.toFixed(0) + "%"}</text></g>`;
   });
   const bY = rateY + (base / 100) * RB;
   g += `<line class="pl-base" x1="${L - 4}" y1="${bY}" x2="${L + sets.length * CW + 4}" y2="${bY}"/>`;
   /* The rate label is the longest text on the figure and it hangs to the left of the row names,
      so the box starts left of zero rather than cutting it off (user 2026-12-27). */
-  const X0 = -140;
-  return `<svg viewBox="${X0} 0 ${L - X0 + sets.length * CW + 30} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each finishes within the top ${plTolText(PL_TOL)} of its field">${g}</svg>`;
+  return `<svg viewBox="${X0} 0 ${XR + TW + 60 - X0} ${rateY + RB + 28}" role="img" aria-label="The exact stacks winners ran, by how often each finishes within the top ${plTolText(PL_TOL)} of its field">${g}</svg>`;
 }
 /* The baseline worked line by line. An average of rates cannot be checked by dividing the two
    totals on screen, which is what a reader tries first, so the division is written out with real
@@ -4751,6 +4862,107 @@ function plHow(lv) {
       of its solutions the atlas holds — it would be ${fmt(eg.placed)} ÷ ${fmt(eg.solutions)} =
       ${lv.pooled}%. The charts draw the averaged figure; the hover carries both.</p>`;
 }
+/* The chart picker of "Combinations by ensemble method". A chart drawn while hidden has no width,
+   so the one shown is resized as it opens. */
+let CB = "pairs";
+function cbShow(k) {
+  CB = k;
+  document.querySelectorAll("[data-cb]").forEach(b => b.classList.toggle("on", b.dataset.cb === k));
+  document.querySelectorAll("[data-cb-panel]").forEach(x => { x.hidden = x.dataset.cbPanel !== k; });
+  for (const id of ["ch-pairs", "ch-combos", "ch-beyond"]) if (charts[id]) charts[id].resize();
+}
+document.querySelectorAll("[data-cb]").forEach(b => b.addEventListener("click", () => cbShow(b.dataset.cb)));
+/* Combination size x ensemble method (user 2026-12-27): does stacking three beat averaging three?
+   Its own cutoff, kept apart from the winners card. The size is counted by variant, fixed - a blend
+   of LightGBM, XGBoost and CatBoost is three models: a level switch changed only the numbers, never
+   a label, and read as broken. The columns are their own control, broad by default to match the
+   other charts of the card. */
+const SZ_LV = "variant";
+let SZ_TOL = 1, SZ_COL = "broad";
+document.querySelectorAll("[data-sz-col]").forEach(b => b.addEventListener("click", () => {
+  SZ_COL = b.dataset.szCol;
+  document.querySelectorAll("[data-sz-col]").forEach(x => x.classList.toggle("on", x === b));
+  szDraw();
+}));
+function szDraw() {
+  const card = document.getElementById("sz-card"), P = plPlaced(SZ_TOL);
+  if (!card || !P) return;
+  const pick = document.querySelector('[data-cb="size"]');
+  const lv = P.levels[SZ_LV];
+  // in the public build only 2 of 4,370 ranked solutions name a way of combining, so the card
+  // would be one column of unknowns: it is shown only where enough name one
+  const named = (lv && lv.grid || []).filter(c => c[1] !== PL_NO_WAY).reduce((t, c) => t + c[2], 0);
+  const off = !lv || named < P.min;
+  if (pick) pick.hidden = off;
+  if (off && CB === "size") cbShow("pairs");
+  if (off) return;
+  const tols = document.getElementById("sz-tol");
+  tols.innerHTML = PL_TOLS.map(t => `<option value="${t}"${t === SZ_TOL ? " selected" : ""}>top ${plTolText(t)}</option>`).join("");
+  tols.onchange = () => { SZ_TOL = +tols.value; szDraw(); };
+  const cells = (SZ_COL === "broad" ? lv.grid_type : lv.grid) || [], total = cells.reduce((t, c) => t + c[2], 0);
+  const noWay = cells.filter(c => c[1] === PL_NO_WAY).reduce((t, c) => t + c[2], 0);
+  document.getElementById("sz-lead").innerHTML = `How many models a solution combined (the rows, counted by
+    variant: a blend of LightGBM, XGBoost and CatBoost is three models), against how it combined them (the
+    columns), over <b>${fmt(lv.ranked)}</b> ranked solutions. A solution that used two ways counts in both columns,
+    so the cells hold ${fmt(total)} counts; ${fmt(noWay)} name no way of combining at all and sit in their own
+    column rather than being dropped. Read down a column to see whether combining more models pays. The colour
+    is the share that finished within the top ${plTolText(SZ_TOL)} of their own field. Hover for the numbers.`;
+  document.getElementById("sz-fig").innerHTML = plGrid(P, lv, SZ_TOL, cells);
+  document.getElementById("sz-legend").innerHTML =
+    plLegend(P, lv, cells.map(x => [x[2], x[3], x[4]]), "cell", SZ_TOL, false);
+}
+function plRows() {
+  const svg = document.querySelector("#pl-fig svg");
+  if (!svg) return;
+  const light = n => { svg.classList.toggle("pl-focus", n != null);
+    svg.querySelectorAll(".pl-col").forEach(c => c.classList.toggle("hit", n != null && c.dataset.m.split("|").includes(n)));
+    svg.querySelectorAll(".pl-row").forEach(r => r.classList.toggle("lit", r.dataset.row === n)); };
+  svg.querySelectorAll(".pl-row").forEach(r => {
+    r.addEventListener("mouseenter", () => light(r.dataset.row));
+    r.addEventListener("mouseleave", () => light(null));
+    r.addEventListener("click", () => { PL_ROW = PL_ROW === r.dataset.row ? null : r.dataset.row; plDraw(); });
+  });
+}
+/* The colour key under a chart of rates: the bands with what each covers, and the thin ones. One
+   helper for the winners card and the size x ensemble method card, which has its own cutoff. */
+function plLegend(P, lv, drawn, unit, tol, sparse) {
+  const base = lv.baseline, steps = plSteps(base);
+  const tally = steps.map(() => [0, 0]), thin = [0, 0];
+  drawn.forEach(([n, hit, w]) => {
+    if (n < P.min) { thin[0] += 1; thin[1] += n; return; }
+    const r = plShown([n, hit, w]), i = steps.findLastIndex(([from]) => r >= from);
+    tally[i][0] += 1; tally[i][1] += n;
+  });
+  const of = ([cells, n]) => cells
+    ? ` <span class="pl-base">${fmt(cells)} ${unit}${cells === 1 ? "" : "s"}, ${fmt(n)} solutions</span>` : ` <span class="pl-base">none</span>`;
+  /* One scale, worst to best: the bands side by side as one bar, each with its range and what it
+     covers hanging under it on a dashed line, and a dashed marker where the baseline falls, so the
+     flow of colour reads at a glance (user 2026-12-27: "a gradient box of colour, with the numbers
+     and explanation on dashed lines"). The segments stay distinct colours, not a blend, so
+     neighbouring bands never read as twins. */
+  const range = ([from, to], i) => i === 0 && from === 0 && to > PL_GAP ? `under ${to}%`
+    : i === steps.length - 1 ? `${from}% or more` : `${from}–${to}%`;
+  const mid = ([from, to], i) => i === 0 && from === 0 ? to - PL_GAP / 2
+    : i === steps.length - 1 ? from + PL_GAP / 2 : (from + to) / 2;
+  const at = steps.findLastIndex(([from]) => base >= from), [bf, bt] = steps[at];
+  const basePos = 100 * (at + Math.max(0, Math.min(1, (base - bf) / ((bt - bf) || 1)))) / steps.length;
+  const scale = `<div class="pl-scale"><div class="pl-scale-bar">` +
+    steps.map((st, i) => `<i style="background:${plMix(mid(st, i), base)}"></i>`).join("") +
+    `<span class="pl-scale-base" style="left:${basePos}%"><em>baseline ${base}%</em></span></div>` +
+    `<div class="pl-scale-cells">` + steps.map((st, i) => `<div class="pl-scale-cell${tally[i][0] ? "" : " none"}">` +
+      `<b>${range(st, i)}</b>${of(tally[i])}</div>`).join("") + `</div></div>`;
+  const legend = `<b>Colour — share finishing within the top ${plTolText(tol)} of their field:</b>` +
+    // the baseline is read as a competition score unless the legend says what it is
+    // (user 2026-12-26: "baseline means? 1st solution score?")
+    `<span class="pl-key">one colour per ${PL_GAP}-point band, red to green, turning green at ` +
+    `${Math.round(base / PL_GAP) * PL_GAP}%, the round number nearest the ${base}% baseline — every competition one vote, over ${fmt(lv.ranked)} solutions` +
+    ` in ${fmt(lv.competitions)} competitions (pooled: ${lv.pooled}%)</span>` +
+    scale +
+    (`<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown` +
+        (sparse
+          ? ` — fewer than ${PL_FEW} reach ${P.min} here, so these are drawn with their count` : "") + `${of(thin)}</span>`);
+  return legend;
+}
 function plDraw() {
   const P = plPlaced();
   if (!P) return;
@@ -4763,35 +4975,12 @@ function plDraw() {
      stack view, the pairs in the other two. */
   // [solutions, placed, weighted rate]: the bands count by the rate the chart draws
   const drawn = PL_VW === "sets" ? lv.sets.map(x => [x[1], x[2], x[3]])
-    : PL_VW === "grid" ? (lv.grid || []).map(x => [x[2], x[3], x[4]])
     : Object.values(lv.pairs).map(x => [x[2], x[3], x[4]]);
-  const tally = steps.map(() => [0, 0]), thin = [0, 0];
-  drawn.forEach(([n, hit, w]) => {
-    if (n < P.min) { thin[0] += 1; thin[1] += n; return; }
-    const r = plShown([n, hit, w]), i = steps.findLastIndex(([from]) => r >= from);
-    tally[i][0] += 1; tally[i][1] += n;
-  });
-  const unit = PL_VW === "sets" ? "stack" : PL_VW === "grid" ? "cell" : "pair";
-  const of = ([cells, n]) => cells
-    ? ` <span class="pl-base">${fmt(cells)} ${unit}${cells === 1 ? "" : "s"}, ${fmt(n)} solutions</span>` : ` <span class="pl-base">none</span>`;
-  /* One ramp, worst to best, with the counts under it: the colour is continuous, so the bands
-     only say how the solutions fall along it (user 2026-12-26). */
-  const band = ([from, to], i) => {
-    const first = i === 0 && from === 0 && to > PL_GAP, last = i === steps.length - 1;
-    const at = first ? to - PL_GAP / 2 : last ? from + PL_GAP / 2 : (from + to) / 2;
-    return `<span class="pl-key"><i class="pl-sw" style="background:${plMix(at, base)}"></i>` +
-      `${first ? `under ${to}%` : last ? `${from}% or more` : `${from}–${to}%`}${of(tally[i])}</span>`;
-  };
-  const legend = `<b>Colour — share finishing within the top ${plTolText(PL_TOL)} of their field:</b>` +
-    // the baseline is read as a competition score unless the legend says what it is
-    // (user 2026-12-26: "baseline means? 1st solution score?")
-    `<span class="pl-key">steps of ${PL_GAP} points, red to green,` +
-    ` grey at the ${base}% baseline — every competition one vote, over ${fmt(lv.ranked)} solutions` +
-    ` in ${fmt(lv.competitions)} competitions (pooled: ${lv.pooled}%)</span>` +
-    steps.map(band).join("") +
-    (PL_VW === "sankey" ? `<span class="pl-key">flows under ${P.min} solutions are left out${of(thin[0] ? thin : [0, 0])}</span>`
-      : `<span class="pl-key"><i class="pl-sw thin"></i>under ${P.min} solutions, rate not shown${of(thin)}</span>`);
-  for (const id of ["pl-legend", "pl-legend2"]) document.getElementById(id).innerHTML = legend;
+  const unit = PL_VW === "sets" ? "stack" : "pair";
+  const sparse = PL_VW === "sets" ? lv.sets_sparse : lv.pairs_sparse;
+  const legend = plLegend(P, lv, drawn, unit, PL_TOL, sparse);
+  // one legend, under the chart (user 2026-12-27: "it is in two places ... only the bottom one")
+  document.getElementById("pl-legend2").innerHTML = legend;
   plHow(lv);
   document.querySelectorAll("[data-pl-top]").forEach(x => { x.textContent = plTolText(PL_TOL); });
   const what = {family: "model families, the top of the hierarchy and the one level where every "
@@ -4802,34 +4991,24 @@ function plDraw() {
     kind: "ways of combining predictions, banded by ensemble type",
     beyond: "ways of combining beyond averaging"}[PL_LV];
   const stacked = lv.sizes.filter(s => s[0] >= 3).reduce((t, s) => t + s[1], 0);
-  const grid = (lv.grid || []).reduce((t, c) => t + c[2], 0);
-  const noWay = (lv.grid || []).filter(c => c[1] === PL_NO_WAY).reduce((t, c) => t + c[2], 0);
-  const lead = PL_VW === "grid"
-    ? `How many names a solution combined, against how it combined them, over <b>${fmt(lv.ranked)}</b> ranked
-       solutions. A solution that used two ways counts in both columns, so the cells hold ${fmt(grid)} counts;
-       ${fmt(noWay)} name no way of combining at all and sit in their own column rather than being dropped.
-       Read down a column to see whether stacking more names pays.`
-    : PL_VW === "sets"
-    ? `Every one of <b>${fmt(lv.ranked)}</b> ranked solutions falls in exactly one column: the whole set it ran, nothing else.
-       A lone dot is one algorithm on its own; a joined column is a stack. ${fmt(stacked)} solutions
-       (${(100 * stacked / lv.ranked).toFixed(1)}%) stack three or more, which the pair views cannot show: there a stack of three is three separate pairs.` +
-      ((lv.sets_thin || [0, 0])[0] ? ` ${fmt(lv.sets_thin[0])} rarer stacks (${fmt(lv.sets_thin[1])} solutions)
-       ran under ${P.min} times each and are left out: their rates are noise.` : "")
+  /* user 2026-12-27 ("show insights instead of talking about lacks"): the combinations view leads
+     with what the counts show - the same findings About steps through - and then how to read it */
+  const lead = PL_VW === "sets"
+    ? `${["family", "ml", "variant"].includes(PL_LV)  // the findings speak of models, not ways of combining
+        ? aboutFindings(lv, plTolText(PL_TOL), P.min).filter(f => !f.row).map(f => f.text).join(" ") : ""}
+       ${fmt(stacked)} of <b>${fmt(lv.ranked)}</b> ranked solutions (${(100 * stacked / lv.ranked).toFixed(1)}%) stack three or more.
+       Each column is one whole set of models, a lone dot one name alone${lv.finer ? " (it can still blend several models inside it)" : ""};
+       hover a row to light every stack it is in, click it to bring them first.`
     : `The ${lv.names.length === 1 ? "one" : lv.names.length} ${lv.names.length === 1 ? what.replace(/^(\w+)s\b/, "$1") : what}, over <b>${fmt(lv.ranked)}</b> ranked solutions. ` +
-      (PL_VW === "matrix" ? `Each cell is one pair, or on the diagonal one name run on its own; it reads the share of those solutions that finished within the top ${plTolText(PL_TOL)} of their own field, and its colour follows that share. Hover for the counts.`
-        : `Each ribbon is one pair: its width is how many solutions combined the two, its colour the share of them that finished within the top ${plTolText(PL_TOL)} of their field.`);
+      `Each cell is two names found together in a solution, whatever else it ran, so a stack of three counts in three cells and the rare combinations the combinations view leaves out still count here; on the diagonal is one name with no other beside it${lv.finer ? ", which can still be a blend of several models inside it" : ""}. It reads the share of those solutions that finished within the top ${plTolText(PL_TOL)} of their own field, and its colour follows that share.`;
   document.getElementById("pl-lead").innerHTML = lead + " Hover for the numbers.";
   document.getElementById("pl-fig").innerHTML =
-    PL_VW === "matrix" ? plMatrix(P, lv) : PL_VW === "sankey" ? plSankey(P, lv)
-      : PL_VW === "grid" ? plGrid(P, lv) : plSets(P, lv);
+    PL_VW === "matrix" ? plMatrix(P, lv) : plSets(P, lv);
+  if (PL_VW === "sets") plRows();
   // the worked example is taken from the view on screen, so it names something the reader can see
   const best = (PL_VW === "sets"
     ? lv.sets.filter(s => s[1] >= P.min).map(s => ({label: s[0], n: s[1], hit: s[2], w: s[3], set: true}))
-    : PL_VW === "grid"
-      ? (lv.grid || []).filter(c => c[2] >= P.min).map(c => ({set: true,
-          label: `${c[0] === 1 ? "one name on its own" : c[0] === 4 ? "four or more names" : c[0] + " names"}, combined by ${c[1]}`,
-          n: c[2], hit: c[3], w: c[4]}))
-      : lv.pairs.filter(p => p[2] >= P.min).map(p => ({label: `${p[0]} + ${p[1]}`, n: p[2], hit: p[3], w: p[4]})))
+    : lv.pairs.filter(p => p[2] >= P.min).map(p => ({label: `${p[0]} + ${p[1]}`, n: p[2], hit: p[3], w: p[4]})))
     .sort((x, y) => y.n - x.n)[0];
   const sPool = best && plRate([best.n, best.hit]), sShown = best && best.w;
   const sWord = best && best.n === 1 ? "solution" : "solutions";
@@ -4849,7 +5028,7 @@ function plDraw() {
     : [...lv.pairs].sort((a, b) => b[2] - a[2]).map(p => [esc(p[0]), esc(p[1]), fmt(p[2]), fmt(p[3]),
         plShown([p[2], p[3], p[4]]).toFixed(0) + "%", plRate([p[2], p[3]]).toFixed(0) + "%"]);
   document.getElementById("pl-table").innerHTML = PL_VW === "sets"
-    ? table(rows, ["The whole stack", "Solutions", `Within ${plTolText(PL_TOL)}`,
+    ? table(rows, ["Combination", "Solutions", `Within ${plTolText(PL_TOL)}`,
         "Rate, per competition", "Rate, pooled"], [1, 2, 3, 4])
     : table(rows, ["Algorithm", "With", "Solutions", `Within ${plTolText(PL_TOL)}`,
         "Rate, per competition", "Rate, pooled"], [2, 3, 4, 5]);
@@ -4860,16 +5039,6 @@ function plDraw() {
 function plDims(P) {
   const box = document.getElementById("pl-dims");
   if (!box) return;
-  /* The same floor on the views: in the public build only 2 of 4,370 ranked solutions name a way
-     of combining, so "how many x how combined" would be one column of unknowns. */
-  const named = (P.levels[PL_LV] && P.levels[PL_LV].grid || [])
-    .filter(c => c[1] !== PL_NO_WAY).reduce((t, c) => t + c[2], 0);
-  const grid = document.querySelector('[data-pl-vw="grid"]');
-  if (grid) {
-    grid.hidden = named < P.min;
-    if (grid.hidden && PL_VW === "grid") { PL_VW = "matrix";
-      document.querySelectorAll("[data-pl-vw]").forEach(x => x.classList.toggle("on", x.dataset.plVw === "matrix")); }
-  }
   const ok = PL_DIMS.filter(([k]) => P.levels[k] && P.levels[k].ranked >= P.min);
   if (!ok.some(([k]) => k === PL_LV)) PL_LV = (ok[0] || PL_DIMS[0])[0];
   box.innerHTML = ok.map(([k, label]) =>
@@ -4880,27 +5049,26 @@ function plDims(P) {
   }));
   /* Changing the tolerance changes what counts as a finish, so the counts are rebuilt from the
      solutions on screen, not just redrawn. */
-  const gaps = document.getElementById("pl-gaps");
-  if (gaps) {
-    gaps.innerHTML = PL_GAPS.map(g =>
-      `<button type="button" data-pl-gap="${g}"${g === PL_GAP ? ' class="on"' : ""}>${g}%</button>`).join("");
-    gaps.querySelectorAll("[data-pl-gap]").forEach(b => b.addEventListener("click", () => { PL_GAP = +b.dataset.plGap; plDraw(); }));
-  }
-  const tols = document.getElementById("pl-tols");
+  /* user 2026-12-27: the finish is one drop-down, and the colour step is fixed at PL_GAP (5
+     points), with no control for it */
+  const tols = document.getElementById("pl-tol");
   if (tols) {
     tols.innerHTML = PL_TOLS.map(t =>
-      `<button type="button" data-pl-tol="${t}"${t === PL_TOL ? ' class="on"' : ""}>top ${plTolText(t)}</button>`).join("");
-    tols.querySelectorAll("[data-pl-tol]").forEach(b => b.addEventListener("click", () => {
-      PL_TOL = +b.dataset.plTol;
-      redraw();
-    }));
+      `<option value="${t}"${t === PL_TOL ? " selected" : ""}>top ${plTolText(t)}</option>`).join("");
+    tols.onchange = () => { PL_TOL = +tols.value; redraw(); };
   }
 }
-document.querySelectorAll("[data-pl-vw]").forEach(b => b.addEventListener("click", () => {
-  PL_VW = b.dataset.plVw;
-  document.querySelectorAll("[data-pl-vw]").forEach(x => x.classList.toggle("on", x === b));
-  plDraw();
-}));
+/* user 2026-12-27 ("make it one button, with each click half of it goes on and off"): whole stack
+   and any two together are the two halves of one switch; each click flips it. From "how many x how
+   combined" a click on a half opens that half. */
+function plMarkVw() {
+  document.querySelectorAll("#pl-flip [data-pl-side]").forEach(x => x.classList.toggle("on", x.dataset.plSide === PL_VW));
+}
+document.getElementById("pl-flip").addEventListener("click", () => {
+  PL_VW = PL_VW === "sets" ? "matrix" : "sets";
+  plMarkVw(); plDraw();
+});
+
 function ensembleTables(E) {
   const pct = v => E.solutions ? (100 * v / E.solutions).toFixed(1) + "%" : "";
   document.getElementById("en-table").innerHTML =
@@ -6766,7 +6934,85 @@ function inputCategories() {
     const i = c.inputs.find(x => x.category === k);
     return [esc(k), compLink(c), esc(i.evidence), esc(i.from)]; })), ["Input category", "Competition", "Rests on", "Found in"]);
 }
+/* Feature engineering against top finishes (user 2026-12-27): each solution's feature steps from its
+   write-up, read against the share finishing within the top tol% of its own field, every competition
+   one vote, as the ensemble charts read it. Depth is how many named techniques the write-up gives
+   beyond the generic "feature engineering"; techniques run by fewer than FW_MIN solutions are left
+   to Pipelines, since a rate over a handful reads 100%. */
+const FW_MIN = 50, FE_STAGE = "Feature engineering", FW_DEPTH = ["none named", "one", "two", "three or more"];
+let FW_TOL = 1;
+function feWinners(comps, tol = 1) {
+  const tech = {}, depth = {}, per = {};
+  const bump = (o, k, hit, slug) => { const c = o[k] = o[k] || [0, 0, {}]; c[0]++; c[1] += hit;
+    const x = c[2][slug] = c[2][slug] || [0, 0]; x[0]++; x[1] += hit; };
+  for (const comp of comps) for (const s of (comp.solutions || [])) {
+    const pct = plPct(s, comp);
+    if (pct === null) continue;
+    const hit = pct <= tol ? 1 : 0;
+    const fe = [...new Set((s.steps || []).filter(st => st.stage === FE_STAGE).map(st => st.technique || st.name))];
+    fe.forEach(t => bump(tech, t, hit, comp.slug));
+    const named = fe.filter(t => t !== "feature engineering").length;
+    bump(depth, FW_DEPTH[Math.min(3, named)], hit, comp.slug);
+    const c = per[comp.slug] = per[comp.slug] || [0, 0]; c[0]++; c[1] += hit;
+  }
+  const row = ([k, c]) => [k, c[0], plWeighted(c[2])];
+  return {tol, base: Math.round(10 * plWeighted(per)) / 10,
+    ranked: Object.values(per).reduce((t, c) => t + c[0], 0),
+    depth: FW_DEPTH.filter(k => depth[k]).map(k => row([k, depth[k]])),
+    tech: Object.entries(tech).filter(([k, c]) => c[0] >= FW_MIN && k !== "feature engineering").map(row).sort((a, b) => b[2] - a[2])};
+}
+function feFindings(F) {
+  const pc = c => Math.round(c) + "%", top = plTolText(F.tol), out = [];
+  const d = F.depth.filter(x => x[1] >= FW_MIN);
+  if (d.length >= 3 && d.every((x, i) => !i || x[2] >= d[i - 1][2]))
+    out.push({panel: "fe", lit: new Set(d.map(x => x[0])), text: `The more feature engineering techniques a write-up names, the more often in the top ${top}: ` +
+      d.map((x, i) => `<b>${pc(x[2])}</b> ${i ? "" : "naming "}${x[0] === "none named" ? "none" : x[0]}`).join(", ") + `.`});
+  const lead = F.tech.slice(0, 2);
+  if (lead.length === 2 && lead[1][2] > F.base + 5)
+    out.push({panel: "fe", lit: new Set(lead.map(x => x[0])), text: `Leading the techniques: <b>${esc(lead[0][0])}</b>, ${pc(lead[0][2])} of ${fmt(lead[0][1])} solutions in the top ${top}, and <b>${esc(lead[1][0])}</b>, ${pc(lead[1][2])} of ${fmt(lead[1][1])}.`});
+  const common = [...F.tech].sort((a, b) => b[1] - a[1]).slice(0, 2);
+  if (common.length === 2 && common.every(x => Math.abs(x[2] - F.base) <= 5))
+    out.push({panel: "fe", lit: new Set(common.map(x => x[0])), text: `The most common steps sit near the ${pc(F.base)} baseline: <b>${esc(common[0][0])}</b> (${fmt(common[0][1])} solutions) at ${pc(common[0][2])}, <b>${esc(common[1][0])}</b> at ${pc(common[1][2])}.`});
+  return out;
+}
+function feChart(id, F, lit = null) {
+  const col = r => css(plMix(r, F.base).slice(4, -1)), dim = k => lit && !lit.has(k) ? 0.18 : 1;
+  const bar = rows => rows.map(([k, n, r]) => ({value: Math.round(10 * r) / 10, n, name: k,
+    itemStyle: {color: col(r), opacity: dim(k), borderRadius: 3}, label: {opacity: dim(k)}}));
+  const baseLine = {silent: true, symbol: "none", lineStyle: {type: "dashed", color: css("--ink"), width: 1.5},
+    label: {formatter: `baseline ${F.base}%`, color: css("--muted"), position: "start", fontSize: 11, distance: 8}, data: [{xAxis: F.base}]};
+  const label = {show: true, position: "right", color: css("--ink"), fontSize: 11,
+    formatter: p => `${Math.round(p.value)}%  ·  ${fmt(p.data.n)}`};
+  const ax = {type: "value", min: 0, max: 100, axisLabel: {formatter: "{value}%", color: css("--muted")},
+    splitLine: {lineStyle: {color: css("--ring")}}};
+  chart(id, {
+    animationDurationUpdate: 300,
+    title: [{text: "by how many techniques the write-up names", left: "1%", top: 0, textStyle: {fontSize: 12, fontWeight: 400, color: css("--muted")}},
+      {text: `by technique, run by ${FW_MIN} solutions or more`, left: "51%", top: 0, textStyle: {fontSize: 12, fontWeight: 400, color: css("--muted")}}],
+    tooltip: {trigger: "item", formatter: p => `<b>${esc(p.name)}</b><br>${fmt(p.data.n)} solutions, ${Math.round(p.value)}% within the top ${plTolText(F.tol)} of their field<br>baseline ${F.base}%`},
+    grid: [{left: 110, width: "31%", top: 46, bottom: 30}, {left: "63%", right: 80, top: 46, bottom: 30}],
+    xAxis: [{...ax, gridIndex: 0}, {...ax, gridIndex: 1}],
+    yAxis: [{type: "category", gridIndex: 0, inverse: true, data: F.depth.map(x => x[0]), axisLabel: {color: css("--ink")}, axisTick: {show: false}},
+      {type: "category", gridIndex: 1, inverse: true, data: F.tech.map(x => x[0]), axisLabel: {color: css("--ink"), width: 175, overflow: "truncate"}, axisTick: {show: false}}],
+    series: [{type: "bar", xAxisIndex: 0, yAxisIndex: 0, barMaxWidth: 26, data: bar(F.depth), label, markLine: baseLine},
+      {type: "bar", xAxisIndex: 1, yAxisIndex: 1, barMaxWidth: 14, data: bar(F.tech), label, markLine: baseLine}],
+  });
+}
+function feDraw() {
+  const tols = document.getElementById("fw-tol");
+  if (!tols) return;
+  if (!tols.options.length) {
+    tols.innerHTML = PL_TOLS.map(t => `<option value="${t}"${t === FW_TOL ? " selected" : ""}>top ${plTolText(t)}</option>`).join("");
+    tols.addEventListener("change", () => { FW_TOL = +tols.value; feDraw(); });
+  }
+  const F = feWinners(PL_COMPS(), FW_TOL);
+  document.getElementById("fw-lead").innerHTML = (F.ranked
+    ? feFindings(F).map(f => f.text).join(" ") + ` Over <b>${fmt(F.ranked)}</b> ranked solutions, every competition one vote; the colour is the legend's red-to-green scale, from the baseline. Hover for the numbers.`
+    : "No ranked solution under these filters.");
+  feChart("ch-fewin", F);
+}
 function stageCharts() {
+  feDraw();
   const shown = ALL_SOLUTIONS;
   const top = (stage, n = 8) => {
     const counts = {};
@@ -7707,15 +7953,77 @@ function aboutKg(pick) {
   }
 }
 // end of aboutKg
-/* user 2026-12-19: Insights' "Which algorithms are combined with which", live, under About's Insights: the default filters
-   (every category but Community, no other), every ensemble method; counted once a page, drawn each time About shows */
-let AB_PAIRS = null, AB_PM = "all";
-document.querySelectorAll("#ab-about [data-abpm]").forEach(b => b.addEventListener("click", () => { AB_PM = b.dataset.abpm; aboutPairs(); }));
-function aboutPairs() {
-  AB_PAIRS = AB_PAIRS || pageEnsembles(Object.values(COMPS).filter(c => c.solutions.length && OPEN_CATS().includes(c.category))).all;
-  document.querySelectorAll("#ab-about [data-pairs-n]").forEach(b => { b.textContent = fmt(AB_PAIRS.models.length); });
-  pairMap(AB_PAIRS, "ab-pairs", AB_PM);
-  document.querySelectorAll("#ab-about [data-abpm]").forEach(b => b.classList.toggle("on", b.dataset.abpm === AB_PM));
+/* About's combinations (user 2026-12-27): Insights' combinations view at the variant level over the
+   default filters, with findings worked out from the counts - never written in by hand, so the
+   public page and the local one each tell their own numbers. Each finding lights what it is about;
+   the caption steps through them for as long as About shows. */
+let AB_P = null, AB_FE = null;
+function aboutFindings(lv, top = "1%", min = 20) {
+  const pc = c => Math.round(c) + "%", sz = k => lv.sizes.find(x => x[0] === k);
+  const word = k => ["", "one model", "two", "three", "four"][k];
+  const out = [];
+  const steps = [1, 2, 3, 4].map(sz).filter(x => x && x[1] >= min);
+  if (steps.length >= 3 && steps.every((x, i) => !i || x[3] >= steps[i - 1][3]))
+    out.push({text: `The more models combined, the more often in the top ${top} of the field: ` +
+      steps.map(x => `<b>${pc(x[3])}</b> with ${word(x[0])}`).join(", ") + `.`,
+      cols: s => s[0].split(" + ").length >= 3});
+  const strong = lv.sets.filter(x => x[1] >= min && x[0].includes(" + ")).sort((a, b) => b[3] - a[3])[0];
+  if (strong) out.push({text: `<b>${esc(strong[0])}</b>: ${pc(strong[3])} of ${fmt(strong[1])} solutions finished in the top ${top}, the best of the combinations run ${min} times or more.`,
+    cols: s => s[0] === strong[0]});
+  const most = lv.sets[0];
+  if (most) out.push({most: true, text: `Run most often: <b>${esc(most[0])}</b>${most[0].includes(" + ") ? "" : " on its own"}, in ${fmt(most[1])} solutions, ${pc(most[3])} of them in the top ${top}.`,
+    cols: s => s[0] === most[0]});
+  const names = lv.set_names || [], most_in = [...names].sort((a, b) => (lv.set_each[b] || 0) - (lv.set_each[a] || 0))[0];
+  if (most_in) out.push({text: `<b>${esc(most_in)}</b> is in ${fmt(lv.set_each[most_in])} solutions, the model that recurs most across combinations.`,
+    row: most_in, cols: s => s[0].split(" + ").includes(most_in)});
+  return out;
+}
+function aboutCombos() {
+  const box = document.getElementById("ab-combo");
+  if (!box) return;
+  AB_P = AB_P || placedBy(Object.values(COMPS).filter(c => c.solutions.length && OPEN_CATS().includes(c.category)), 1);
+  const lv = AB_P.levels.variant;
+  if (!lv || !lv.sets.length) { document.getElementById("ab-combofig").hidden = true; return; }
+  const keep = PL_ROW; PL_ROW = null;
+  box.innerHTML = plSets(AB_P, lv);
+  PL_ROW = keep;
+  /* user 2026-12-27 ("feature engineering is part of winning"): after the ensembles, the feature
+     engineering scene, its own chart in the same place */
+  const F = AB_FE = AB_FE || feWinners(Object.values(COMPS).filter(c => c.solutions.length && OPEN_CATS().includes(c.category)), 1);
+  const svg = box.querySelector("svg"), cap = document.getElementById("ab-insight"),
+    found = [...aboutFindings(lv).filter(f => !f.most), ...feFindings(F)];
+  const fe = document.getElementById("ab-fewin");
+  const sets = lv.sets;
+  // a finding shows its own panel and lights its part; between findings (f null) the panel stays, unlit
+  const light = f => {
+    if (!f) {
+      svg.classList.remove("pl-focus");
+      svg.querySelectorAll(".pl-col.hit, .pl-row.lit").forEach(x => x.classList.remove("hit", "lit"));
+      return;
+    }
+    const onFe = f.panel === "fe";
+    fe.hidden = !onFe; box.hidden = onFe;
+    document.getElementById("ab-example").textContent = onFe
+      ? "From Insights · ETL + feature engineering: what winners make features from"
+      : "From Insights · Models and ensembles: what winners combine";
+    if (onFe) { feChart("ab-fewin", F, f.lit); charts["ab-fewin"].resize(); return; }
+    svg.classList.add("pl-focus");
+    svg.querySelectorAll(".pl-col").forEach((c, i) => c.classList.toggle("hit", f.cols(sets[i])));
+    svg.querySelectorAll(".pl-row").forEach(r => r.classList.toggle("lit", r.dataset.row === f.row));
+  };
+  const run = aboutCombos.run = (aboutCombos.run || 0) + 1;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // with reduced motion the first finding stays, lit, and nothing steps
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { if (found[0]) { cap.innerHTML = found[0].text; light(found[0]); } return; }
+  (async () => {
+    for (let k = 0; found.length; k = (k + 1) % found.length) {
+      if (run !== aboutCombos.run || !document.getElementById("ab-about").classList.contains("on")) return;
+      cap.innerHTML = found[k].text; cap.classList.remove("fade"); light(found[k]);
+      await sleep(4200);
+      cap.classList.add("fade"); light(null);
+      await sleep(700);
+    }
+  })();
 }
 /* ticket 133: the sources the page holds (D.sources), named; the local page adds the two secondary sources' names
    (STUDY.sourceNames) and leaves out a source switched off in Settings */
@@ -7746,7 +8054,7 @@ function aboutView() {
   document.querySelectorAll("#ab-about svg[data-ico]").forEach(s => {
     if (!s.firstChild) s.innerHTML = AB_ICON[s.dataset.ico] || FF_ICON[s.dataset.ico];
   });
-  if (sub === "about") { aboutMap(); aboutRoute(); aboutKg(); aboutPairs(); addsView(); }  // the adds: drawn once each time About shows
+  if (sub === "about") { aboutMap(); aboutRoute(); aboutKg(); aboutCombos(); addsView(); }  // the adds: drawn once each time About shows
   const llm = document.getElementById("ab-llm");  // the study's Help (ticket 138): none on the public page
   if (llm) llm.innerHTML = `<tr><th>Step</th><th>Model</th><th>Why</th></tr>`
     + AB.llm_steps.map(s => `<tr><td>${esc(s.step)}</td><td>${esc(s.model)}</td><td>${esc(s.why)}</td></tr>`).join("");

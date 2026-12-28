@@ -71,7 +71,18 @@ class Vocabulary:
         words = text.lower()
         found = [(m.start(), name) for name, model in self.models.items()
                  if (m := model.pattern.search(words))]  # fmt: skip
-        return [name for _, name in sorted(found)]
+        return self.specific([name for _, name in sorted(found)])
+
+    def specific(self, names: list[str]) -> list[str]:
+        """The names without an "other ..." model whose family another name already covers.
+        "gbdt", "GBM" and "gradient boosting" are what LightGBM, XGBoost and CatBoost are too:
+        "LightGBM (goss, dart, gbdt)" named one model, and counting a second one drew a LightGBM
+        + other gradient boosting pair from 3 Fraud solutions (user 2026-12-27)."""
+        def vague(n: str) -> bool:
+            return n.startswith("other ") and n in self.models
+
+        named = {self.models[n].family for n in names if n in self.models and not vague(n)}
+        return [n for n in names if not (vague(n) and self.models[n].family in named)]
 
     def average_kind(self, *texts: str) -> tuple[str, str]:
         """(kind, the words it rests on) of a gold averaging step; "blend" when none. The
@@ -202,7 +213,8 @@ def _writeup_parts(con: sqlite3.Connection, vocabulary: Vocabulary) -> list[Part
             continue
         seen.add((team, kind))
         parts.append(Part(team_solution(team), slug, "writeup", position, kind, (),
-                          tuple(models.get(team, [])), "team models", quote or label,
+                          tuple(vocabulary.specific(models.get(team, []))), "team models",
+                          quote or label,
                           bool(rankable), rank))  # fmt: skip
     return parts
 

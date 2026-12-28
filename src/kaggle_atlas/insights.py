@@ -73,6 +73,9 @@ from kaggle_atlas.runtime import load_runtime, solution_estimate
 from kaggle_atlas.texts import ROOT, saved_text
 
 ECHARTS_URL = "https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+# jsdelivr answered 403 to this machine on 2026-12-27 and stopped the public sync: the same file from
+# a second CDN, checked against the same pinned sha384, so either source gives the one file
+ECHARTS_URLS = (ECHARTS_URL, "https://unpkg.com/echarts@5.5.1/dist/echarts.min.js")
 ECHARTS_SHA384 = "Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR"
 DATA_DIR = ROOT / "data"  # each downloaded competition under <slug>/raw (git-ignored)
 VENDOR = Path("build/vendor/echarts-5.5.1.min.js")
@@ -2007,13 +2010,19 @@ def echarts(path: Path = VENDOR) -> str:
     """ECharts, downloaded once and checked against its pinned sha384."""
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
-        with urllib.request.urlopen(ECHARTS_URL, timeout=60) as response:  # noqa: S310
-            path.write_bytes(response.read())
+        for i, url in enumerate(ECHARTS_URLS):
+            try:
+                with urllib.request.urlopen(url, timeout=60) as response:  # noqa: S310
+                    path.write_bytes(response.read())
+                break
+            except OSError:  # urllib's HTTPError and URLError are OSErrors
+                if i == len(ECHARTS_URLS) - 1:
+                    raise
     body = path.read_bytes()
     digest = base64.b64encode(hashlib.sha384(body).digest()).decode()
     if digest != ECHARTS_SHA384:
         path.unlink()
-        raise ValueError(f"{ECHARTS_URL} does not match its pinned sha384")
+        raise ValueError("the downloaded ECharts does not match its pinned sha384")
     return body.decode("utf-8")
 
 

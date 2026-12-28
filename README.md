@@ -6,7 +6,13 @@ A map of how Kaggle competitions were won: Meta Kaggle's competitions and the so
 cleaned, tagged in one vocabulary and searchable. Describe a problem, find the competitions most like it, and read
 how their winners solved them.
 
-![The atlas: describe a problem, find the competitions like it, and read how their winners solved them](assets/atlas.gif)
+![What winners combine and what features they make: a caption steps through the findings, each lighting its part of the chart](assets/ensembles.gif)
+
+At the variant level, over 4,471 ranked solutions, the more models a solution combined, the more often it
+finished within the top 1% of its field: 48% with one model, 52% with two, 56% with three, 62% with four.
+LightGBM + XGBoost is the strongest combination run 20 times or more, at 67% of 50 solutions. Feature engineering
+climbs the same way: 46% naming no technique, 52% one, 56% two, 65% three or more, with frequency encoding (73%)
+and target encoding (69%) leading.
 
 - **Live demo, no install: <https://mrrnour.github.io/kaggle-atlas/>.** It reads your words into tags by rules.
 - **Full version: clone this repo, then `make setup` and `make page`.** The same page on your computer in seconds,

@@ -19,7 +19,7 @@ def test_the_public_readme_says_what_the_atlas_is_and_where_it_comes_from() -> N
     for fact in ("https://mrrnour.github.io/kaggle-atlas/", "Meta Kaggle", "Apache 2.0",
                  "Not affiliated with", "MIT", "LICENSE", "NOTICE", "Reza Nourzadeh",
                  "reza.nourzadeh@gmail.com", "make setup", "make db", "make insights-public", "make page",
-                 "assets/ensembles.gif", "Live demo, no install",
+                 "assets/atlas.gif", "Live demo, no install",
                  "actions/workflows/tests.yml/badge.svg"):
         assert fact in text, fact
 
